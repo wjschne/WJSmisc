@@ -709,11 +709,15 @@ number_crossrefs <- function(x) {
   x
 }
 
-#' Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
+#' Save a ggplot as an SVG file
+#'
+#' Saves the last plot as a .pdf file with [ggplot2::ggsave()], then converts
+#' it to .svg with [pdf2svg()]. Must have the
+#' [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
 #'
 #' @param f Filename of the svg file. Omit the ".svg" at the end.
 #' @param width width passed to ggplot2::ggsave
-#' @param height width passed to ggplot2::ggsave
+#' @param height height passed to ggplot2::ggsave
 #' @param ... Additional parameters passed to ggplot2::ggsave
 #' @return Called for its side effects: writes `f.pdf` and `f.svg` and opens
 #'   the svg file. Nothing useful is returned.
@@ -1222,7 +1226,10 @@ paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
   rstudioapi = rstudioapi::insertText(my_matrix)
 }
 
-#' Function that converts pdf files to svg. Must have the [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
+#' Convert a PDF file to SVG
+#'
+#' Converts a .pdf file to an .svg file with the same name. Must have the
+#' [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
 #'
 #' @export
 #' @param f Filename of the pdf file. Omit the ".pdf" at the end.

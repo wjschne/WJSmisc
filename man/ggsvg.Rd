@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{ggsvg}
 \alias{ggsvg}
-\title{Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.}
+\title{Save a ggplot as an SVG file}
 \usage{
 ggsvg(f, width = 6.5, height = 6.5, ...)
 }
@@ -11,7 +11,7 @@ ggsvg(f, width = 6.5, height = 6.5, ...)
 
 \item{width}{width passed to ggplot2::ggsave}
 
-\item{height}{width passed to ggplot2::ggsave}
+\item{height}{height passed to ggplot2::ggsave}
 
 \item{...}{Additional parameters passed to ggplot2::ggsave}
 }
@@ -20,7 +20,9 @@ Called for its side effects: writes \code{f.pdf} and \code{f.svg} and opens
 the svg file. Nothing useful is returned.
 }
 \description{
-Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
+Saves the last plot as a .pdf file with \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}, then converts
+it to .svg with \code{\link[=pdf2svg]{pdf2svg()}}. Must have the
+\href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }
 \examples{
 \dontrun{

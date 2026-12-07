@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{pdf2svg}
 \alias{pdf2svg}
-\title{Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.}
+\title{Convert a PDF file to SVG}
 \usage{
 pdf2svg(f)
 }
@@ -14,7 +14,8 @@ Called for its side effect of writing \code{f.svg}. Invisibly returns
 the exit status of the pdf2svg command (\code{0} means success).
 }
 \description{
-Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
+Converts a .pdf file to an .svg file with the same name. Must have the
+\href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }
 \examples{
 \dontrun{

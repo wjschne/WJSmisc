@@ -305,7 +305,11 @@ Resolved on 2026-12-07: 3 (`@return` for `cor_ellipse()`, `cor_heat()`,
 `ggsvg()`, `irt_plot_app()`, `parallel_analysis()`,
 `paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`,
 `plotnorm()`, and `x2z()`, checked against what each returns; every help
-page except the re-exports `pipe` and `tidyeval` now has a Value section).
+page except the re-exports `pipe` and `tidyeval` now has a Value section)
+and 24 (`ggsvg()` and `pdf2svg()` have short titles, with the rest in the
+description; `tools::checkRd()` now flags only `signs_centered`, for
+non-ASCII text, which it reports only when a page is checked outside the
+package's declared UTF-8 encoding).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
@@ -325,4 +329,3 @@ page except the re-exports `pipe` and `tidyeval` now has a Value section).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
-| 24 | DOC-1 | `ggsvg()` and `pdf2svg()` have a whole sentence as their title ("Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have ..."), which `tools::checkRd()` flags because it ends in a period | Short titles ("Save a ggplot as an SVG file", "Convert a PDF file to SVG"), with the rest moved to the description |
