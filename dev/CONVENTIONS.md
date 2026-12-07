@@ -283,9 +283,23 @@ the equation is URL-encoded, a failed or blocked request gives a clear
 error, and tests replace the internal `fetch_lines()` instead of going
 online).
 
+Resolved on 2026-12-07: 2 (examples for `get_quote()` and `lm_matrix()`
+that run; `\dontrun{}` for `ggsvg()`, `pdf2svg()`, and
+`paste_matrix_from_clipboard()`, which need outside programs, files, or
+RStudio; `if (interactive())` for `irt_plot_app()`). Writing the
+`get_quote()` example showed that it failed on any file without
+cross-references; that is fixed, and the other `get_quote()` problems are
+row 22.
+
+Resolved on 2026-12-07: 22 (`get_quote()` numbers cross-references with an
+internal `number_crossrefs()`: labels realigned, `@tbl-` and `apatb-` give
+"Table", references are matched by label characters and replaced as fixed
+text, longest first; div lines no longer end with `> `, and without
+`blockquote` they are joined by line breaks instead of run together; the
+id is escaped; each reference type is tested).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 2 | DOC-1 | No `@examples`: `get_quote()`, `ggsvg()`, `irt_plot_app()`, `lm_matrix()`, `paste_matrix_from_clipboard()`, `pdf2svg()` | Add examples; `\dontrun{}` for the ones that open apps, write files, or read the clipboard (DOC-3) |
 | 3 | DOC-1 | No `@return`: `cor_ellipse()`, `cor_heat()`, `ggsvg()`, `irt_plot_app()`, `parallel_analysis()`, `paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`, `plotnorm()`, `x2z()` | Add `@return` |
 | 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
 | 5 | ARG-2 | Angle unit is `as_degrees` in `angle2vjust()`/`angle2hjust()` but `degrees` in `rotate2dmatrix()` and `vector_angle()` | Rename to `degrees` with ARG-7 |
@@ -303,3 +317,4 @@ online).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
+| 23 | TEST-1 | `get_quote()` finds a span with a greedy pattern that starts at the first `[` on the line, so a line with an earlier link returns too much: `See [the site](https://x.org) and [this result]{#q}.` gives `the site](https://x.org) and [this result` | Match the bracket that closes just before `{#id}` (balanced brackets, so spans with citations like `[@smith2020]` inside still work), and test it |

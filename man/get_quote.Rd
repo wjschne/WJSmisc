@@ -22,3 +22,20 @@ Retrieve text within a span or div with a named id
 \details{
 See \href{https://wjschne.github.io/posts/insert-text-from-one-markdown-document-into-another/}{here} for usage help.
 }
+\examples{
+doc <- tempfile(fileext = ".qmd")
+writeLines(c(
+  "Scores rose by [half a standard deviation]{#gain}.",
+  "",
+  ":::{#summary}",
+  "The intervention helped most",
+  "in the first month.",
+  ":::"
+), doc)
+
+# Text in a span
+get_quote("gain", doc, blockquote = FALSE)
+
+# Text in a div, as a block quote
+cat(get_quote("summary", doc))
+}

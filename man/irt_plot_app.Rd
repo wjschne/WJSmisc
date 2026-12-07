@@ -9,3 +9,9 @@ irt_plot_app()
 \description{
 IRT Plot Shiny App
 }
+\examples{
+# Opens the app in a browser
+if (interactive()) {
+  irt_plot_app()
+}
+}

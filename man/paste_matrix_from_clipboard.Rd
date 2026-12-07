@@ -14,3 +14,11 @@ paste_matrix_from_clipboard(digits = 2, as_matrix = TRUE)
 \description{
 Paste matrix code from clipboard
 }
+\examples{
+\dontrun{
+# Needs RStudio and a table copied to the clipboard (e.g., cells from
+# Excel, with row names in the first column). Inserts code that rebuilds
+# the table at the cursor. Also available as an RStudio addin.
+paste_matrix_from_clipboard(digits = 2)
+}
+}

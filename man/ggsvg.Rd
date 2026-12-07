@@ -18,3 +18,11 @@ ggsvg(f, width = 6.5, height = 6.5, ...)
 \description{
 Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }
+\examples{
+\dontrun{
+# Needs the pdf2svg program; writes scatter.pdf and scatter.svg
+library(ggplot2)
+ggplot(mtcars, aes(wt, mpg)) + geom_point()
+ggsvg("scatter", width = 4, height = 3)
+}
+}

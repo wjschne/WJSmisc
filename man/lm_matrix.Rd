@@ -19,3 +19,12 @@ list of coefficients and R2
 \description{
 Regression from correlation matrix
 }
+\examples{
+R <- matrix(c( 1, .5, .4,
+              .5,  1, .3,
+              .4, .3,  1),
+            nrow = 3,
+            dimnames = list(c("achievement", "iq", "motivation"),
+                            c("achievement", "iq", "motivation")))
+lm_matrix(R, ind = c("iq", "motivation"), dep = "achievement")
+}

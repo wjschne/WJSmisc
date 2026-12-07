@@ -141,3 +141,63 @@ test_that("vector_angle",{
 test_that("x2z",{
   expect_equal(x2z(160, mu = 100, sigma = 15), 4)
 })
+
+test_that("get_quote finds spans and divs in files without cross-references", {
+  doc <- withr::local_tempfile(fileext = ".qmd", lines = c(
+    "Scores rose by [half a standard deviation]{#gain}.",
+    "",
+    ":::{#summary}",
+    "The intervention helped.",
+    ":::"
+  ))
+  expect_equal(get_quote("gain", doc, blockquote = FALSE),
+               "half a standard deviation")
+  expect_equal(get_quote("gain", doc), "\n> half a standard deviation")
+  expect_match(get_quote("summary", doc), "> The intervention helped.",
+               fixed = TRUE)
+  expect_error(get_quote("missing", doc), "Could not find")
+})
+
+test_that("lm_matrix matches lm() on standardized data", {
+  d <- as.data.frame(scale(mtcars[, c("mpg", "wt", "hp")]))
+  fit <- lm(mpg ~ wt + hp, data = d)
+  out <- lm_matrix(cor(d), ind = c("wt", "hp"), dep = "mpg")
+  expect_equal(as.vector(out$b), unname(coef(fit)[c("wt", "hp")]))
+  expect_equal(out$R2, summary(fit)$r.squared)
+})
+
+test_that("get_quote numbers each kind of cross-reference", {
+  refs <- c(fig = "Figure", tbl = "Table", eq = "Equation", thm = "Theorem",
+            lem = "Lemma", cor = "Corollary", prp = "Proposition",
+            cnj = "Conjecture", def = "Definition", exm = "Example",
+            exr = "Exercise")
+  for (i in seq_along(refs)) {
+    doc <- withr::local_tempfile(fileext = ".qmd", lines = paste0(
+      "[See @", names(refs)[i], "-a and @", names(refs)[i], "-b.]{#q}"))
+    expect_equal(get_quote("q", doc, blockquote = FALSE),
+                 paste0("See ", refs[[i]], " 1 and ", refs[[i]], " 2."))
+  }
+  doc <- withr::local_tempfile(fileext = ".qmd",
+    lines = "[As in {apafg-scores} and {apatb-means}.]{#q}")
+  expect_equal(get_quote("q", doc, blockquote = FALSE),
+               "As in Figure 1 and Table 1.")
+})
+
+test_that("get_quote handles punctuation and overlapping labels", {
+  doc <- withr::local_tempfile(fileext = ".qmd", lines = c(
+    "[Scores rose (see @fig-gain); losses fell (@fig-gain-loss).]{#q}",
+    "[Also @fig-gain: @fig-gain-loss? Yes, @tbl-means]{#r}"))
+  expect_equal(get_quote("q", doc, blockquote = FALSE),
+               "Scores rose (see Figure 1); losses fell (Figure 2).")
+  expect_equal(get_quote("r", doc, blockquote = FALSE),
+               "Also Figure 1: Figure 2? Yes, Table 1")
+})
+
+test_that("get_quote joins div lines without a trailing marker", {
+  doc <- withr::local_tempfile(fileext = ".qmd", lines = c(
+    ":::{#summary}", "First line.", "Second line.", ":::"))
+  expect_equal(get_quote("summary", doc),
+               "\n> First line.\n> Second line.")
+  expect_equal(get_quote("summary", doc, blockquote = FALSE),
+               "First line.\nSecond line.")
+})

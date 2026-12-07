@@ -12,3 +12,9 @@ pdf2svg(f)
 \description{
 Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }
+\examples{
+\dontrun{
+# Needs the pdf2svg program; converts figure.pdf to figure.svg
+pdf2svg("figure")
+}
+}

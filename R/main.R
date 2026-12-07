@@ -575,64 +575,33 @@ geom_richlabel <- function(mapping,
 #' @param id the id string (without #).
 #' @param file file name
 #' @param blockquote return as block quote (defaults to TRUE)
-
 #'
 #' @return a character vector of length 1
 #' @export
+#' @examples
+#' doc <- tempfile(fileext = ".qmd")
+#' writeLines(c(
+#'   "Scores rose by [half a standard deviation]{#gain}.",
+#'   "",
+#'   ":::{#summary}",
+#'   "The intervention helped most",
+#'   "in the first month.",
+#'   ":::"
+#' ), doc)
+#'
+#' # Text in a span
+#' get_quote("gain", doc, blockquote = FALSE)
+#'
+#' # Text in a div, as a block quote
+#' cat(get_quote("summary", doc))
 get_quote <- function(id, file, blockquote = TRUE) {
   blocktext <- ifelse(blockquote, "\n> ", "")
 
-  refreplace <- function(x) {
-    # List of sequence types
-    crossrefs <- c(`@fig-` = "Figure",
-                   `@fig-` = "Table",
-                   `@eq-` = "Equation",
-                   `@thm-` = "Lemma",
-                   `@lem-` = "Corollary",
-                   `@cor-` = "Proposition",
-                   `@prp-` = "Conjecture",
-                   `@cnj-` = "Definition",
-                   `@def-` = "Example",
-                   `@exm-` = "Example",
-                   `@exr-` = "Exercise",
-                   `apafg-` = "Figure",
-                   `apatb-` = "Figure"
-    )
-
-    # Find all crossreference types and number them
-    make_replacements <- function(x, reftype, prefix) {
-      regstring <- ifelse(stringr::str_starts(reftype, "\\@"),
-                          paste0("\\", reftype, "(.*?)(?=[\\.\\?\\!\\]\\}\\s,])"),
-                          paste0("\\{", reftype, "(.*?)\\}"))
-      patterns <- stringr::str_extract_all(string = x, pattern = regstring) |>
-        unlist() |>
-        unique() |>
-        stringr::str_replace("\\{", "\\\\{") |>
-        stringr::str_replace("\\}", "\\\\}")
-
-      if (all(is.na(patterns))) return(NULL)
-      replacements <- paste(prefix, seq_along(patterns))
-      names(replacements) <- patterns
-      replacements
-    }
-    allreplacements <- purrr::map2(
-      names(crossrefs),
-      crossrefs,
-      \(rt, pf) make_replacements(
-        x = x,
-        reftype = rt,
-        prefix = pf)) |>
-      unlist()
-
-
-    stringr::str_replace_all(x, allreplacements)
-
-  }
-
   filetext <- readLines(file) |>
-    refreplace()
+    number_crossrefs()
 
-  idcount <- sum(stringr::str_count(filetext, paste0("#", id)))
+  id_pattern <- stringr::str_escape(id)
+  idcount <- sum(stringr::str_count(filetext, paste0("#", id_pattern, "\\b")))
   if (idcount > 1)
     stop(paste0(
       "The id (",
@@ -647,18 +616,22 @@ get_quote <- function(id, file, blockquote = TRUE) {
   s <- filetext |>
     paste0(collapse = "\n") |>
     stringr::str_match(pattern = paste0("(?<=\\[).+(?=\\]\\{\\#",
-                                        id,
+                                        id_pattern,
                                         "\\})"))  |>
     getElement(1)
 
   if (is.na(s)) {
+    # Lines of the div, joined as a block quote or as plain lines
     s <- filetext |>
       paste0(collapse = "|||") |>
       stringr::str_match(pattern = paste0(":::\\{\\#",
-                                          id,
+                                          id_pattern,
                                           "\\}(.*?):::"))  |>
       getElement(2) |>
-      stringr::str_replace_all("\\|\\|\\|", blocktext)
+      stringr::str_remove_all("^(\\|\\|\\|)+|(\\|\\|\\|)+$") |>
+      stringr::str_replace_all("\\|\\|\\|",
+                               ifelse(blockquote, blocktext, "\n"))
+    if (!is.na(s)) s <- paste0(blocktext, s)
   } else {
     s <- paste0(blocktext, s)
   }
@@ -668,6 +641,50 @@ get_quote <- function(id, file, blockquote = TRUE) {
   s
 }
 
+# Replace Quarto and apaquarto cross-references with numbered labels
+# ("@fig-scores" becomes "Figure 1"), numbered in order of first appearance
+# within each type
+number_crossrefs <- function(x) {
+  crossrefs <- c(`@fig-` = "Figure",
+                 `@tbl-` = "Table",
+                 `@eq-` = "Equation",
+                 `@thm-` = "Theorem",
+                 `@lem-` = "Lemma",
+                 `@cor-` = "Corollary",
+                 `@prp-` = "Proposition",
+                 `@cnj-` = "Conjecture",
+                 `@def-` = "Definition",
+                 `@exm-` = "Example",
+                 `@exr-` = "Exercise",
+                 `apafg-` = "Figure",
+                 `apatb-` = "Table")
+
+  replacements <- character()
+  for (i in seq_along(crossrefs)) {
+    reftype <- names(crossrefs)[i]
+    # "@fig-label", where the label ends at the last letter, digit, or _;
+    # "{apafg-label}" with its braces
+    pattern <- if (startsWith(reftype, "@")) {
+      paste0(stringr::str_escape(reftype), "[\\w-]*\\w")
+    } else {
+      paste0("\\{", stringr::str_escape(reftype), "[^{}]*\\}")
+    }
+    found <- unique(unlist(stringr::str_extract_all(x, pattern)))
+    if (length(found) == 0) next
+    replacements <- c(replacements,
+                      stats::setNames(paste(crossrefs[[i]], seq_along(found)),
+                                      found))
+  }
+
+  # Longest first, so "@fig-a" does not replace part of "@fig-ab"
+  replacements <- replacements[order(-nchar(names(replacements)))]
+  for (i in seq_along(replacements)) {
+    x <- stringr::str_replace_all(x, stringr::fixed(names(replacements)[i]),
+                                  replacements[[i]])
+  }
+  x
+}
+
 #' Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
 #'
 #' @param f Filename of the svg file. Omit the ".svg" at the end.
@@ -675,6 +692,13 @@ get_quote <- function(id, file, blockquote = TRUE) {
 #' @param height width passed to ggplot2::ggsave
 #' @param ... Additional parameters passed to ggplot2::ggsave
 #' @export
+#' @examples
+#' \dontrun{
+#' # Needs the pdf2svg program; writes scatter.pdf and scatter.svg
+#' library(ggplot2)
+#' ggplot(mtcars, aes(wt, mpg)) + geom_point()
+#' ggsvg("scatter", width = 4, height = 3)
+#' }
 ggsvg <- function(f, width = 6.5, height = 6.5, ...) {
   ggplot2::ggsave(
     filename = paste0(f, ".pdf"),
@@ -762,6 +786,11 @@ insert_latex_color <- function(m,
 
 #' IRT Plot Shiny App
 #' @export
+#' @examples
+#' # Opens the app in a browser
+#' if (interactive()) {
+#'   irt_plot_app()
+#' }
 irt_plot_app <- function() {
   shiny::runApp(appDir = system.file('shiny/irtplot', package='WJSmisc'))
 }
@@ -858,6 +887,14 @@ latexarray <- function(M,
 #'
 #' @return list of coefficients and R2
 #' @export
+#' @examples
+#' R <- matrix(c( 1, .5, .4,
+#'               .5,  1, .3,
+#'               .4, .3,  1),
+#'             nrow = 3,
+#'             dimnames = list(c("achievement", "iq", "motivation"),
+#'                             c("achievement", "iq", "motivation")))
+#' lm_matrix(R, ind = c("iq", "motivation"), dep = "achievement")
 lm_matrix <- function(R, ind, dep) {
   R <- R[c(dep, ind), c(dep, ind), drop = F]
   Rxx <- R[ind, ind, drop = F]
@@ -1118,6 +1155,13 @@ parallel_analysis <- function(d,
 #' @param digits Number of digits to round
 #' @param as_matrix Convert to matrix. Defaults to `TRUE`
 #' @export
+#' @examples
+#' \dontrun{
+#' # Needs RStudio and a table copied to the clipboard (e.g., cells from
+#' # Excel, with row names in the first column). Inserts code that rebuilds
+#' # the table at the cursor. Also available as an RStudio addin.
+#' paste_matrix_from_clipboard(digits = 2)
+#' }
 paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
   x <- readr::read_tsv(I(utils::readClipboard()))
   rn <- colnames(x)[1]
@@ -1150,6 +1194,11 @@ paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
 #'
 #' @export
 #' @param f Filename of the pdf file. Omit the ".pdf" at the end.
+#' @examples
+#' \dontrun{
+#' # Needs the pdf2svg program; converts figure.pdf to figure.svg
+#' pdf2svg("figure")
+#' }
 pdf2svg <- function(f) {shell(paste0("pdf2svg ",f,".pdf ",f,".svg"))}
 
 
