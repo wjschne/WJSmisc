@@ -613,12 +613,7 @@ get_quote <- function(id, file, blockquote = TRUE) {
       "."
     ))
 
-  s <- filetext |>
-    paste0(collapse = "\n") |>
-    stringr::str_match(pattern = paste0("(?<=\\[).+(?=\\]\\{\\#",
-                                        id_pattern,
-                                        "\\})"))  |>
-    getElement(1)
+  s <- span_text(paste0(filetext, collapse = "\n"), id_pattern)
 
   if (is.na(s)) {
     # Lines of the div, joined as a block quote or as plain lines
@@ -639,6 +634,27 @@ get_quote <- function(id, file, blockquote = TRUE) {
   if (is.na(s)) stop("Could not find a div or span with id = ", id)
 
   s
+}
+
+# Text of the span "[text]{#id}", or NA. Walks back from "]{#id}" to the
+# matching "[", so earlier links on the line stay out and nested brackets
+# (e.g., citations such as [@smith2020]) stay in. Escaped brackets (\[, \])
+# are not counted.
+span_text <- function(text, id_pattern) {
+  end <- stringr::str_locate(text, paste0("\\]\\{#", id_pattern, "\\}"))[1, "start"]
+  if (is.na(end)) return(NA_character_)
+  chars <- strsplit(substr(text, 1, end - 1), "")[[1]]
+  escaped <- c(FALSE, chars[-length(chars)] == "\\")
+  depth <- 0
+  for (i in rev(seq_along(chars))) {
+    if (escaped[i]) next
+    if (chars[i] == "]") depth <- depth + 1
+    if (chars[i] == "[") {
+      if (depth == 0) return(substr(text, i + 1, end - 1))
+      depth <- depth - 1
+    }
+  }
+  NA_character_
 }
 
 # Replace Quarto and apaquarto cross-references with numbered labels

@@ -201,3 +201,24 @@ test_that("get_quote joins div lines without a trailing marker", {
   expect_equal(get_quote("summary", doc, blockquote = FALSE),
                "First line.\nSecond line.")
 })
+
+test_that("get_quote takes only the span's own brackets", {
+  doc <- withr::local_tempfile(fileext = ".qmd", lines = c(
+    "See [the site](https://x.org) and [this result]{#link}.",
+    "[Effects were large [@smith2020; @lee2021].]{#cite}",
+    "[Outer [inner [deep]] text]{#nested}",
+    r"([A \[literal\] bracket]{#escaped})",
+    "[]{#empty}",
+    "[A span that",
+    "continues]{#multiline}"))
+  expect_equal(get_quote("link", doc, blockquote = FALSE), "this result")
+  expect_equal(get_quote("cite", doc, blockquote = FALSE),
+               "Effects were large [@smith2020; @lee2021].")
+  expect_equal(get_quote("nested", doc, blockquote = FALSE),
+               "Outer [inner [deep]] text")
+  expect_equal(get_quote("escaped", doc, blockquote = FALSE),
+               r"(A \[literal\] bracket)")
+  expect_equal(get_quote("empty", doc, blockquote = FALSE), "")
+  expect_equal(get_quote("multiline", doc, blockquote = FALSE),
+               "A span that\ncontinues")
+})

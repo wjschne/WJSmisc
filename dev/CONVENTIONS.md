@@ -296,7 +296,10 @@ internal `number_crossrefs()`: labels realigned, `@tbl-` and `apatb-` give
 "Table", references are matched by label characters and replaced as fixed
 text, longest first; div lines no longer end with `> `, and without
 `blockquote` they are joined by line breaks instead of run together; the
-id is escaped; each reference type is tested).
+id is escaped; each reference type is tested) and 23 (`get_quote()` finds
+a span with an internal `span_text()`, which walks back from `]{#id}` to
+the matching `[`: earlier links stay out, nested and citation brackets stay
+in, escaped brackets are not counted, and spans may cross lines).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
@@ -317,4 +320,3 @@ id is escaped; each reference type is tested).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
-| 23 | TEST-1 | `get_quote()` finds a span with a greedy pattern that starts at the first `[` on the line, so a line with an earlier link returns too much: `See [the site](https://x.org) and [this result]{#q}.` gives `the site](https://x.org) and [this result` | Match the bracket that closes just before `{#id}` (balanced brackets, so spans with citations like `[@smith2020]` inside still work), and test it |
