@@ -2,9 +2,12 @@
 % Please edit documentation in R/main.R
 \name{angle2vjust}
 \alias{angle2vjust}
-\title{Convert angles to ggplot2 vjust}
+\alias{angle2hjust}
+\title{Convert angles to ggplot2 hjust and vjust}
 \usage{
 angle2vjust(theta, multiplier = 1.5, as_degrees = FALSE)
+
+angle2hjust(theta, multiplier = 1.5, as_degrees = FALSE)
 }
 \arguments{
 \item{theta}{angle in radians}
@@ -17,7 +20,7 @@ angle2vjust(theta, multiplier = 1.5, as_degrees = FALSE)
 numeric
 }
 \description{
-Convert angles to ggplot2 vjust
+Convert angles to ggplot2 hjust and vjust
 }
 \examples{
 library(tibble)

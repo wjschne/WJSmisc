@@ -20,4 +20,5 @@ my_function <- function(x, y = 2) x + y
 
 # Sets y to 2
 attach_function(my_function)
+y
 }

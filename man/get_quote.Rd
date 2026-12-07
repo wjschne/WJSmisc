@@ -19,3 +19,6 @@ a character vector of length 1
 \description{
 Retrieve text within a span or div with a named id
 }
+\details{
+See \href{https://wjschne.github.io/posts/insert-text-from-one-markdown-document-into-another/}{here} for usage help.
+}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{pdf2svg}
 \alias{pdf2svg}
-\title{Function that converts pdf files to svg. Must have the pdf2svg program installed (https://github.com/dawbarton/pdf2svg)}
+\title{Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.}
 \usage{
 pdf2svg(f)
 }
@@ -10,5 +10,5 @@ pdf2svg(f)
 \item{f}{Filename of the pdf file. Omit the ".pdf" at the end.}
 }
 \description{
-Function that converts pdf files to svg. Must have the pdf2svg program installed (https://github.com/dawbarton/pdf2svg)
+Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }

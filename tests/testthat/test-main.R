@@ -1,34 +1,48 @@
 library(testthat)
-# rbeta_ms
-test_that("mu between 0 and 1", {
+
+
+test_that("angle2vjust",{
+  expect_equal(angle2vjust(0, as_degrees = TRUE), .5)
+  expect_equal(angle2hjust(0, as_degrees = TRUE), -.25)
+})
+
+
+test_that("expect_subest", {
+  expect_success(expect_subset(1:2, 1:3))
+  expect_failure(expect_subset(1:12, 1:3))
+
+})
+
+
+
+
+
+test_that("prob_label", {
+  expect_equal(prob_label(c(.0010, .00123, .010, .09, .091, .4, .6, 0.988, .99, .998, .999, .99986), digits = 2),
+               c(".001", ".0012", ".01", ".090", ".091", ".40", ".60", ".99", ".99", ".998", ".999", ".9999"))
+})
+
+
+
+
+
+test_that("rbeta_ms", {
+  # mu between 0 and 1
   expect_error(rbeta_ms(mu = 2))
   expect_error(rbeta_ms(mu = 0))
-})
-
-test_that("sigma less than mu * (1 - mu)", {
+  # sigma less than mu * (1 - mu)
   expect_error(rbeta_ms(sigma = 2))
-})
-
-test_that("equal mu if sigma = 0", {
+  # equal mu if sigma = 0
   expect_equal(rbeta_ms(mu = 0.6, sigma = 0), 0.6)
-})
-
-test_that("between 0 and 1", {
+  # between 0 and 1
   expect_true(all(dplyr::between(rbeta_ms(100, mu = 0.6, sigma = 0.2),0,1)))
 })
-
 
 test_that("remove leading zero", {
   expect_equal(remove_leading_zero(0.5, digits = 2), ".50")
   expect_equal(remove_leading_zero(-0.5, digits = 2), "-.50")
   expect_equal(remove_leading_zero(1.5, digits = 2), "1.50")
   expect_equal(remove_leading_zero(0, digits = 2), ".00")
-})
-
-
-test_that("prob_label", {
-  expect_equal(prob_label(c(.0010, .00123, .010, .09, .091, .4, .6, 0.988, .99, .998, .999, .99986), digits = 2),
-               c(".001", ".0012", ".01", ".090", ".091", ".40", ".60", ".99", ".99", ".998", ".999", ".9999"))
 })
 
 
@@ -61,4 +75,44 @@ test_that("rotate2dmatrix",{
 })
 
 
+test_that("str_wrap_equal",{
+  expect_equal(str_wrap_equal("Split this sentence in half.", max_width = 20), "Split this\nsentence in half.")
+})
 
+
+
+
+
+
+
+
+
+test_that("signs_centered", expect_equal(signs_centered(-1), "−1 "))
+
+test_that("skewed_axis",{
+  expect_no_warning(ggplot(data.frame(x = c(0,1), y = c(4,4))) + skewed_axis(pi / 2))
+})
+
+
+test_that("snake2subscript",{
+  expect_error(vector_angle(x = 1), regexp = "x must be a length-2 vector")
+  expect_error(vector_angle(x = c(1,2), origin = c(0,1,2)), regexp = "origin must be a length-2 vector")
+  expect_equal(vector_angle(x = c(-1,-1), degrees = TRUE), 225)
+})
+
+test_that("tri2cor",{
+  expect_error(tri2cor(c(.2,.5)), regexp = "Not a square matrix")
+  expect_error(tri2cor(.5, variable_names = "A"), regexp = "For a matrix of this size, there should be 2 names, not 1.")
+  expect_equal(tri2cor(.5, variable_names = c("A","B")), matrix(c(1,.5,.5,1), 2, dimnames = list(c("A","B"),c("A","B"))))
+})
+
+test_that("vector_angle",{
+  expect_error(vector_angle(x = 1), regexp = "x must be a length-2 vector")
+  expect_error(vector_angle(x = c(1,2), origin = c(0,1,2)), regexp = "origin must be a length-2 vector")
+  expect_equal(vector_angle(x = c(-1,-1), degrees = TRUE), 225)
+})
+
+
+test_that("x2z",{
+  expect_equal(x2z(160, mu = 100, sigma = 15), 4)
+})

@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{multivariate_ci}
 \alias{multivariate_ci}
-\title{General a multivariate confidence interval for a set of scores}
+\title{Generate a multivariate confidence interval for a set of scores}
 \usage{
 multivariate_ci(x, rxx, mu, sigma, ci = 0.95, v_names = names(x))
 }
@@ -23,7 +23,7 @@ multivariate_ci(x, rxx, mu, sigma, ci = 0.95, v_names = names(x))
 data.frame
 }
 \description{
-General a multivariate confidence interval for a set of scores
+Generate a multivariate confidence interval for a set of scores
 }
 \examples{
 x_wisc <- c(
@@ -47,7 +47,7 @@ R_wisc <- ("
   fri  	0.59	0.62	1.00	0.53	0.31
   wmi  	0.53	0.50	0.53	1.00	0.36
   psi  	0.30	0.36	0.31	0.36	1.00") |>
-    readr::read_tsv() |>
+    readr::read_tsv(show_col_types = FALSE) |>
     tibble::column_to_rownames("index") |>
     as.matrix()
  multivariate_ci(

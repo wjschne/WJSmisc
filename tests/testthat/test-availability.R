@@ -1,0 +1,154 @@
+ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
+
+# Split output into lines, with the en dash shown as "-" for readability
+avail_lines <- function(..., calendar = ics) {
+  x <- availability(calendar, tz = "America/New_York", copy = FALSE, ...)
+  gsub(intToUtf8(8211), "-", strsplit(x, "\n")[[1]])
+}
+
+test_that("availability handles recurrences, exceptions, and free events", {
+  expect_equal(
+    avail_lines(days = 4, start_date = "2026-10-16"),
+    c("Friday, Oct 16: 9:00-11:00 am, 12:30-5:00 pm",
+      "Monday, Oct 19: 9:30 am-3:00 pm, 4:00-5:00 pm",
+      "Tuesday, Oct 20: 9:30 am-5:00 pm",
+      "Wednesday, Oct 21: 9:30 am-5:00 pm",
+      "(All times Eastern)")
+  )
+})
+
+test_that("availability applies buffers, protected times, and DST", {
+  expect_equal(
+    avail_lines(days = 2, start_date = "2026-11-19", buffer = 10,
+                protect = "12:00-13:00", tz_label = NULL),
+    c("Thursday, Nov 19: 9:45 am-12:00 pm, 2:45-5:00 pm",
+      "Friday, Nov 20: 9:45-10:45 am, 1:00-5:00 pm")
+  )
+})
+
+test_that("availability errors without a calendar", {
+  withr::local_options(availability.calendar = NULL)
+  withr::local_envvar(AVAILABILITY_CALENDAR = "")
+  expect_error(availability(copy = FALSE), "calendar")
+})
+
+test_that("availability explains unreadable or non-calendar sources", {
+  expect_error(availability(file.path(tempdir(), "...", "calendar.ics"),
+                            copy = FALSE),
+               "placeholder")
+  not_ics <- withr::local_tempfile(lines = "<html></html>")
+  expect_error(availability(not_ics, copy = FALSE), "ICS link")
+})
+
+test_that("an unreadable event warns instead of stopping", {
+  bad <- withr::local_tempfile(fileext = ".ics", lines = c(
+    "BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:bad",
+    "DTSTART:not-a-date", "DTEND:not-a-date",
+    "END:VEVENT", "END:VCALENDAR"))
+  w <- capture_warnings(
+    x <- availability(bad, days = 1, start_date = "2026-10-16",
+                      tz = "America/New_York", copy = FALSE))
+  expect_match(w, "could not be read", all = FALSE)
+  expect_match(w, "No busy times", all = FALSE)
+  expect_match(x, "Friday, Oct 16: 9:00")
+})
+
+test_that("availability_check summarizes without exposing details", {
+  out <- NULL
+  printed <- capture.output(
+    out <- availability_check(ics, start_date = "2026-10-16", days = 7)
+  )
+  expect_equal(out[[1]]$events, 9)
+  expect_equal(out[[1]]$busy_blocks, 8)
+  expect_equal(as.vector(out[[1]]$status), c(6, 0, 2, 1))
+  expect_false(any(grepl("Standup|Team mtg", printed)))
+  expect_equal(
+    mask_link("https://outlook.office365.com/owa/calendar/id/SECRET/calendar.ics"),
+    "https://outlook.office365.com/.../calendar.ics")
+})
+
+test_that("Outlook-style series with a UTC end date expand without warnings", {
+  cal <- withr::local_tempfile(fileext = ".ics", lines = c(
+    "BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:semester",
+    "DTSTART;TZID=Eastern Standard Time:20260825T100000",
+    "DTEND;TZID=Eastern Standard Time:20260825T113000",
+    "RRULE:FREQ=WEEKLY;UNTIL=20261211T150000Z;INTERVAL=1;BYDAY=TU,TH;WKST=SU",
+    "X-MICROSOFT-CDO-BUSYSTATUS:BUSY",
+    "END:VEVENT", "END:VCALENDAR"))
+  expect_no_warning(
+    x <- avail_lines(calendar = cal, days = 2, start_date = "2026-10-20",
+                     tz_label = NULL))
+  expect_equal(x, c("Tuesday, Oct 20: 9:00-10:00 am, 11:30 am-5:00 pm",
+                    "Wednesday, Oct 21: 9:00 am-5:00 pm"))
+})
+
+test_that("availability warns when the calendar has no busy times", {
+  empty <- withr::local_tempfile(fileext = ".ics",
+                                 lines = c("BEGIN:VCALENDAR", "END:VCALENDAR"))
+  expect_warning(availability(empty, days = 1, start_date = "2026-10-16",
+                              copy = FALSE),
+                 "availability_check")
+})
+
+one_meeting <- function(tzid, start, end, vtimezone = NULL) {
+  withr::local_tempfile(fileext = ".ics", .local_envir = parent.frame(),
+    lines = c("BEGIN:VCALENDAR", vtimezone,
+              "BEGIN:VEVENT", "UID:tz-test",
+              paste0("DTSTART;TZID=", tzid, ":", start),
+              paste0("DTEND;TZID=", tzid, ":", end),
+              "END:VEVENT", "END:VCALENDAR"))
+}
+
+test_that("Alberta Standard Time is read as Mountain time", {
+  cal <- one_meeting("Alberta Standard Time", "20261020T090000", "20261020T100000")
+  expect_no_warning(
+    x <- avail_lines(calendar = cal, days = 1, start_date = "2026-10-20",
+                     tz_label = NULL))
+  expect_equal(x, "Tuesday, Oct 20: 9:00-11:00 am, 12:00-5:00 pm")
+})
+
+test_that("unrecognized zone names use the calendar's own definition", {
+  vtz <- c("BEGIN:VTIMEZONE", "TZID:Custom Zone For Testing",
+           "BEGIN:STANDARD", "DTSTART:16010101T020000",
+           "TZOFFSETFROM:-0600", "TZOFFSETTO:-0700", "END:STANDARD",
+           "BEGIN:DAYLIGHT", "DTSTART:16010101T020000",
+           "TZOFFSETFROM:-0700", "TZOFFSETTO:-0600", "END:DAYLIGHT",
+           "END:VTIMEZONE")
+  cal <- one_meeting("Custom Zone For Testing", "20261020T110000",
+                     "20261020T120000", vtz)
+  expect_no_warning(
+    x <- avail_lines(calendar = cal, days = 1, start_date = "2026-10-20",
+                     tz_label = NULL))
+  expect_equal(x, "Tuesday, Oct 20: 9:00 am-1:00 pm, 2:00-5:00 pm")
+})
+
+test_that("a zone with no definition warns only once", {
+  cal <- one_meeting("Nowhere Standard Time", "20261020T110000",
+                     "20261020T120000")
+  w1 <- capture_warnings(avail_lines(calendar = cal, days = 1,
+                                     start_date = "2026-10-20"))
+  w2 <- capture_warnings(avail_lines(calendar = cal, days = 1,
+                                     start_date = "2026-10-20"))
+  expect_length(grep("Nowhere Standard Time", w1), 1)
+  expect_length(grep("Nowhere Standard Time", w2), 0)
+})
+
+test_that("series limited by COUNT stop at the right occurrence", {
+  series <- function(count) {
+    withr::local_tempfile(fileext = ".ics", .local_envir = parent.frame(),
+      lines = c("BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:count",
+                "DTSTART;TZID=America/New_York:20261006T100000",
+                "DTEND;TZID=America/New_York:20261006T110000",
+                paste0("RRULE:FREQ=WEEKLY;COUNT=", count),
+                "END:VEVENT", "END:VCALENDAR"))
+  }
+  # Weekly from Oct 6: the 3rd meeting is Oct 20, the 2nd is Oct 13
+  expect_equal(
+    avail_lines(calendar = series(3), days = 1, start_date = "2026-10-20",
+                tz_label = NULL),
+    "Tuesday, Oct 20: 9:00-10:00 am, 11:00 am-5:00 pm")
+  w <- capture_warnings(
+    x <- avail_lines(calendar = series(2), days = 1,
+                     start_date = "2026-10-20", tz_label = NULL))
+  expect_equal(x, "Tuesday, Oct 20: 9:00 am-5:00 pm")
+})

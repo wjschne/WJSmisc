@@ -1,12 +1,657 @@
 
-#' Function that converts pdf files to svg. Must have the pdf2svg program installed (https://github.com/dawbarton/pdf2svg)
+#' Convert angles to ggplot2 hjust and vjust
+#'
+#' @param theta angle in radians
+#' @param multiplier distance from point
+#' @param as_degrees use degrees instead of radians
+#'
+#' @return numeric
+#' @export
+#'
+#' @examples
+#' library(tibble)
+#' library(ggplot2)
+#' library(dplyr)
+#' xy_ratio <- pi
+#' tibble(theta = seq(0,2*pi, length.out = 9),
+#'        y =  sin(theta),
+#'        slope = cos(theta) * xy_ratio,
+#'        text_angle = atan(slope) + pi / 2) %>%
+#'    ggplot(aes(theta,y)) +
+#'      stat_function(fun = sin) +
+#'      geom_point() +
+#'      geom_label(aes(label = LETTERS[1:9],
+#'                     vjust = angle2vjust(text_angle, multiplier = 1.5),
+#'                     hjust = angle2hjust(text_angle, multiplier = 1.5)),
+#'                 label.size = NA,
+#'                 label.padding = unit(1, "mm")) +
+#'   scale_x_continuous(expression(theta),
+#'                      breaks = seq(0,2*pi, length.out = 9),
+#'                     labels = label_parsed(c("0", "frac(pi,4)", "frac(pi,2)",
+#'                                              "frac(3 * pi,4)", "pi", "frac(5*pi,4)",
+#'                                              "frac(3 * pi,2)", "frac(7*pi,4)", "2*pi"))) +
+#'   scale_y_continuous(expression(sin(theta))) +
+#'   coord_fixed(ratio = xy_ratio, clip = "off") +
+#'   theme_minimal()
+angle2vjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
+  if (as_degrees) theta <- theta * pi / 180
+  (((sin(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
+}
+
+#' @export
+#' @rdname angle2vjust
+angle2hjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
+  if (as_degrees) theta <- theta * pi / 180
+  (((cos(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
+}
+
+
+#' Converts the default values of a function's arguments to variables and attaches them to the global environment
 #'
 #' @export
-#' @param f Filename of the pdf file. Omit the ".pdf" at the end.
-pdf2svg <- function(f) {shell(paste0("pdf2svg ",f,".pdf ",f,".svg"))}
+#' @param f Function
+#' @return Attaches function arguments to global environment
+#' @export
+#'
+#' @examples
+#' my_function <- function(x, y = 2) x + y
+#'
+#' # Sets y to 2
+#' attach_function(my_function)
+#' y
+attach_function <- function(f) {
+  args <- rlist::list.clean(as.list(formals(f)),is.name)
+  purrr::walk2(names(args), args, assign, envir = .GlobalEnv)
+}
+
+#' Converts a correlation matrix to a partial correlation matrix
+#'
+#' @param R correlation matrix
+#'
+#' @return Partial correlation matrix
+#' @export
+#'
+#' @examples
+#' R <- tri2cor(rep(.6, 3), variable_names = LETTERS[1:3])
+#' cor2pcor(R)
+cor2pcor <- function(R) {
+  K <- solve(R)
+  P <- stats::cov2cor(K) * -1
+  diag(P) <- 1
+  P
+}
+
+#' Name for square arrays like correlation matrices
+#'
+#' @param x a square array, matrix, or data.frame
+#' @param value a vector of names
+#'
+#' @return a named square array, matrix, or data.frame
+#' @export
+#'
+#' @examples
+#' R <- tri2cor(.5)
+#' R
+#' cornames(R) <- c("A", "B")
+#' R
+`cornames<-` <- function(x, value) {
+  dimnames(x) <- list(value, value)
+  x
+}
+
+#' Generate correlation ellipse data
+#'
+#' @param r Correlation coefficient
+#' @param mean Vector of 2 means
+#' @param sd Vector of 2 standard deviations
+#' @param p Proportion of data ellipse covers
+#' @param split_x Split ellipse at x value
+#' @param split_y Split ellipse at y value
+#' @param n_points Number of points
+#'
+#' @export
+#'
+#' @examples
+#' library(ggplot2)
+#' cor_ellipse(r = .75) |>
+#'   ggplot(aes(x,y)) +
+#'   geom_polygon() +
+#'   coord_equal()
+#' cor_ellipse(r = .75, split_x = 1, split_y = 0) |>
+#'   ggplot(aes(x,y)) +
+#'   geom_polygon(aes(fill = group)) +
+#'   coord_equal()
+cor_ellipse <- function(r = 0,
+                        mean = c(0,0),
+                        sd = c(1,1),
+                        p = 0.95,
+                        split_x = NULL,
+                        split_y = NULL,
+                        n_points = 10000) {
+
+  if (r > 1 | r < -1)
+    stop("The r parameter must be a correlation between -1 and 1, inclusive.")
+  if (length(mean) == 1)
+    mean <- rep(mean, 2)
+  if (length(mean) != 2)
+    stop("The mean paramemter must be a vector of 1 or 2 values.")
+  if (length(sd) == 1)
+    mean <- rep(sd, 2)
+  if (length(sd) != 2)
+    stop("The sd paramemter must be a vector of 1 or 2 values")
+  # Covariance matrix
+  sigma <- diag(sd) %*% matrix(c(1,r,r,1),2,2) %*% diag(sd)
+  # Eigenvalues
+  eigen.info <- eigen(sigma)
+
+  # Angle of rotation
+  theta <- atan(eigen.info$vectors[1] / eigen.info$vectors[2])
+  # lengths of semi-major and semi-minor axes
+  lengths <- sqrt(eigen.info$values * stats::qchisq(p, 2))
+  a = lengths[1]
+  b = lengths[2]
+
+  # radians of points
+  t = seq(0,2 * pi, length.out = n_points)
+
+  # Create points for ellipse
+  d <- data.frame(
+    y = a * cos(theta) * cos(t) - b * sin(theta) * sin(t) + mean[2],
+    x = a * sin(theta) * cos(t) + b * cos(theta) * sin(t) + mean[1]
+  )
+
+  # If x and y are both split
+  if (!is.null(split_x) & !is.null(split_y)) {
+    lx <- d[, "x"] < split_x
+    ly <- d[, "y"] < split_y
+    ux <- d[, "x"] >= split_x
+    uy <- d[, "y"] >= split_y
+
+    d[ux & uy, "group"] <- "1"
+    d[lx & uy, "group"] <- "2"
+    d[ux & ly, "group"] <- "4"
+    d[lx & ly, "group"] <- "3"
+
+    d1 <- d
+    d1[d1[, "group"] != "1", "x"] <- min(d1[d1[, "group"] == "1", "x"])
+    d1[d1[, "group"] != "1", "y"] <- min(d1[d1[, "group"] == "1", "y"])
+    d1[, "group"] <- "1"
+    d1 <- unique(d1)
+
+    d2 <- d
+    d2[d2[, "group"] != "2", "x"] <- max(d2[d2[, "group"] == "2", "x"])
+    d2[d2[, "group"] != "2", "y"] <- min(d2[d2[, "group"] == "2", "y"])
+    d2[, "group"] <- "2"
+    d2 <- unique(d2)
+
+    d3 <- d
+    d3[d3[, "group"] != "3", "x"] <- max(d3[d3[, "group"] == "3", "x"])
+    d3[d3[, "group"] != "3", "y"] <- max(d3[d3[, "group"] == "3", "y"])
+    d3[, "group"] <- "3"
+    d3 <- unique(d3)
+
+    d4 <- d
+    d4[d4[, "group"] != "4", "x"] <- min(d4[d4[, "group"] == "4", "x"])
+    d4[d4[, "group"] != "4", "y"] <- max(d4[d4[, "group"] == "4", "y"])
+    d4[, "group"] <- "4"
+    d4 <- unique(d4)
+    d <- rbind(d1,d2,d3, d4)
+  }
+
+  # If x is split but not y
+  if (!is.null(split_x) & is.null(split_y)) {
+    d[,"group"] <- as.character((d[, "x"] > split_x) + 1)
+    nd <- d[d[, "group"] == 2,]
+    if (nrow(nd) > 0) {
+      nd1 <- nd[(nd[, "y"] > mean[2]) & nd[, "x"] == min(nd[, "x"]), ]
+      nd2 <- nd[(nd[, "y"] < mean[2]) & nd[, "x"] == min(nd[, "x"]), ]
+      nd <- rbind(nd1, nd2)
+      nd[,"group"] <- 1
+      d <- rbind(d, nd)
+    }
+  }
+
+  # If y is split but not x
+  if (is.null(split_x) & !is.null(split_y)) {
+    d[,"group"] <- as.character((d[,"group"] > split_y) + 1)
+    nd <- d[d[, "group"] == 2,]
+    if (nrow(nd) > 0) {
+      nd1 <- nd[(nd[,"x"] > mean[2]) & (nd[, "y"] == min(nd[, "y"])),]
+      nd2 <- nd[(nd[,"x"] < mean[2]) & (nd[, "y"] == min(nd[, "y"])),]
+      nd <- rbind(nd1, nd2)
+      nd[,"group"] <- 1
+      d <- rbind(d, nd)
+    }
+  }
+
+  d
+}
+
+#' Correlation heat plot; a wrapper of superheat::superheat
+#'
+#' @export
+#' @param d Data or correlation matrix
+#' @param test_names Vector of names of variables
+#' @param margins Width of margins for labels
+#' @param text_size Size of text
+#' @param dendrograms If TRUE, add dendrograms
+#' @param palette_col A vector of three colors for heatmap
+#' @param x_label_angle Angle of x-axis label
+#' @param reorder_vars If TRUE, reorder variables based on cluster analysis
+#' @param heat.lim Vector of the lower and upper bounds on heat map
+#' @param heat.pal.values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
+#' @param ... Additional parameters passed to superheat::superheat
+#'
+#' @examples
+#' tri2cor(seq(.3,.5, .1), LETTERS[1:3]) |>
+#'   cor_heat()
+cor_heat <- function(
+    d,
+    test_names = colnames(d),
+    margins = 0.55,
+    text_size = 4,
+    dendrograms = TRUE,
+    palette_col = c("firebrick", "white", "royalblue"),
+    x_label_angle = 90,
+    reorder_vars = TRUE,
+    heat.lim = c(-1, 1),
+    heat.pal.values = seq(0,1, 1 / (length(palette_col) - 1)),
+    ...) {
+
+  # If d is a correlation matrix
+  if (is.matrix(d)) {
+    if (isSymmetric(d)) {
+      r <- d
+    }
+  } else {
+    r <- stats::cor(d, use = "pairwise")
+  }
 
 
-#' Save ggplot as .pdf, then convert to .svg via pdf2svg
+
+  dimnames(r) <- list(test_names, test_names)
+
+  superheat::superheat(
+    X = r,
+    X.text = prob_label(r),
+    X.text.size = text_size,
+    col.dendrogram = dendrograms & reorder_vars,
+    row.dendrogram = dendrograms & reorder_vars,
+    smooth.heat = F,
+    heat.pal = palette_col,
+    heat.lim = heat.lim,
+    heat.pal.values = heat.pal.values,
+    legend = F,
+    bottom.label.text.angle = x_label_angle,
+    heat.na.col = "white",
+    bottom.label.size = margins,
+    left.label.size = margins,
+    left.label.text.size = text_size,
+    bottom.label.text.size = text_size,
+    padding = 0,
+    pretty.order.rows = reorder_vars,
+    pretty.order.cols = reorder_vars,
+    ...
+  )
+}
+
+
+#' Format text of a correlation matrix
+#'
+#' @export
+#' @param r a matrix of correlations
+#' @param digits Number of digits to round
+#' @param remove_leading_zero If TRUE, remove leading zero from all correlations
+#' @param remove_diagonal If TRUE, remove diagonal of ones
+#' @return a matrix of correlations as text
+#'
+#' @examples
+#' tri2cor(.5, LETTERS[1:2]) |>
+#'   cor_text()
+cor_text <- function(
+    r,
+    digits = 2,
+    remove_leading_zero = TRUE,
+    remove_diagonal = FALSE) {
+  rho <- formatC(r, digits = digits, format = "f")
+
+  if (remove_leading_zero) {
+    space_replace <- ifelse(any(r < 0)," ","")
+    rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^0", replacement = space_replace)
+    rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^-0", replacement = "-")
+  }
+
+  if (remove_diagonal) {
+    diag(rho) <- ""
+  } else {
+    diag(rho) <- "1"
+  }
+  rho
+}
+
+
+
+#' Create unique combinations of vectors
+#'
+#' @param ... vectors
+#' @param sep Separate character
+#'
+#' @return A character vector
+#' @export
+#'
+#' @examples
+#' cross_vectors(c("a", "b"), c(1,2))
+cross_vectors <- function(..., sep = "_") {
+  tidyr::expand_grid(...) %>%
+    apply(1,
+          paste0,
+          collapse = sep)
+}
+
+
+
+
+#' Create a counter that increments by 1
+#'
+#' @param x name of counter
+#' @param reset reset counter to start value (defaults to 1)
+#' @param start starting value
+#'
+#' @return numeric
+#' @export
+#'
+#' @examples
+#' # Default counter is called "main"
+#' counter()
+#' counter()
+#' # Doing this is the same as counter()
+#' counter("main")
+#' # Reset main counter
+#' counter(reset = TRUE)
+#' counter()
+#' # Reset main counter starting at 10
+#' counter(reset = TRUE, start = 10)
+#' counter()
+#' # Create a different counter
+#' counter("other_counter")
+#' counter("other_counter")
+#' counter("other_counter", reset = TRUE)
+#' counter("other_counter")
+#' # Default counter unaffected by new counter
+#' counter()
+counter <- function(x = "main",
+                    reset = FALSE,
+                    start = 1L) {
+  # Make environment if it does not exist
+  if (!exists("WJSmisc_counter")) {
+    WJSmisc_counter <<- new.env(parent = globalenv())
+  }
+
+  # Make counter if it does not exist
+  if (is.null(WJSmisc_counter$counter[[x]])) {
+    WJSmisc_counter$counter[[x]] <- start - 1L
+  }
+
+  # Reset counter to starting value
+  if (reset) {
+    WJSmisc_counter$counter[[x]] <- start - 1L
+  }
+
+  # Increment counter
+  WJSmisc_counter$counter[x] <-  WJSmisc_counter$counter[[x]]  + 1L
+  # Print counter
+  WJSmisc_counter$counter[[x]]
+
+}
+
+
+
+
+
+
+
+
+
+
+
+#' Convert data.frame and tibbles to matrices with named rows and columns
+#'
+#' @param d data.frame or tibble
+#' @param first_col_is_row_names TRUE if first column has row names
+#'
+#' @return matrix
+#' @export
+#'
+#' @examples
+#'
+#' d <- data.frame(rname = c("x1", "x2"), x1 = c(1,2), x2 = c(3,4))
+#' df2matrix(d)
+df2matrix <- function(d, first_col_is_row_names = TRUE) {
+  d <- as.data.frame(d)
+  if (first_col_is_row_names) {
+    rownames(d) <- dplyr::pull(d, 1)
+    d <- d[,-1, drop = F]
+  }
+  as.matrix(d, rownames.force = T)
+}
+
+
+#' Convert a LaTeX math formula to an SVG object (adapted from rich-iannone/eqn2svg)
+#'
+#' This function converts a LaTeX math formula to an SVG object. All text in the
+#' resulting SVG is in the form of SVG `<path>`s. The single-length vector
+#' is a standalone `<svg>` tag with the following attributes in place:
+#' \itemize{
+#' \item xmlns:
+#' \item width and height: automatically set in `ex` units
+#' \item viewBox: automatically set to provide some padding around the formula
+#' \item stroke and fill: the stroke width is `0` and the fill color is set to
+#' the `currentColor`
+#' }
+#'
+#' @param eqn The LaTeX equation text.
+#' @param preview Should a preview of the formula be shown? By default this is
+#'   `TRUE`.
+#'
+#' @examples
+#'
+#' # z-score formula
+#' z_score <-
+#'   eqn2svg(
+#'     eqn = r"(z=\frac{X-\mu}{\sigma})",
+#'     preview = FALSE
+#'   )
+#' @return A length 1 character vector containing `<SVG>` tag text.
+#'
+#' @export
+eqn2svg <- function(eqn,
+                    preview = TRUE) {
+
+  base_url <- "https://math.vercel.app?from="
+
+  url <- paste0(base_url, eqn)
+
+  svg <- readLines(url, warn = FALSE)[-1:-2]
+
+  if (isTRUE(preview)) {
+    svg %>% htmltools::HTML() %>% htmltools::html_print()
+  }
+
+  svg
+}
+
+
+
+#' Test if all the elements of one vector are a subset of another
+#'
+#' @param part a vector that should be a subset of the whole
+#' @param whole a vector
+#'
+#' @return if successful, an empty vector, if not, an failure message
+#' @export
+#'
+#' @examples
+#' library(testthat)
+#' test_that("is a subset", expect_subset(1:3, 1:10))
+expect_subset <- function(part, whole) {
+  object <- vctrs::vec_set_difference(part, whole)
+  act <- testthat::quasi_label(rlang::enquo(object), arg = "object")
+
+  act$n <- length(act$val)
+  if (act$n == 0) {
+    testthat::succeed()
+    return(invisible(act$val))
+  }
+
+  message <- paste0("The first vector has elements not in the second vector: ", paste0(act$val, collapse = ", "))
+  testthat::fail(message)
+}
+
+
+#' A wrapper for ggtext::geom_richtext
+#'
+#' @param mapping aes()
+#' @param label.margin grid unit margin
+#' @param label.padding grid unit margin
+#' @param label.color color
+#' @param fill color
+#' @param text_size text size in point units
+#' @param ... additional parameters passed to ggtext::geom_richtext
+#'
+#' @return ggtext::geom_richtext
+#' @export
+#'
+#' @examples
+#' library(tibble)
+#' library(ggplot2)
+#' library(dplyr)
+#' library(WJSmisc)
+#' tibble(x = seq(4), y = x, l = LETTERS[x]) %>%
+#'   ggplot(aes(x,y)) +
+#'   geom_point() +
+#'   geom_richlabel(aes(label = l), hjust = 0) +
+#'   theme_minimal()
+geom_richlabel <- function(mapping,
+                           label.margin = unit(2,"mm"),
+                           label.padding = unit(.5,"mm"),
+                           label.color = NA,
+                           fill = "white",
+                           text_size = 12,
+                           ...) {
+  ggtext::geom_richtext(
+    mapping = mapping,
+    label.margin = label.margin,
+    label.padding = label.padding,
+    label.color = label.color,
+    fill = fill,
+    size = ggtext_size(text_size),
+    ...
+  )
+}
+
+
+#' Retrieve text within a span or div with a named id
+#'
+#' @details
+#' See [here](https://wjschne.github.io/posts/insert-text-from-one-markdown-document-into-another/) for usage help.
+#'
+#' @param id the id string (without #).
+#' @param file file name
+#' @param blockquote return as block quote (defaults to TRUE)
+
+#'
+#' @return a character vector of length 1
+#' @export
+get_quote <- function(id, file, blockquote = TRUE) {
+  blocktext <- ifelse(blockquote, "\n> ", "")
+
+  refreplace <- function(x) {
+    # List of sequence types
+    crossrefs <- c(`@fig-` = "Figure",
+                   `@fig-` = "Table",
+                   `@eq-` = "Equation",
+                   `@thm-` = "Lemma",
+                   `@lem-` = "Corollary",
+                   `@cor-` = "Proposition",
+                   `@prp-` = "Conjecture",
+                   `@cnj-` = "Definition",
+                   `@def-` = "Example",
+                   `@exm-` = "Example",
+                   `@exr-` = "Exercise",
+                   `apafg-` = "Figure",
+                   `apatb-` = "Figure"
+    )
+
+    # Find all crossreference types and number them
+    make_replacements <- function(x, reftype, prefix) {
+      regstring <- ifelse(stringr::str_starts(reftype, "\\@"),
+                          paste0("\\", reftype, "(.*?)(?=[\\.\\?\\!\\]\\}\\s,])"),
+                          paste0("\\{", reftype, "(.*?)\\}"))
+      patterns <- stringr::str_extract_all(string = x, pattern = regstring) |>
+        unlist() |>
+        unique() |>
+        stringr::str_replace("\\{", "\\\\{") |>
+        stringr::str_replace("\\}", "\\\\}")
+
+      if (all(is.na(patterns))) return(NULL)
+      replacements <- paste(prefix, seq_along(patterns))
+      names(replacements) <- patterns
+      replacements
+    }
+    allreplacements <- purrr::map2(
+      names(crossrefs),
+      crossrefs,
+      \(rt, pf) make_replacements(
+        x = x,
+        reftype = rt,
+        prefix = pf)) |>
+      unlist()
+
+
+    stringr::str_replace_all(x, allreplacements)
+
+  }
+
+  filetext <- readLines(file) |>
+    refreplace()
+
+  idcount <- sum(stringr::str_count(filetext, paste0("#", id)))
+  if (idcount > 1)
+    stop(paste0(
+      "The id (",
+      id ,
+      ") is not unique. There are ",
+      idcount,
+      " instances of id = ",
+      id,
+      "."
+    ))
+
+  s <- filetext |>
+    paste0(collapse = "\n") |>
+    stringr::str_match(pattern = paste0("(?<=\\[).+(?=\\]\\{\\#",
+                                        id,
+                                        "\\})"))  |>
+    getElement(1)
+
+  if (is.na(s)) {
+    s <- filetext |>
+      paste0(collapse = "|||") |>
+      stringr::str_match(pattern = paste0(":::\\{\\#",
+                                          id,
+                                          "\\}(.*?):::"))  |>
+      getElement(2) |>
+      stringr::str_replace_all("\\|\\|\\|", blocktext)
+  } else {
+    s <- paste0(blocktext, s)
+  }
+
+  if (is.na(s)) stop("Could not find a div or span with id = ", id)
+
+  s
+}
+
+#' Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
 #'
 #' @param f Filename of the svg file. Omit the ".svg" at the end.
 #' @param width width passed to ggplot2::ggsave
@@ -24,6 +669,471 @@ ggsvg <- function(f, width = 6.5, height = 6.5, ...) {
   pdf2svg(f)
   file.show(paste0(f, ".svg"))
 }
+
+
+#' Convert ggplot theme font size to geom_text size
+#'
+#' @param base_size theme font size
+#' @param ratio ratio of text size to theme font size. Defaults to .8 so that geom text will be the same size as default sized axis labels.
+#'
+#' @return numeric vector
+#' @export
+#'
+#' @examples
+#'
+#' ggtext_size(16)
+ggtext_size <- function(base_size, ratio = 0.8) {
+  ratio * base_size / 2.845276
+}
+
+#' Insert latex colors into a matrix
+#'
+#' @param m matrix of values
+#' @param color_cells matrix of latex colors for matrix cells
+#' @param color_rownames vector of latex colors for row names
+#' @param color_colnames vector of latex colors for column names
+#'
+#' @return matrix
+#' @export
+#'
+#' @examples
+#' # A matrix of zeros
+#' m <- matrix(0, nrow = 2, ncol = 2)
+#'
+#' # A matrix of NA values the same size as m
+#' latex_colors <- m * NA
+#'
+#' # Make the top row red
+#' latex_colors[1,] <- "red"
+#'
+#' # Insert colors into m
+#' insert_latex_color(m, latex_colors)
+insert_latex_color <- function(m,
+                               color_cells,
+                               color_rownames = NULL,
+                               color_colnames = NULL) {
+  m[!is.na(color_cells)] <- paste0("\\color{",
+                          color_cells[!is.na(color_cells)],
+                          "}{",
+                          m[!is.na(color_cells)],
+                          "}")
+  if (is.matrix(m)) {
+    if (!is.null(color_colnames) & !is.null(colnames(m))) {
+      colnames(m)[!is.na(color_colnames)] <- paste0(
+        "\\color{",
+        color_colnames[!is.na(color_colnames)],
+        "}{",
+        colnames(m)[!is.na(color_colnames)],
+        "}")
+    }
+
+    if (!is.null(color_rownames) & !is.null(rownames(m))) {
+      rownames(m)[!is.na(color_rownames)] <- paste0(
+        "\\color{",
+        color_rownames[!is.na(color_rownames)],
+        "}{",
+        rownames(m)[!is.na(color_rownames)],
+        "}")
+    }
+  }
+
+  m
+}
+
+
+
+
+#' IRT Plot Shiny App
+#' @export
+irt_plot_app <- function() {
+  shiny::runApp(appDir = system.file('shiny/irtplot', package='WJSmisc'))
+}
+
+
+#' Make latex array
+#'
+#' @param M A matrix
+#' @param left left delimiter options: [(|
+#' @param right right delimiter options: ])|
+#' @param env Array environment
+#' @param includenames Include column and row names
+#' @param align Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.
+#' @param lines Include lines separating column and row names
+#' @return character string
+#' @export
+#' @examples
+#' M <- diag(3)
+#' colnames(M) <- LETTERS[1:3]
+#' rownames(M) <- LETTERS[1:3]
+#' latexarray(M)
+latexarray <- function(M,
+                       left = "",
+                       right = "",
+                       env = "array",
+                       includenames = TRUE,
+                       align = NULL,
+                       lines = TRUE) {
+
+  if (is.null(align)) newalign <- paste0(rep("c", ncol(M)), collapse = "") else newalign = align
+
+  if (includenames) {
+    if (!is.null(colnames(M))) {
+      M <- rbind(colnames(M), M)
+    }
+
+    if (!is.null(rownames(M))) {
+      M <- cbind(rownames(M), M)
+      if (lines & is.null(align)) newalign <- paste0("r|", newalign)
+    }
+
+    if (!is.null(colnames(M)) & lines) {
+      # M[1, 1] <- paste0("\\hline ", M[1, 1])
+      M[2, 1] <- paste0("\\hline ", M[2, 1])
+    }
+
+  }
+  strM <-  paste(apply(
+    M,
+    MARGIN = 1,
+    FUN = paste0,
+    collapse = " & "
+  ),
+  collapse = "\\\\\n")
+
+  # if (includenames & !is.null(colnames(M)) & lines) {
+  #   strM <- paste0(strM, "\\\\\n\\hline")
+  # }
+
+  if (nchar(left) > 0 | is.na(left) | is.null(left)) {
+    left <- paste0("\\left", left)
+  }
+  if (nchar(right) > 0 | is.na(right) | is.null(right)) {
+    right <- paste0("\\right", right)
+  }
+
+
+  if (!is.null(env)) {
+    strM <- paste0(
+      left,
+      "\\begin{",
+      env,
+      "}{",
+      newalign,
+      "}\n",
+      strM,
+      "\n\\end{",
+      env ,
+      "}",
+      right
+    )
+  }
+  strM
+}
+
+
+
+
+#' Regression from correlation matrix
+#'
+#' @param R correlation matrix
+#' @param ind independent variables
+#' @param dep dependent variable
+#'
+#' @return list of coefficients and R2
+#' @export
+lm_matrix <- function(R, ind, dep) {
+  R <- R[c(dep, ind), c(dep, ind), drop = F]
+  Rxx <- R[ind, ind, drop = F]
+  iR <- solve(Rxx)
+  Rxy <- R[ind, dep, drop = F]
+  b <- iR %*% Rxy
+  R2 <- 1 - det(R) / det(Rxx)
+  sr2 <- (b ^ 2) / diag(iR)
+  list(b = b, R2 = R2, sr2 = sr2)
+}
+
+#' Make latent variable indicators with rbeta_ms function
+#'
+#' @param latent name of latent variable
+#' @param indicators vector of indicator names (assigned automatically if left NULL)
+#' @param mu mean of standardized coefficients
+#' @param sigma sd of standardized coeficients
+#' @param k number of indicator variables
+#' @param digits number of digits to round coefficients
+#'
+#' @return lavaan code for latent variable assignment
+#' @export
+#'
+#' @examples
+#' make_indicators("depression", mu = 0.8, sigma = 0.05, k = 4)
+make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k = 3, digits = 3) {
+  if (is.null(indicators)) indicators <- paste0(latent,"_",1:k)
+  if (length(mu) == 1) mu <- rep(mu, length(indicators))
+  if (length(sigma) == 1) sigma <- rep(sigma, length(indicators))
+
+  loadings <- round(purrr::pmap_dbl(list(mu = mu,sigma = sigma), rbeta_ms), digits = digits)
+  ll <- paste0(loadings," * ", indicators, collapse = " + ")
+  paste0(latent, " =~ ", ll)
+}
+
+#' @title Simple slopes plot
+#' @description generates simple slopes plot from moderated regression equation
+#' @param predictor_range a length 2 vector of the range of values to be plotted on the predictor variable, Default: c(-4, 4)
+#' @param moderator_values a vector of moderator values to be plotted, Default: c(-1, 0, 1)
+#' @param intercept the intercept of the regression equation, Default: 0
+#' @param predictor_coef the regression coefficient for the predictor variable, Default: 0
+#' @param moderator_coef the regression coefficient for the moderator variable, Default: 0
+#' @param interaction_coef the interaction term coefficent, Default: 0
+#' @param predictor_label the label for the predictor variable, Default: 'X'
+#' @param criterion_label the label for the moderator variable, Default: 'Y'
+#' @param moderator_label PARAM_DESCRIPTION, Default: 'Moderator'
+#' @return a ggplot of the simple slopes
+#' @examples
+#' modregplot(
+#'   predictor_range = c(-2, 2),
+#'   moderator_values = c(Low = -1, High = 1),
+#'   intercept = 6,
+#'   predictor_coef = 2,
+#'   moderator_coef = 0,
+#'   interaction_coef = 1,
+#'   predictor_label = "Psychopathy",
+#'   criterion_label = "Aggression",
+#'   moderator_label = "Impulsivity"
+#' )
+#' @rdname modregplot
+#' @export
+modregplot <- function(predictor_range = c(-4,4),
+                       moderator_values = c(-1,0,1),
+                       intercept = 0,
+                       predictor_coef = 0,
+                       moderator_coef = 0,
+                       interaction_coef = 0,
+                       predictor_label = "X",
+                       criterion_label = "Y",
+                       moderator_label = "Moderator") {
+  d <- tidyr::crossing(x = predictor_range,
+                       m = moderator_values)
+  d <- dplyr::mutate(
+    d,
+    xm = .data$x * .data$m,
+    yhat = intercept +
+      .data$x * predictor_coef +
+      .data$m * moderator_coef +
+      .data$xm * interaction_coef
+  )
+
+  if (is.null(names(moderator_values))) {
+    d <- dplyr::mutate(
+      d,
+      m = factor(.data$m)
+    )
+  } else {
+    d <- dplyr::mutate(
+      d,
+      m = factor(.data$m,
+                 levels = moderator_values,
+                 labels = names(moderator_values))
+    )
+  }
+
+
+  ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$yhat, color = .data$m)) +
+    ggplot2::geom_line() +
+    ggplot2::labs(x = predictor_label,
+                  y = criterion_label,
+                  color = moderator_label)
+
+}
+
+#' Generate a multivariate confidence interval for a set of scores
+#'
+#' @param x a vector of scores
+#' @param rxx a vector reliability coefficients
+#' @param mu  a vector means
+#' @param sigma a covariance matrix
+#' @param ci confidence level
+#' @param v_names a vector of names
+#'
+#' @return data.frame
+#' @export
+#'
+#' @examples
+#' x_wisc <- c(
+#'   vci = 130,
+#'   vsi = 130,
+#'   fri = 70,
+#'   wmi = 130,
+#'   psi = 130
+#' )
+#' rxx_wisc <- c(
+#'   vci = .92,
+#'   vsi = .92,
+#'   fri = .93,
+#'   wmi = .92,
+#'   psi = .88
+#'   )
+#' R_wisc <- ("
+#'   index	vci 	vsi 	fri 	wmi 	psi
+#'   vci  	1.00	0.59	0.59	0.53	0.30
+#'   vsi  	0.59	1.00	0.62	0.50	0.36
+#'   fri  	0.59	0.62	1.00	0.53	0.31
+#'   wmi  	0.53	0.50	0.53	1.00	0.36
+#'   psi  	0.30	0.36	0.31	0.36	1.00") |>
+#'     readr::read_tsv(show_col_types = FALSE) |>
+#'     tibble::column_to_rownames("index") |>
+#'     as.matrix()
+#'  multivariate_ci(
+#'    x = x_wisc,
+#'    rxx = rxx_wisc,
+#'    mu = rep(100, 5),
+#'    sigma = R_wisc * 225
+#'  )
+multivariate_ci <- function(x, rxx, mu, sigma, ci = .95, v_names = names(x)) {
+  v_observed <- paste0(v_names, "_observed")
+  v_true <- paste0(v_names, "_true")
+  v_all <- c(v_true, v_observed)
+  sigma_true <- `diag<-`(sigma , rxx * diag(sigma))
+  sigma_all <- `dimnames<-`(rbind(cbind(sigma_true, sigma_true),
+                                  cbind(sigma_true, sigma)),
+                            list(v_all,
+                                 v_all))
+  mu_univariate = rxx * (x - mu) + mu
+
+  lower_p <- (1 - ci) / 2
+  upper_p <- 1 - lower_p
+
+  mu_conditional <- mu + sigma_true %*% solve(sigma) %*% (x - mu)
+  sigma_conditional <-
+    sigma_true - sigma_true %*% solve(sigma) %*% t(sigma_true)
+  see_univariate <- sqrt(diag(sigma) * (rxx - rxx ^ 2))
+  see_multivariate <- sqrt(diag(sigma_conditional))
+
+  data.frame(
+    score = v_names,
+    x = x,
+    rxx = rxx,
+    mu_univariate = mu_univariate,
+    see_univariate = see_univariate,
+    mu_multivariate = mu_conditional,
+    see_multivariate = see_multivariate,
+    upper_univariate = stats::qnorm(upper_p, mu_univariate, see_univariate),
+    lower_univariate = stats::qnorm(lower_p, mu_univariate, see_univariate),
+    upper_multivariate = stats::qnorm(upper_p, mu_conditional, see_multivariate),
+    lower_multivariate = stats::qnorm(lower_p, mu_conditional, see_multivariate)
+  )
+
+
+}
+
+
+#' ggplot of parallel analysis from the psych package
+#'
+#' @param d data to be analyzed
+#' @param fm factor method passed to psych::fa.parallel
+#' @param factor_based TRUE is factor-based and FALSE is principal component-based
+#' @param vcolors vector of 2 colors for lines
+#' @param font_family Name of font
+#' @param ... parameters passed to psych::fa.parallel
+#' @importFrom rlang .data
+#' @import ggplot2
+#' @export
+#'
+#' @examples
+#' d <- psych::bfi[,1:25]
+#' parallel_analysis(d)
+parallel_analysis <- function(d,
+                              fm = "pa",
+                              factor_based = TRUE,
+                              vcolors = c("firebrick", "royalblue"),
+                              font_family = "sans",
+                              ...) {
+  invisible(utils::capture.output( pa <- psych::fa.parallel(d, fm = fm, plot = F, ...)))
+  if (factor_based) {
+    x <- pa$nfact
+    y <- pa$fa.values[pa$nfact]
+    df <- tibble::tibble(`Observed Data` = pa$fa.values,
+                         `Simulated Data` = pa$fa.sim,
+                         Factors = seq_along(pa$fa.values))
+  } else {
+    x <- pa$ncomp
+    y <- pa$pc.values[pa$ncomp]
+    df <- tibble::tibble(`Observed Data` = pa$pc.values,
+                         `Simulated Data` = pa$pc.sim,
+                         Factors = seq_along(pa$pc.values))
+  }
+
+
+
+  df %>%
+    tidyr::gather("Type", "Eigenvalues",-.data$Factors) %>%
+    ggplot(aes(.data$Factors,
+               .data$Eigenvalues,
+               color = .data$Type)) +
+    geom_line() +
+    geom_point() +
+    theme_minimal(base_family = font_family) +
+    scale_color_manual(NULL, values = vcolors) +
+    scale_x_continuous("Factors", minor_breaks = NULL, breaks = seq_along(pa$fa.values)) +
+    scale_y_continuous("Eigenvalues") +
+    theme(
+      legend.position = c(1, 1),
+      legend.justification = c(1, 1),
+      legend.background = element_rect(fill = "white", color = NA)
+    ) +
+    annotate(
+      "text",
+      x = x + 0.05,
+      y = y,
+      label = "Last observed eigenvalue above simulated data",
+      hjust = 0,
+      vjust = -0.5,
+      family = font_family
+    ) +
+    annotate("point",
+             x = x,
+             y = y,
+             size = 2) +
+    ggtitle(paste0("Parallel analysis (based on ",ifelse(factor_based, "factor analysis", "principal component analysis"),") suggests ", x, " factor",ifelse(x == 1, "","s"),"."))
+}
+
+#' Paste matrix code from clipboard
+#'
+#' @param digits Number of digits to round
+#' @param as_matrix Convert to matrix. Defaults to `TRUE`
+#' @export
+paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
+  x <- readr::read_tsv(I(utils::readClipboard()))
+  rn <- colnames(x)[1]
+  x <- x %>%
+    dplyr::mutate(
+      dplyr::across(tidyselect::vars_select_helpers$where(is.numeric),
+                    .fns = formatC,
+                    digits = digits,
+                    format = "f")) %>%
+    t() %>%
+    as.data.frame() %>%
+    tibble::rownames_to_column() %>%
+    apply(1, format) %>%
+    apply(1, paste, collapse = "\t") %>%
+    paste0(collapse = "\n")
+
+  my_matrix <- paste0('"\n',
+                      x,
+                      '" %>%\n\treadr::read_tsv()',
+                      ifelse(as_matrix,
+                             paste0(" %>%\n\ttibble::column_to_rownames(\"",
+                                    rn,
+                                    "\") %>%\n\tas.matrix()"),
+                             ""))
+
+  rstudioapi = rstudioapi::insertText(my_matrix)
+}
+
+#' Function that converts pdf files to svg. Must have the [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
+#'
+#' @export
+#' @param f Filename of the pdf file. Omit the ".pdf" at the end.
+pdf2svg <- function(f) {shell(paste0("pdf2svg ",f,".pdf ",f,".svg"))}
 
 
 
@@ -177,6 +1287,11 @@ plot_loading <- function(f,
                          nudge_loadings = 0.05) {
   factor_names <- stringr::str_replace_all(factor_names, "_", "\n")
 
+  if (is.null(colnames(f$loadings))) {
+    colnames(f$loadings) <- paste0("f", seq(1, ncol(f$loadings)))
+    if (is.null(factor_names)) factor_names <- colnames(f$loadings)
+  }
+
   d_factor_names <- tibble::tibble(Factor = colnames(f$loadings),
                                    Factor_labels = factor_names) %>%
     dplyr::mutate(Factor_labels = forcats::fct_inorder(.data$Factor_labels))
@@ -188,9 +1303,9 @@ plot_loading <- function(f,
     psych::fa.sort() %>%
     `[[`("loadings") %>%
     unclass() %>%
-    tibble::as_tibble(rownames = "Test") %>%
+    tibble::as_tibble(rownames = "Test", .name_repair = "unique") %>%
     dplyr::mutate(Test = forcats::fct_infreq(.data$Test) %>% forcats::fct_rev()) %>%
-    tidyr::gather(key = "Factor", value = "Loadings", -.data$Test) %>%
+    tidyr::pivot_longer(-.data$Test, names_to = "Factor", values_to = "Loadings", ) %>%
     dplyr::mutate(Test = forcats::fct_inorder(.data$Test) %>% forcats::fct_rev()) %>%
     dplyr::arrange(.data$Test) %>%
     dplyr::left_join(d_factor_names, by = "Factor") %>%
@@ -246,185 +1361,6 @@ plot_loading <- function(f,
 
 }
 
-
-
-#' Format text of a correlation matrix
-#'
-#' @export
-#' @param r a matrix of correlations
-#' @param digits Number of digits to round
-#' @param remove_leading_zero If TRUE, remove leading zero from all correlations
-#' @param remove_diagonal If TRUE, remove diagonal of ones
-#' @return a matrix of correlations as text
-#'
-#' @examples
-#' cor_text(matrix(.5,2,2))
-cor_text <- function(
-  r,
-  digits = 2,
-  remove_leading_zero = TRUE,
-  remove_diagonal = FALSE) {
-  rho <- formatC(r, digits = digits, format = "f")
-
-  if (remove_leading_zero) {
-    space_replace <- ifelse(any(r < 0)," ","")
-    rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^0", replacement = space_replace)
-    rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^-0", replacement = "-")
-  }
-
-  if (remove_diagonal) {
-    diag(rho) <- ""
-  } else {
-    diag(rho) <- "1"
-  }
-rho
-}
-
-
-
-#' Correlation plot
-#'
-#' @export
-#' @param d Data or correlation matrix
-#' @param test_names Vector of names of variables
-#' @param margins Width of margins for labels
-#' @param text_size Size of text
-#' @param dendrograms If TRUE, add dendrograms
-#' @param palette_col A vector of three colors for heatmap
-#' @param x_label_angle Angle of x-axis label
-#' @param reorder_vars If TRUE, reorder variables based on cluster analysis
-#' @param heat.lim Vector of the lower and upper bounds on heat map
-#' @param heat.pal.values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
-#' @param ... Additional parameters passed to superheat::superheat
-cor_heat <- function(
-  d,
-  test_names = colnames(d),
-  margins = 0.55,
-  text_size = 4,
-  dendrograms = TRUE,
-  palette_col = c("firebrick", "white", "royalblue"),
-  x_label_angle = 90,
-  reorder_vars = TRUE,
-  heat.lim = c(-1, 1),
-  heat.pal.values = seq(0,1, 1 / (length(palette_col) - 1)),
-  ...) {
-
-  if (is.matrix(d)) {
-    if (isSymmetric(d)) {
-      r <- d
-    }
-    } else {
-    r <- stats::cor(d, use = "pairwise")}
-
-
-
-  dimnames(r) <- list(test_names, test_names)
-
-  superheat::superheat(
-    X = r,
-    X.text = prob_label(r),
-    X.text.size = text_size,
-    col.dendrogram = dendrograms & reorder_vars,
-    row.dendrogram = dendrograms & reorder_vars,
-    smooth.heat = F,
-    heat.pal = palette_col,
-    heat.lim = heat.lim,
-    heat.pal.values = heat.pal.values,
-    legend = F,
-    bottom.label.text.angle = x_label_angle,
-    heat.na.col = "white",
-    bottom.label.size = margins,
-    left.label.size = margins,
-    left.label.text.size = text_size,
-    bottom.label.text.size = text_size,
-    padding = 0,
-    pretty.order.rows = reorder_vars,
-    pretty.order.cols = reorder_vars,
-    ...
-  )
-}
-
-#' APA p-value rounding
-#'
-#' @param p probabiity
-#' @param inline to be used in an inline rmarkdown (default is FALSE)
-#' @param mindigits minimum rounding digits
-#' @param maxdigits maximum rounding digits
-#'
-#' @return character
-#' @export
-#'
-#' @examples
-#' pvalueAPA(0.01111)
-
-pvalueAPA <- function(p, inline = FALSE, mindigits = 2, maxdigits = 3){
-  p.round <- ifelse(p > 0.5 * 10 ^ (-1 * mindigits),mindigits,maxdigits)
-  if (p > 0.5 * 10 ^ (-1 * p.round)) {
-    paste0(ifelse(inline,"$p=", ""),
-           sub(pattern = "0.",
-               replacement = ".",
-               formatC(p, p.round, format = "f")),
-           ifelse(inline,"$", ""))
-  } else {
-    paste0(ifelse(inline, "$p<","<"),
-           sub(pattern = "0.",
-               replacement =  ".",
-               10 ^ (-1 * maxdigits)),
-           ifelse(inline,"$",""))
-  }
-}
-
-#' Rounds proportions to significant digits both near 0 and 1
-#'
-#' @param p probabiity
-#' @param digits rounding digits
-#'
-#' @return numeric vector
-#' @export
-#'
-#' @examples
-#' proportion_round(0.01111)
-
-proportion_round <- function(p, digits = 2) {
-  p1 <- round(p, digits)
-  lower_limit <- 0.95 * 10 ^ (-1 * digits)
-  upper_limit <- 1 - lower_limit
-  p1[p > upper_limit & p <= 1] <- 1 - signif(1 - p[p > upper_limit & p <= 1], digits - 1)
-  p1[p < lower_limit & p >= 0] <- signif(p[p < lower_limit & p >= 0], digits - 1)
-  p1
-}
-
-#' Rounds proportions to significant digits both near 0 and 1, then converts to percentiles
-#'
-#' @param p probability
-#' @param digits rounding digits
-#' @param remove_leading_zero If TRUE, remove leading zero
-#' @param add_percent_character If TRUE, add percent character
-#'
-#' @return character vector
-#' @export
-#'
-#' @examples
-#' proportion2percentile(0.011111)
-
-proportion2percentile <- function(p,
-                                  digits = 2,
-                                  remove_leading_zero = TRUE,
-                                  add_percent_character = FALSE) {
-  p1 <- as.character(100 * proportion_round(p, digits = digits))
-  if (remove_leading_zero) {
-    p1 <- stringr::str_remove(p1, "^0")
-  }
-
-  if (add_percent_character) {
-    p1 <- paste0(p1,"%")
-  }
-
-  stringr::str_remove_all(p1, " ")
-
-}
-
-
 #' Format numeric probabilities as text labels
 #'
 #' @param p numeric vector of probabilities
@@ -453,6 +1389,7 @@ prob_label <- function(p,
     sig_digits[pgt99] <- abs(ceiling(log10(1 - p[pgt99])) - digits + 1)
     sig_digits[ceiling(log10(p)) == log10(p) & (-log10(p) >= digits)] <- sig_digits[ceiling(log10(p)) == log10(p) & (-log10(p) >= digits)] - 1
     sig_digits[is.infinite(sig_digits)] <- 0
+    sig_digits[is.nan(sig_digits)] <- 0
     l <- purrr::map2_chr(p,
                          sig_digits,
                          formatC,
@@ -488,6 +1425,108 @@ prob_label <- function(p,
 }
 
 
+
+#' Rounds proportions to significant digits both near 0 and 1, then converts to percentiles
+#'
+#' @param p probability
+#' @param digits rounding digits
+#' @param remove_leading_zero If TRUE, remove leading zero
+#' @param add_percent_character If TRUE, add percent character
+#'
+#' @return character vector
+#' @export
+#'
+#' @examples
+#' proportion2percentile(0.011111)
+proportion2percentile <- function(p,
+                                  digits = 2,
+                                  remove_leading_zero = TRUE,
+                                  add_percent_character = FALSE) {
+  p1 <- as.character(100 * proportion_round(p, digits = digits))
+  if (remove_leading_zero) {
+    p1 <- stringr::str_remove(p1, "^0")
+  }
+
+  if (add_percent_character) {
+    p1 <- paste0(p1,"%")
+  }
+
+  stringr::str_remove_all(p1, " ")
+
+}
+
+#' Rounds proportions to significant digits both near 0 and 1
+#'
+#' @param p probabiity
+#' @param digits rounding digits
+#'
+#' @return numeric vector
+#' @export
+#'
+#' @examples
+#' proportion_round(0.01111)
+proportion_round <- function(p, digits = 2) {
+  p1 <- round(p, digits)
+  lower_limit <- 0.95 * 10 ^ (-1 * digits)
+  upper_limit <- 1 - lower_limit
+  p1[p > upper_limit & p <= 1] <- 1 - signif(1 - p[p > upper_limit & p <= 1], digits - 1)
+  p1[p < lower_limit & p >= 0] <- signif(p[p < lower_limit & p >= 0], digits - 1)
+  p1
+}
+
+
+
+#' Probability a true score will be below a threshold
+#'
+#' @param x observed score
+#' @param threshold threshold
+#' @param rxx reliability coefficient
+#' @param mu population mean
+#' @param sigma population standard deviation
+#'
+#' @return probability
+#' @export
+#'
+#' @examples
+#' pthreshold(x = .5, threshold = 1, rxx = 0.9)
+pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
+  est_true <- (x - mu) * rxx + mu
+  see <- sigma * sqrt(rxx - rxx ^ 2)
+  z <- (threshold - est_true) / see
+  stats::pnorm(z)
+}
+
+
+
+#' APA p-value rounding
+#'
+#' @param p probabiity
+#' @param inline to be used in an inline rmarkdown (default is FALSE)
+#' @param mindigits minimum rounding digits
+#' @param maxdigits maximum rounding digits
+#'
+#' @return character
+#' @export
+#'
+#' @examples
+#' pvalueAPA(0.01111)
+pvalueAPA <- function(p, inline = FALSE, mindigits = 2, maxdigits = 3){
+  p.round <- ifelse(p > 0.5 * 10 ^ (-1 * mindigits),mindigits,maxdigits)
+  if (p > 0.5 * 10 ^ (-1 * p.round)) {
+    paste0(ifelse(inline,"$p=", ""),
+           sub(pattern = "0.",
+               replacement = ".",
+               formatC(p, p.round, format = "f")),
+           ifelse(inline,"$", ""))
+  } else {
+    paste0(ifelse(inline, "$p<","<"),
+           sub(pattern = "0.",
+               replacement =  ".",
+               10 ^ (-1 * maxdigits)),
+           ifelse(inline,"$",""))
+  }
+}
+
 #' Random beta distribution with specified mean and sd
 #'
 #' @param n Number of data points
@@ -522,131 +1561,6 @@ rbeta_ms <- function(n = 1,
   stats::rbeta(n, a, b)
 }
 
-
-#' Make latent variable indicators with rbeta_ms function
-#'
-#' @param latent name of latent variable
-#' @param indicators vector of indicator names (assigned automatically if left NULL)
-#' @param mu mean of standardized coefficients
-#' @param sigma sd of standardized coeficients
-#' @param k number of indicator variables
-#' @param digits number of digits to round coefficients
-#'
-#' @return lavaan code for latent variable assignment
-#' @export
-#'
-#' @examples
-#' make_indicators("depression", mu = 0.8, sigma = 0.05, k = 4)
-make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k = 3, digits = 3) {
-  if (is.null(indicators)) indicators <- paste0(latent,"_",1:k)
-  if (length(mu) == 1) mu <- rep(mu, length(indicators))
-  if (length(sigma) == 1) sigma <- rep(sigma, length(indicators))
-
-  loadings <- round(purrr::pmap_dbl(list(mu = mu,sigma = sigma), rbeta_ms), digits = digits)
-  ll <- paste0(loadings," * ", indicators, collapse = " + ")
-  paste0(latent, " =~ ", ll)
-}
-
-
-#' ggplot of parallel analysis from the psych package
-#'
-#' @param d data to be analyzed
-#' @param fm factor method passed to psych::fa.parallel
-#' @param factor_based TRUE is factor-based and FALSE is principal component-based
-#' @param vcolors vector of 2 colors for lines
-#' @param font_family Name of font
-#' @param ... parameters passed to psych::fa.parallel
-#' @importFrom rlang .data
-#' @import ggplot2
-#' @export
-#'
-#' @examples
-#' d <- psych::bfi[,1:25]
-#' parallel_analysis(d)
-parallel_analysis <- function(d,
-                              fm = "pa",
-                              factor_based = TRUE,
-                              vcolors = c("firebrick", "royalblue"),
-                              font_family = "sans",
-                              ...) {
-  invisible(utils::capture.output( pa <- psych::fa.parallel(d, fm = fm, plot = F, ...)))
-  if (factor_based) {
-    x <- pa$nfact
-    y <- pa$fa.values[pa$nfact]
-    df <- tibble::tibble(`Observed Data` = pa$fa.values,
-                 `Simulated Data` = pa$fa.sim,
-                 Factors = seq_along(pa$fa.values))
-  } else {
-    x <- pa$ncomp
-    y <- pa$pc.values[pa$ncomp]
-    df <- tibble::tibble(`Observed Data` = pa$pc.values,
-                 `Simulated Data` = pa$pc.sim,
-                 Factors = seq_along(pa$pc.values))
-    }
-
-
-
-  df %>%
-    tidyr::gather("Type", "Eigenvalues",-.data$Factors) %>%
-    ggplot(aes(.data$Factors,
-               .data$Eigenvalues,
-               color = .data$Type)) +
-    geom_line() +
-    geom_point() +
-    theme_minimal(base_family = font_family) +
-    scale_color_manual(NULL, values = vcolors) +
-    scale_x_continuous("Factors", minor_breaks = NULL, breaks = seq_along(pa$fa.values)) +
-    scale_y_continuous("Eigenvalues") +
-    theme(
-      legend.position = c(1, 1),
-      legend.justification = c(1, 1),
-      legend.background = element_rect(fill = "white", color = NA)
-    ) +
-    annotate(
-      "text",
-      x = x + 0.05,
-      y = y,
-      label = "Last observed eigenvalue above simulated data",
-      hjust = 0,
-      vjust = -0.5,
-      family = font_family
-    ) +
-    annotate("point",
-             x = x,
-             y = y,
-             size = 2) +
-    ggtitle(paste0("Parallel analysis (based on ",ifelse(factor_based, "factor analysis", "principal component analysis"),") suggests ", x, " factor",ifelse(x == 1, "","s"),"."))
-}
-
-#' Convert x to a z-score
-#'
-#' @param x a numeric vector
-#' @param mu mean
-#' @param sigma standard deviation
-#' @export
-#'
-x2z <- function(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T)) {
-  (x - mu) / sigma
-}
-
-#' Converts the default values of a function's arguments to variables and attaches them to the global environment
-#'
-#' @export
-#' @param f Function
-#' @return Attaches function arguments to global environment
-#' @export
-#'
-#' @examples
-#' my_function <- function(x, y = 2) x + y
-#'
-#' # Sets y to 2
-#' attach_function(my_function)
-attach_function <- function(f) {
-  args <- rlist::list.clean(as.list(formals(f)),is.name)
-  purrr::walk2(names(args), args, assign, envir = .GlobalEnv)
-}
-
-
 #' Remove leading zero from numbers
 #'
 #' @param x vector of  numbers
@@ -661,607 +1575,6 @@ remove_leading_zero <- function(x, digits = 2, ...) {
   x <- formatC(x, digits, format = "f", ...)
   sub("^-0","-", sub("^0","",x))
 }
-
-#' Convert data.frame and tibbles to matrices with named rows and columns
-#'
-#' @param d data.frame or tibble
-#' @param first_col_is_row_names TRUE if first column has row names
-#'
-#' @return matrix
-#' @export
-#'
-#' @examples
-#'
-#' d <- data.frame(rname = c("x1", "x2"), x1 = c(1,2), x2 = c(3,4))
-#' df2matrix(d)
-df2matrix <- function(d, first_col_is_row_names = TRUE) {
-  d <- as.data.frame(d)
-  if (first_col_is_row_names) {
-    rownames(d) <- dplyr::pull(d, 1)
-    d <- d[,-1, drop = F]
-  }
-  as.matrix(d, rownames.force = T)
-}
-
-
-#' Convert ggplot theme font size to geom_text size
-#'
-#' @param base_size theme font size
-#' @param ratio ratio of text size to theme font size. Defaults to .8 so that geom text will be the same size as default sized axis labels.
-#'
-#' @return numeric vector
-#' @export
-#'
-#' @examples
-#'
-#' ggtext_size(16)
-ggtext_size <- function(base_size, ratio = 0.8) {
-  ratio * base_size / 2.845276
-}
-
-
-#' Paste matrix code from clipboard
-#'
-#' @param digits Number of digits to round
-#' @param as_matrix Convert to matrix. Defaults to `TRUE`
-#' @export
-paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
-  x <- readr::read_tsv(I(utils::readClipboard()))
-  rn <- colnames(x)[1]
-  x <- x %>%
-    dplyr::mutate(
-      dplyr::across(tidyselect::vars_select_helpers$where(is.numeric),
-                    .fns = formatC,
-                    digits = digits,
-                    format = "f")) %>%
-    t() %>%
-    as.data.frame() %>%
-    tibble::rownames_to_column() %>%
-    apply(1, format) %>%
-    apply(1, paste, collapse = "\t") %>%
-    paste0(collapse = "\n")
-
-    my_matrix <- paste0('"\n',
-           x,
-           '" %>%\n\treadr::read_tsv()',
-           ifelse(as_matrix,
-                  paste0(" %>%\n\ttibble::column_to_rownames(\"",
-                         rn,
-                         "\") %>%\n\tas.matrix()"),
-                  ""))
-
-  rstudioapi = rstudioapi::insertText(my_matrix)
-}
-
-#' Make latex array
-#'
-#' @param M A matrix
-#' @param left left delimiter options: [(|
-#' @param right right delimiter options: ])|
-#' @param env Array environment
-#' @param includenames Include column and row names
-#' @param align Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.
-#' @param lines Include lines separating column and row names
-#' @return character string
-#' @export
-#' @examples
-#' M <- diag(3)
-#' colnames(M) <- LETTERS[1:3]
-#' rownames(M) <- LETTERS[1:3]
-#' latexarray(M)
-latexarray <- function(M,
-                       left = "",
-                       right = "",
-                       env = "array",
-                       includenames = TRUE,
-                       align = NULL,
-                       lines = TRUE) {
-
-    if (is.null(align)) newalign <- paste0(rep("c", ncol(M)), collapse = "") else newalign = align
-
-    if (includenames) {
-      if (!is.null(colnames(M))) {
-        M <- rbind(colnames(M), M)
-      }
-
-      if (!is.null(rownames(M))) {
-        M <- cbind(rownames(M), M)
-        if (lines & is.null(align)) newalign <- paste0("r|", newalign)
-      }
-
-      if (!is.null(colnames(M)) & lines) {
-        # M[1, 1] <- paste0("\\hline ", M[1, 1])
-        M[2, 1] <- paste0("\\hline ", M[2, 1])
-      }
-
-    }
-    strM <-  paste(apply(
-      M,
-      MARGIN = 1,
-      FUN = paste0,
-      collapse = " & "
-    ),
-    collapse = "\\\\\n")
-
-    # if (includenames & !is.null(colnames(M)) & lines) {
-    #   strM <- paste0(strM, "\\\\\n\\hline")
-    # }
-
-    if (nchar(left) > 0 | is.na(left) | is.null(left)) {
-      left <- paste0("\\left", left)
-      }
-    if (nchar(right) > 0 | is.na(right) | is.null(right)) {
-      right <- paste0("\\right", right)
-      }
-
-
-    if (!is.null(env)) {
-      strM <- paste0(
-        left,
-        "\\begin{",
-        env,
-        "}{",
-        newalign,
-        "}\n",
-        strM,
-        "\n\\end{",
-        env ,
-        "}",
-        right
-      )
-    }
-    strM
-  }
-
-
-#' Insert latex colors into a matrix
-#'
-#' @param m matrix of values
-#' @param color_cells matrix of latex colors for matrix cells
-#' @param color_rownames vector of latex colors for row names
-#' @param color_colnames vector of latex colors for column names
-#'
-#' @return matrix
-#' @export
-#'
-#' @examples
-#' # A matrix of zeros
-#' m <- matrix(0, nrow = 2, ncol = 2)
-#'
-#' # A matrix of NA values the same size as m
-#' latex_colors <- m * NA
-#'
-#' # Make the top row red
-#' latex_colors[1,] <- "red"
-#'
-#' # Insert colors into m
-#' insert_latex_color(m, latex_colors)
-insert_latex_color <- function(m,
-                               color_cells,
-                               color_rownames = NULL,
-                               color_colnames = NULL) {
-  m[!is.na(color_cells)] <- paste0("\\color{",
-                          color_cells[!is.na(color_cells)],
-                          "}{",
-                          m[!is.na(color_cells)],
-                          "}")
-  if (is.matrix(m)) {
-    if (!is.null(color_colnames) & !is.null(colnames(m))) {
-      colnames(m)[!is.na(color_colnames)] <- paste0(
-        "\\color{",
-        color_colnames[!is.na(color_colnames)],
-        "}{",
-        colnames(m)[!is.na(color_colnames)],
-        "}")
-    }
-
-    if (!is.null(color_rownames) & !is.null(rownames(m))) {
-      rownames(m)[!is.na(color_rownames)] <- paste0(
-        "\\color{",
-        color_rownames[!is.na(color_rownames)],
-        "}{",
-        rownames(m)[!is.na(color_rownames)],
-        "}")
-    }
-  }
-
-  m
-}
-
-
-#' Create unique combinations of vectors
-#'
-#' @param ... vectors
-#' @param sep Separate character
-#'
-#' @return A character vector
-#' @export
-#'
-#' @examples
-#' cross_vectors(c("a", "b"), c(1,2))
-cross_vectors <- function(..., sep = "_") {
-  tidyr::expand_grid(...) %>%
-    apply(1,
-          paste0,
-          collapse = sep)
-}
-
-
-#' @title Simple slopes plot
-#' @description generates simple slopes plot from moderated regression equation
-#' @param predictor_range a length 2 vector of the range of values to be plotted on the predictor variable, Default: c(-4, 4)
-#' @param moderator_values a vector of moderator values to be plotted, Default: c(-1, 0, 1)
-#' @param intercept the intercept of the regression equation, Default: 0
-#' @param predictor_coef the regression coefficient for the predictor variable, Default: 0
-#' @param moderator_coef the regression coefficient for the moderator variable, Default: 0
-#' @param interaction_coef the interaction term coefficent, Default: 0
-#' @param predictor_label the label for the predictor variable, Default: 'X'
-#' @param criterion_label the label for the moderator variable, Default: 'Y'
-#' @param moderator_label PARAM_DESCRIPTION, Default: 'Moderator'
-#' @return a ggplot of the simple slopes
-#' @examples
-#' modregplot(
-#'   predictor_range = c(-2, 2),
-#'   moderator_values = c(Low = -1, High = 1),
-#'   intercept = 6,
-#'   predictor_coef = 2,
-#'   moderator_coef = 0,
-#'   interaction_coef = 1,
-#'   predictor_label = "Psychopathy",
-#'   criterion_label = "Aggression",
-#'   moderator_label = "Impulsivity"
-#' )
-#' @rdname modregplot
-#' @export
-modregplot <- function(predictor_range = c(-4,4),
-                       moderator_values = c(-1,0,1),
-                       intercept = 0,
-                       predictor_coef = 0,
-                       moderator_coef = 0,
-                       interaction_coef = 0,
-                       predictor_label = "X",
-                       criterion_label = "Y",
-                       moderator_label = "Moderator") {
-  d <- tidyr::crossing(x = predictor_range,
-                       m = moderator_values)
-  d <- dplyr::mutate(
-    d,
-    xm = .data$x * .data$m,
-    yhat = intercept +
-      .data$x * predictor_coef +
-      .data$m * moderator_coef +
-      .data$xm * interaction_coef
-  )
-
-  if (is.null(names(moderator_values))) {
-    d <- dplyr::mutate(
-      d,
-      m = factor(.data$m)
-    )
-  } else {
-    d <- dplyr::mutate(
-      d,
-      m = factor(.data$m,
-                 levels = moderator_values,
-                 labels = names(moderator_values))
-    )
-  }
-
-
-  ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$yhat, color = .data$m)) +
-    ggplot2::geom_line() +
-    ggplot2::labs(x = predictor_label,
-                  y = criterion_label,
-                  color = moderator_label)
-
-}
-
-#' Probability a true score will be below a threshold
-#'
-#' @param x observed score
-#' @param threshold threshold
-#' @param rxx reliability coefficient
-#' @param mu population mean
-#' @param sigma population standard deviation
-#'
-#' @return probability
-#' @export
-#'
-#' @examples
-#' pthreshold(x = .5, threshold = 1, rxx = 0.9)
-pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
-  est_true <- (x - mu) * rxx + mu
-  see <- sigma * sqrt(rxx - rxx ^ 2)
-  z <- (threshold - est_true) / see
-  stats::pnorm(z)
-}
-
-
-
-#' Regression from correlation matrix
-#'
-#' @param R correlation matrix
-#' @param ind independent variables
-#' @param dep dependent variable
-#'
-#' @return list of coefficients and R2
-#' @export
-lm_matrix <- function(R, ind, dep) {
-  R <- R[c(dep, ind), c(dep, ind), drop = F]
-  Rxx <- R[ind, ind, drop = F]
-  iR <- solve(Rxx)
-  Rxy <- R[ind, dep, drop = F]
-  b <- iR %*% Rxy
-  R2 <- 1 - det(R) / det(Rxx)
-  sr2 <- (b ^ 2) / diag(iR)
-  list(b = b, R2 = R2, sr2 = sr2)
-}
-
-
-#' Create square correlation matrix from lower triangle
-#'
-#' @param x vector of correlations
-#' @param variable_names a vector of variable names
-#'
-#' @return square matrix
-#' @export
-#'
-#' @examples
-#' tri2cor(c(.2,.3,.4))
-tri2cor <- function(x, variable_names = NULL) {
-  l <- length(x)
-  n <- (1 + sqrt(1 + 8 * l)) / 2
-  if (n != round(n)) stop("Not a square matrix")
-  R <- matrix(0, n, n)
-  R[lower.tri(R)] <- x
-  R <- R + t(R)
-  diag(R) <- 1
-  if (!is.null(variable_names)) {
-    cornames(R) <- variable_names
-  }
-  R
-}
-
-
-#' Generate correlation ellipse data
-#'
-#' @param r Correlation coefficient
-#' @param mean Vector of 2 means
-#' @param sd Vector of 2 standard deviations
-#' @param p Proportion of data ellipse covers
-#' @param split_x Split ellipse at x value
-#' @param split_y Split ellipse at y value
-#' @param n_points Number of points
-#'
-#' @return data.frame
-#' @export
-#'
-#' @examples
-#' cor_ellipse(r = .75)
-cor_ellipse <- function(r = 0,
-                        mean = c(0,0),
-                        sd = c(1,1),
-                        p = 0.95,
-                        split_x = NULL,
-                        split_y = NULL,
-                        n_points = 10000) {
-
-  sigma <- diag(sd) %*% matrix(c(1,r,r,1),2,2) %*% diag(sd)
-  eigen.info <- eigen(sigma)
-
-  theta <- atan(eigen.info$vectors[1] / eigen.info$vectors[2])
-  lengths <- sqrt(eigen.info$values * stats::qchisq(p, 2))
-  a = lengths[1]
-  b = lengths[2]
-  t = seq(0,2 * pi, length.out = n_points)
-
-  d <- data.frame(
-    y = a * cos(theta) * cos(t) - b * sin(theta) * sin(t) + mean[2],
-    x = a * sin(theta) * cos(t) + b * cos(theta) * sin(t) + mean[1]
-  )
-
-  if (!is.null(split_x) & !is.null(split_y)) {
-    lx <- d$x < split_x
-    ly <- d$y < split_y
-    ux <- d$x >= split_x
-    uy <- d$y >= split_y
-
-    d[ux & uy, "group"] <- "1"
-    d[lx & uy, "group"] <- "2"
-    d[ux & ly, "group"] <- "4"
-    d[lx & ly, "group"] <- "3"
-
-    d1 <- d
-    d1[d1$group != "1", "x"] <- min(d1[d1$group == "1", "x"])
-    d1[d1$group != "1", "y"] <- min(d1[d1$group == "1", "y"])
-    d1$group = "1"
-    d1 <- unique(d1)
-
-    d2 <- d
-    d2[d2$group != "2", "x"] <- max(d2[d2$group == "2", "x"])
-    d2[d2$group != "2", "y"] <- min(d2[d2$group == "2", "y"])
-    d2$group = "2"
-    d2 <- unique(d2)
-
-    d3 <- d
-    d3[d3$group != "3", "x"] <- max(d3[d3$group == "3", "x"])
-    d3[d3$group != "3", "y"] <- max(d3[d3$group == "3", "y"])
-    d3$group = "3"
-    d3 <- unique(d3)
-
-    d4 <- d
-    d4[d4$group != "4", "x"] <- min(d4[d4$group == "4", "x"])
-    d4[d4$group != "4", "y"] <- max(d4[d4$group == "4", "y"])
-    d4$group = "4"
-    d4 <- unique(d4)
-    d <- rbind(d1,d2,d3, d4)
-  }
-
-
-  if (!is.null(split_x) & is.null(split_y)) {
-    d[,"group"] <- as.character((d$x < split_x) + 1)
-  }
-
-  if (is.null(split_x) & !is.null(split_y)) {
-    d[,"group"] <- as.character((d$y < split_y) + 1)
-  }
-
-  d
-}
-
-wisc_SS <- c(
-  vci = 130,
-  vsi = 130,
-  fri = 70,
-  wmi = 130,
-  psi = 130
-)
-
-rxx_wisc <- c(
-  vci = .92,
-  vsi = .92,
-  fri = .93,
-  wmi = .92,
-  psi = .88
-)
-
-
-
-#' General a multivariate confidence interval for a set of scores
-#'
-#' @param x a vector of scores
-#' @param rxx a vector reliability coefficients
-#' @param mu  a vector means
-#' @param sigma a covariance matrix
-#' @param ci confidence level
-#' @param v_names a vector of names
-#'
-#' @return data.frame
-#' @export
-#'
-#' @examples
-#' x_wisc <- c(
-#'   vci = 130,
-#'   vsi = 130,
-#'   fri = 70,
-#'   wmi = 130,
-#'   psi = 130
-#' )
-#' rxx_wisc <- c(
-#'   vci = .92,
-#'   vsi = .92,
-#'   fri = .93,
-#'   wmi = .92,
-#'   psi = .88
-#'   )
-#' R_wisc <- ("
-#'   index	vci 	vsi 	fri 	wmi 	psi
-#'   vci  	1.00	0.59	0.59	0.53	0.30
-#'   vsi  	0.59	1.00	0.62	0.50	0.36
-#'   fri  	0.59	0.62	1.00	0.53	0.31
-#'   wmi  	0.53	0.50	0.53	1.00	0.36
-#'   psi  	0.30	0.36	0.31	0.36	1.00") |>
-#'     readr::read_tsv() |>
-#'     tibble::column_to_rownames("index") |>
-#'     as.matrix()
-#'  multivariate_ci(
-#'    x = x_wisc,
-#'    rxx = rxx_wisc,
-#'    mu = rep(100, 5),
-#'    sigma = R_wisc * 225
-#'  )
-multivariate_ci <- function(x, rxx, mu, sigma, ci = .95, v_names = names(x)) {
-  v_observed <- paste0(v_names, "_observed")
-  v_true <- paste0(v_names, "_true")
-  v_all <- c(v_true, v_observed)
-  sigma_true <- `diag<-`(sigma , rxx * diag(sigma))
-  sigma_all <- `dimnames<-`(rbind(cbind(sigma_true, sigma_true),
-                                  cbind(sigma_true, sigma)),
-                            list(v_all,
-                                 v_all))
-  mu_univariate = rxx * (x - mu) + mu
-
-  lower_p <- (1 - ci) / 2
-  upper_p <- 1 - lower_p
-
-  mu_conditional <- mu + sigma_true %*% solve(sigma) %*% (x - mu)
-  sigma_conditional <-
-    sigma_true - sigma_true %*% solve(sigma) %*% t(sigma_true)
-  see_univariate <- sqrt(diag(sigma) * (rxx - rxx ^ 2))
-  see_multivariate <- sqrt(diag(sigma_conditional))
-
-  data.frame(
-    score = v_names,
-    x = x,
-    rxx = rxx,
-    mu_univariate = mu_univariate,
-    see_univariate = see_univariate,
-    mu_multivariate = mu_conditional,
-    see_multivariate = see_multivariate,
-    upper_univariate = stats::qnorm(upper_p, mu_univariate, see_univariate),
-    lower_univariate = stats::qnorm(lower_p, mu_univariate, see_univariate),
-    upper_multivariate = stats::qnorm(upper_p, mu_conditional, see_multivariate),
-    lower_multivariate = stats::qnorm(lower_p, mu_conditional, see_multivariate)
-  )
-
-
-}
-
-
-
-#' Convert angles to ggplot2 vjust
-#'
-#' @param theta angle in radians
-#' @param multiplier distance from point
-#' @param as_degrees use degrees instead of radians
-#'
-#' @return numeric
-#' @export
-#'
-#' @examples
-#' library(tibble)
-#' library(ggplot2)
-#' library(dplyr)
-#' xy_ratio <- pi
-#' tibble(theta = seq(0,2*pi, length.out = 9),
-#'        y =  sin(theta),
-#'        slope = cos(theta) * xy_ratio,
-#'        text_angle = atan(slope) + pi / 2) %>%
-#'    ggplot(aes(theta,y)) +
-#'      stat_function(fun = sin) +
-#'      geom_point() +
-#'      geom_label(aes(label = LETTERS[1:9],
-#'                     vjust = angle2vjust(text_angle, multiplier = 1.5),
-#'                     hjust = angle2hjust(text_angle, multiplier = 1.5)),
-#'                 label.size = NA,
-#'                 label.padding = unit(1, "mm")) +
-#'   scale_x_continuous(expression(theta),
-#'                      breaks = seq(0,2*pi, length.out = 9),
-#'                     labels = label_parsed(c("0", "frac(pi,4)", "frac(pi,2)",
-#'                                              "frac(3 * pi,4)", "pi", "frac(5*pi,4)",
-#'                                              "frac(3 * pi,2)", "frac(7*pi,4)", "2*pi"))) +
-#'   scale_y_continuous(expression(sin(theta))) +
-#'   coord_fixed(ratio = xy_ratio, clip = "off") +
-#'   theme_minimal()
-angle2vjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
-  if (as_degrees) theta <- theta * pi / 180
-  (((sin(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
-}
-
-
-#' Convert angles to ggplot2 hjust
-#'
-#' @param theta angle in radians
-#' @param multiplier distance from point
-#' @param as_degrees use degrees instead of radians
-#'
-#' @return numeric
-#' @export
-angle2hjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
-  if (as_degrees) theta <- theta * pi / 180
-  (((cos(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
-}
-
 
 #' Rotate a 2-column matrix
 #'
@@ -1305,11 +1618,37 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 
   # https://www.wikiwand.com/en/Rotation_matrix
 
-    ((x - origin) %*%  matrix(c(cos(theta),
-                    -sin(theta),
-                    sin(theta),
-                    cos(theta)),
-                  nrow = 2, ncol = 2)) + origin
+  ((x - origin) %*%  matrix(c(cos(theta),
+                              -sin(theta),
+                              sin(theta),
+                              cos(theta)),
+                            nrow = 2, ncol = 2)) + origin
+}
+
+
+#' Centering signed numbers
+#'
+#'
+#' A wrapper function for the signs::signs function. It adds a space to the right side of negative numbers so that it appear as if the minus sign does not affect the number's centering.
+#' @param x a numeric vector
+#' @param space a character to be added to negative numbers (defaults to a UTF-8 figure space)
+#' @param encoding type of encoding (defaults to UTF-8)
+#' @param ... parameters passed to signs:signs
+#'
+#' @return a vector of numbers converted to characters
+#' @export
+#'
+#' @examples
+#' library(ggplot2)
+#' d <- data.frame(x = -4:0, y = -4:0)
+#' # In these 2 plots, Compare the centering of the negative numbers on the x-axis
+#' ggplot(d, aes(x,y))
+#' ggplot(d, aes(x,y)) +
+#'   scale_x_continuous(labels = signs_centered)
+signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
+  x_new <- paste0(signs::signs(x, ...), ifelse(x < 0, space, ""))
+  Encoding(x_new) <- encoding
+  x_new
 }
 
 #' Draw skewed axes in ggplot2
@@ -1433,44 +1772,7 @@ skewed_axis <- function(theta,
 }
 
 
-#' A wrapper for ggtext::geom_richtext
-#'
-#' @param mapping aes()
-#' @param label.margin grid unit margin
-#' @param label.padding grid unit margin
-#' @param label.color color
-#' @param fill color
-#' @param text_size text size in point units
-#' @param ... additional parameters passed to ggtext::geom_richtext
-#'
-#' @return ggtext::geom_richtext
-#' @export
-#'
-#' @examples
-#' library(tibble)
-#' library(ggplot2)
-#' library(dplyr)
-#' library(WJSmisc)
-#' tibble(x = 0, y = 0, l = "A") %>%
-#'   ggplot() +
-#'   geom_richlabel(aes(x,y,label = l))
-geom_richlabel <- function(mapping,
-                           label.margin = unit(2,"mm"),
-                           label.padding = unit(.5,"mm"),
-                           label.color = NA,
-                           fill = "white",
-                           text_size = 12,
-                           ...) {
-  ggtext::geom_richtext(
-    mapping = mapping,
-    label.margin = label.margin,
-    label.padding = label.padding,
-    label.color = label.color,
-    fill = fill,
-    size = ggtext_size(text_size),
-    ...
-  )
-}
+
 
 
 #' Convert snake case to subscript
@@ -1493,206 +1795,14 @@ snake2subscript <- function(x,
                             suffix = "</sub>",
                             collapse = NULL,
                             recycle0 = FALSE) {
-      paste0(
-        stringr::str_replace(x,
-                    pattern = sep,
-                    replacement = prefix),
-        suffix,
-        collapse = collapse,
-        recycle0 = recycle0)
-  }
-
-
-
-#' Compute the angle of a vector
-#'
-#' @param x A length-2 vector
-#' @param origin A length-2 vector
-#' @param degrees If TRUE, returns angles in degrees instead of radians
-#' @param allow_negative If TRUE, returns angles between -pi and pi (-180 and +180. If FALSE, returns angles between 0 and 2 * pi (0 and 360)
-#'
-#' @return A length-1 vector
-#' @export
-#'
-#' @examples
-#' vector_angle(c(1,1))
-#' vector_angle(c(1,1), degrees = TRUE)
-vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = FALSE) {
-  if (length(x) != 2) stop("x must be a length-2 vector")
-  if (length(origin) != 2) stop("origin must be a length-2 vector")
-  x_0 <- x - origin
-  theta <- atan2(x_0[2], x_0[1])
-  if (theta < 0 & !allow_negative) theta <- 2 * pi + theta
-  if (degrees) theta <- theta * 180 / pi
-
-  theta
+  paste0(
+    stringr::str_replace(x,
+                         pattern = sep,
+                         replacement = prefix),
+    suffix,
+    collapse = collapse,
+    recycle0 = recycle0)
 }
-
-
-#' Name for square arrays like correlation matrices
-#'
-#' @param x a square array, matrix, or data.frame
-#' @param value a vector of names
-#'
-#' @return a named square array, matrix, or data.frame
-#' @export
-#'
-#' @examples
-#' R <- tri2cor(.5)
-#' cornames(R) <- c("A", "B")
-`cornames<-` <- function(x, value) {
-  dimnames(x) <- list(value, value)
-  x
-}
-
-
-#' Converts a correlation matrix to a partial correlation matrix
-#'
-#' @param R correlation matrix
-#'
-#' @return Partial correlation matrix
-#' @export
-#'
-#' @examples
-#' R <- matrix(.6, nrow = 3, ncol = 3)
-#' diag(R) <- 1
-#' cor2pcor(R)
-cor2pcor <- function(R) {
-  K <- solve(R)
-  P <- stats::cov2cor(K) * -1
-  diag(P) <- 1
-  P
-}
-
-#' IRT Plot Shiny App
-#' @export
-irt_plot_app <- function() {
-  shiny::runApp(appDir = system.file('shiny/irtplot', package='WJSmisc'))
-}
-
-
-#' Retrieve text within a span or div with a named id
-#'
-#' @param id the id string (without #).
-#' @param file file name
-#' @param blockquote return as block quote (defaults to TRUE)
-#'
-#' @return a character vector of length 1
-#' @export
-get_quote <- function(id, file, blockquote = TRUE) {
-  blocktext <- ifelse(blockquote, "\n> ", "")
-
-  refreplace <- function(x) {
-    # List of sequence types
-    crossrefs <- c(`@fig-` = "Figure",
-                   `@fig-` = "Table",
-                   `@eq-` = "Equation",
-                   `@thm-` = "Lemma",
-                   `@lem-` = "Corollary",
-                   `@cor-` = "Proposition",
-                   `@prp-` = "Conjecture",
-                   `@cnj-` = "Definition",
-                   `@def-` = "Example",
-                   `@exm-` = "Example",
-                   `@exr-` = "Exercise",
-                   `apafg-` = "Figure",
-                   `apatb-` = "Figure"
-    )
-
-    # Find all crossreference types and number them
-    make_replacements <- function(x, reftype, prefix) {
-      regstring <- ifelse(stringr::str_starts(reftype, "\\@"),
-                          paste0("\\", reftype, "(.*?)(?=[\\.\\?\\!\\]\\}\\s,])"),
-                          paste0("\\{", reftype, "(.*?)\\}"))
-      patterns <- stringr::str_extract_all(string = x, pattern = regstring) |>
-        unlist() |>
-        unique() |>
-        stringr::str_replace("\\{", "\\\\{") |>
-        stringr::str_replace("\\}", "\\\\}")
-
-      if (all(is.na(patterns))) return(NULL)
-      replacements <- paste(prefix, seq_along(patterns))
-      names(replacements) <- patterns
-      replacements
-    }
-    allreplacements <- purrr::map2(
-      names(crossrefs),
-      crossrefs,
-      \(rt, pf) make_replacements(
-        x = x,
-        reftype = rt,
-        prefix = pf)) |>
-      unlist()
-
-
-    stringr::str_replace_all(x, allreplacements)
-
-  }
-
-  filetext <- readLines(file) |>
-    refreplace()
-
-  idcount <- sum(stringr::str_count(filetext, paste0("#", id)))
-  if (idcount > 1)
-    stop(paste0(
-      "The id (",
-      id ,
-      ") is not unique. There are ",
-      idcount,
-      " instances of id = ",
-      id,
-      "."
-    ))
-
-  s <- filetext |>
-    paste0(collapse = "\n") |>
-    stringr::str_match(pattern = paste0("(?<=\\[).+(?=\\]\\{\\#",
-                               id,
-                               "\\})"))  |>
-    getElement(1)
-
-  if (is.na(s)) {
-    s <- filetext |>
-      paste0(collapse = "|||") |>
-      stringr::str_match(pattern = paste0(":::\\{\\#",
-                                 id,
-                                 "\\}(.*?):::"))  |>
-      getElement(2) |>
-      stringr::str_replace_all("\\|\\|\\|", blocktext)
-  } else {
-    s <- paste0(blocktext, s)
-  }
-
-  if (is.na(s)) stop("Could not find a div or span with id = ", id)
-
-  s
-}
-
-#' centered signed numbers
-#'
-#'
-#' A wrapper function for the signs::signs function. It adds a figure space to negative numbers so that it appear as if the minus sign does not affect the number's centering.
-#' @param x a numeric vector
-#' @param space a character to be added to negative numbers (defaults to a figure space)
-#' @param ... parameters passed to signs:signs
-#'
-#' @return a vector of numbers converted to characters
-#' @export
-#'
-#' @examples
-#' library(ggplot2)
-#' d <- data.frame(x = -4:0, y = -4:0)
-#' # In these 2 plots, Compare the centering of the negative numbers on the x-axis
-#' ggplot(d, aes(x,y))
-#' ggplot(d, aes(x,y)) +
-#'   scale_x_continuous(labels = signs_centered)
-
-signs_centered <- function(x, space = "\u2007", ...) {
-  x_new <- paste0(signs::signs(x, ...), ifelse(x < 0, space, ""))
-  Encoding(x_new) <- "UTF-8"
-  x_new
-}
-
 
 #' Wrap sentence strings into lines of roughly equal width
 #'
@@ -1734,28 +1844,120 @@ signs_centered <- function(x, space = "\u2007", ...) {
 #'   scale_y_discrete(NULL, labels = \(x) str_wrap_equal(x, max_width = 25L))
 str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
   purrr::map_chr(x, \(xi) {
-    xi <- stringr::str_replace(xi, "\n", " ") |> stringr::str_replace("/", "/ ")
+    # Find overall text length
     xlen <- stringr::str_length(xi)
+    if (is.na(xlen)) {
+      NA_character_
+    } else {
+    # Remove any line breaks and allow lines to break at forward slashes
+    xi <- stringr::str_replace(xi, "\n", " ") |>
+      stringr::str_replace("/", "/ ")
+    # Number of lines likely needed
     k <- ceiling(xlen / max_width)
+    # Optimal line length
     preferred_width <- xlen / k
+    # Split text into words
     words <- stringr::str_split(xi, pattern = " ", simplify = F)[[1]]
+    # Number of words in text
     k_words <- length(words)
+    # Length of each word in text
     word_len <- stringr::str_length(words)
+    # Create empty text lines with a few extra, if needed
     textlines <- rep("", k + 10)
+    # Current text line
     i <- 1
+    # Decide whether to add a word to the current line or to start a new line
     for (w in seq(k_words)) {
+      # Width of current line before adding a new word
       current_width <- stringr::str_length(textlines[i])
+      # Width of current line if a new word is added
       proposed_width <- current_width + word_len[w] + 1
+      # Difference between current width and preferred width
       current_difference <- abs(current_width - preferred_width)
+      # Difference between proposed width and preferred width
       proposed_difference <- abs(proposed_width - preferred_width)
+      # Should we start a new line?
       if (current_difference < proposed_difference | proposed_width > max_width) {
         i <- i + 1
       }
+      # Add word to current line, remove spaces, and rejoin words divided by forward slashes
       textlines[i] <- stringr::str_trim(paste(textlines[i], words[w])) |>
         stringr::str_replace("/ ", "/")
     }
+    # Collapse non-empty lines by separation character
     paste0(textlines[stringr::str_length(textlines) > 0], collapse = sep)
-  })
+  }})
 
+}
+
+#' Create square correlation matrix from lower triangle
+#'
+#' @param x vector of correlations
+#' @param variable_names a vector of variable names
+#'
+#' @return square matrix
+#' @export
+#'
+#' @examples
+#' tri2cor(c(.2,.3,.4))
+tri2cor <- function(x, variable_names = NULL) {
+  l <- length(x)
+  n <- (1 + sqrt(1 + 8 * l)) / 2
+  if (n != round(n)) stop("Not a square matrix")
+  R <- matrix(0, n, n)
+  R[lower.tri(R)] <- x
+  R <- R + t(R)
+  diag(R) <- 1
+  if (!is.null(variable_names)) {
+    if (length(variable_names) != n) stop(
+      paste0("For a matrix of this size, there should be ",
+             n,
+             " names, not ",
+             length(variable_names),
+             "."))
+    cornames(R) <- variable_names
+  }
+  R
+}
+
+
+#' Compute the angle of a vector
+#'
+#' @param x A length-2 vector
+#' @param origin A length-2 vector
+#' @param degrees If TRUE, returns angles in degrees instead of radians
+#' @param allow_negative If TRUE, returns angles between -pi and pi (-180 and +180. If FALSE, returns angles between 0 and 2 * pi (0 and 360)
+#'
+#' @return A length-1 vector
+#' @export
+#'
+#' @examples
+#' vector_angle(c(1,1))
+#' vector_angle(c(1,1), degrees = TRUE)
+vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = FALSE) {
+  if (length(x) != 2) stop("x must be a length-2 vector")
+  if (length(origin) != 2) stop("origin must be a length-2 vector")
+  x_0 <- x - origin
+  theta <- atan2(x_0[2], x_0[1])
+  if (theta < 0 & !allow_negative) theta <- 2 * pi + theta
+  if (degrees) theta <- theta * 180 / pi
+
+  theta
+}
+
+
+
+#' Convert x to a z-score
+#'
+#' @param x a numeric vector
+#' @param mu mean
+#' @param sigma standard deviation
+#' @export
+#'
+#' @examples
+#' x2z(160, mu = 100, sigma = 15)
+#'
+x2z <- function(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T)) {
+  (x - mu) / sigma
 }
 

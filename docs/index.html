@@ -38,6 +38,12 @@
 <li class="nav-item">
   <a class="nav-link" href="reference/index.html">Reference</a>
 </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-expanded="false" aria-haspopup="true" id="dropdown-articles">Articles</a>
+  <div class="dropdown-menu" aria-labelledby="dropdown-articles">
+    <a class="dropdown-item" href="articles/format_numbers.html">Formatting Numbers</a>
+  </div>
+</li>
       </ul>
 <form class="form-inline my-2 my-lg-0" role="search">
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="search.json" id="search-input" placeholder="Search for" autocomplete="off">
@@ -61,8 +67,8 @@
 <div class="page-header"><h1 id="wjsmisc">WJSmisc<a class="anchor" aria-label="anchor" href="#wjsmisc"></a>
 </h1></div>
 <!-- badges: start -->
-<!-- badges: end -->
-<p>The WJSmisc package is set of functions I find convenient to have readily available to me.</p>
+
+<p>The WJSmisc package is set of functions I find convenient to have readily available to me. If they are useful to you, I am happy.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -71,258 +77,11 @@
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"wjschne/WJSmisc"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="plot-area-under-normal-curve">Plot area under normal curve<a class="anchor" aria-label="anchor" href="#plot-area-under-normal-curve"></a>
-</h2>
-<p>I often need to create a normal distribution with a shaded region below a point.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/WJSmisc" class="external-link">WJSmisc</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plotnorm.html">plotnorm</a></span><span class="op">(</span><span class="fl">95</span>, mu <span class="op">=</span> <span class="fl">100</span>, sigma <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-example-1.png" width="100%"></p>
-</div>
-</div>
-<div class="section level1">
-<h1 id="correlation-heat-maps">Correlation heat maps<a class="anchor" aria-label="anchor" href="#correlation-heat-maps"></a>
-</h1>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/simstandard" class="external-link">simstandard</a></span><span class="op">)</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
-<span><span class="st">A =~ 0.71 * A_1 + 0.91 * A_2 + 0.85 * A_3</span></span>
-<span><span class="st">B =~ 0.65 * B_1 + 0.90 * B_2 + 0.75 * B_3</span></span>
-<span><span class="st">A ~~ -0.2 * B</span></span>
-<span><span class="st">"</span></span>
-<span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/simstandard/man/sim_standardized.html" class="external-link">sim_standardized</a></span><span class="op">(</span></span>
-<span>  <span class="va">model</span>, </span>
-<span>  latent <span class="op">=</span> <span class="cn">FALSE</span>, </span>
-<span>  error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/cor_heat.html">cor_heat</a></span><span class="op">(</span><span class="va">d</span>, margins <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-2-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="parallel-analysis-plot">Parallel Analysis Plot<a class="anchor" aria-label="anchor" href="#parallel-analysis-plot"></a>
-</h1>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/parallel_analysis.html">parallel_analysis</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-3-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="factor-analysis-loading-plot">Factor Analysis Loading Plot<a class="anchor" aria-label="anchor" href="#factor-analysis-loading-plot"></a>
-</h1>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">psych</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/psych/man/fa.html" class="external-link">fa</a></span><span class="op">(</span><span class="va">d</span>, nfactors <span class="op">=</span> <span class="fl">2</span>, fm <span class="op">=</span> <span class="st">"pa"</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="reference/plot_loading.html">plot_loading</a></span><span class="op">(</span>factor_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-4-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="composite-covariance">Composite covariance<a class="anchor" aria-label="anchor" href="#composite-covariance"></a>
-</h1>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create covariance matrix</span></span>
-<span><span class="va">Sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0.6</span>, nrow <span class="op">=</span> <span class="fl">5</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">Sigma</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span></span>
-<span><span class="co"># Create weight matrix</span></span>
-<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, nrow <span class="op">=</span> <span class="fl">5</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">w</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,<span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">w</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span>,<span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">w</span></span>
-<span><span class="co">#&gt;      [,1] [,2]</span></span>
-<span><span class="co">#&gt; [1,]    1    0</span></span>
-<span><span class="co">#&gt; [2,]    1    0</span></span>
-<span><span class="co">#&gt; [3,]    0    1</span></span>
-<span><span class="co">#&gt; [4,]    0    1</span></span>
-<span><span class="co">#&gt; [5,]    0    1</span></span>
-<span></span>
-<span><span class="co"># covariance of weighted sums</span></span>
-<span><span class="fu">composite_covariance</span><span class="op">(</span><span class="va">Sigma</span>, <span class="va">w</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1] [,2]</span></span>
-<span><span class="co">#&gt; [1,]  3.2  3.6</span></span>
-<span><span class="co">#&gt; [2,]  3.6  6.6</span></span></code></pre></div>
-</div>
-<div class="section level1">
-<h1 id="correlation-ellipse">Correlation Ellipse<a class="anchor" aria-label="anchor" href="#correlation-ellipse"></a>
-</h1>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html" class="external-link">geom_polygon</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-6-1.png" width="100%"></p>
-<p>Split at x = 1</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span>, split_x <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html" class="external-link">geom_polygon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-7-1.png" width="100%"></p>
-<p>Split at x = 1 and y = 0</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span>, split_x <span class="op">=</span> <span class="fl">1</span>, split_y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html" class="external-link">geom_polygon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-8-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="every-combination-of-2-or-more-vectors">Every combination of 2 or more vectors<a class="anchor" aria-label="anchor" href="#every-combination-of-2-or-more-vectors"></a>
-</h1>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/cross_vectors.html">cross_vectors</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, </span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span>, </span>
-<span>              sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "a_x_1" "a_x_2" "a_y_1" "a_y_2" "b_x_1" "b_x_2" "b_y_1" "b_y_2"</span></span></code></pre></div>
-</div>
-<div class="section level1">
-<h1 id="z-score">z-score<a class="anchor" aria-label="anchor" href="#z-score"></a>
-</h1>
-<p>Like the <code>scale</code> function except that it returns a plain vector instead of a matrix with attributes. It can also return z-scores based on a user-specified means and standard deviations.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span>, mean <span class="op">=</span> <span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># z-score with sample mean and sample sd</span></span>
-<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-10-1.png" width="100%"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># z-score with user-specified population mean and sd</span></span>
-<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span>, mu <span class="op">=</span> <span class="fl">100</span>, sigma <span class="op">=</span> <span class="fl">15</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-10-2.png" width="100%"></p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Will center score at sample mean if sigma = 1</span></span>
-<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span>, sigma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-10-3.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="attach-function-argument-defaults-to-global-environment">Attach function argument defaults to global environment<a class="anchor" aria-label="anchor" href="#attach-function-argument-defaults-to-global-environment"></a>
-</h1>
-<p>When debugging a function with many default arguments, it is useful to assign the default values to the variables in the global environment.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_function</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">y</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span><span class="va">x</span> <span class="op">+</span> <span class="va">y</span><span class="op">}</span></span>
-<span><span class="fu"><a href="reference/attach_function.html">attach_function</a></span><span class="op">(</span><span class="va">my_function</span><span class="op">)</span></span>
-<span><span class="va">x</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="va">y</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
-</div>
-<div class="section level1">
-<h1 id="convert-an-angle-to-ggplot2-hjust-and-vjust-parameters">Convert an angle to ggplot2 <code>hjust</code> and <code>vjust</code> parameters<a class="anchor" aria-label="anchor" href="#convert-an-angle-to-ggplot2-hjust-and-vjust-parameters"></a>
-</h1>
-<p>Control placement of labels with the angular position by converting an angle to <code>hjust</code> and <code>vjust</code> parameters.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>degrees <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">345</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>       radians <span class="op">=</span> <span class="va">degrees</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">180</span>,</span>
-<span>       x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
-<span>       y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
-<span>       hjust <span class="op">=</span> <span class="fu"><a href="reference/angle2hjust.html">angle2hjust</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
-<span>       vjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2vjust</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">0</span>, xend <span class="op">=</span> <span class="va">x</span>, yend <span class="op">=</span> <span class="va">y</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">.1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">degrees</span>, </span>
-<span>                 hjust <span class="op">=</span> <span class="va">hjust</span>,</span>
-<span>                 vjust <span class="op">=</span> <span class="va">vjust</span><span class="op">)</span>,</span>
-<span>             label.padding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">1</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
-<span>             label.size <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="fl">1</span>, clip <span class="op">=</span> <span class="st">"off"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-12-1.png" width="100%"></p>
-<p>I use these functions to make sure that labels on a curve are perpendicular to the curve:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Small change in x</span></span>
-<span><span class="va">dx</span> <span class="op">&lt;-</span> <span class="fl">.000001</span></span>
-<span><span class="va">plot_ratio</span> <span class="op">&lt;-</span> <span class="fl">16</span></span>
-<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>,<span class="fl">4</span><span class="op">)</span>, </span>
-<span>       y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, </span>
-<span>       l <span class="op">=</span> <span class="fu">WJSmisc</span><span class="fu">::</span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>       slope <span class="op">=</span> <span class="va">plot_ratio</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">dx</span><span class="op">)</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="va">dx</span>,</span>
-<span>       angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">atan</a></span><span class="op">(</span><span class="va">slope</span><span class="op">)</span> <span class="op">+</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>,</span>
-<span>       hjust <span class="op">=</span> <span class="fu"><a href="reference/angle2hjust.html">angle2hjust</a></span><span class="op">(</span><span class="va">angle</span><span class="op">)</span>,</span>
-<span>       vjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2vjust</a></span><span class="op">(</span><span class="va">angle</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, label <span class="op">=</span> <span class="va">l</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_function.html" class="external-link">stat_function</a></span><span class="op">(</span>fun <span class="op">=</span> <span class="va">dnorm</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="va">hjust</span>,</span>
-<span>                 vjust <span class="op">=</span> <span class="va">vjust</span><span class="op">)</span>,</span>
-<span>             label.size <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="va">plot_ratio</span>, clip <span class="op">=</span> <span class="st">"off"</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-13-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="lower-triangle-to-correlation-matrix">Lower triangle to correlation matrix<a class="anchor" aria-label="anchor" href="#lower-triangle-to-correlation-matrix"></a>
-</h1>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2</span>,<span class="fl">.3</span>,<span class="fl">.4</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
-<span><span class="co">#&gt; [1,]  1.0  0.2  0.3</span></span>
-<span><span class="co">#&gt; [2,]  0.2  1.0  0.4</span></span>
-<span><span class="co">#&gt; [3,]  0.3  0.4  1.0</span></span>
-<span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fl">.5</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1] [,2]</span></span>
-<span><span class="co">#&gt; [1,]  1.0  0.5</span></span>
-<span><span class="co">#&gt; [2,]  0.5  1.0</span></span></code></pre></div>
-</div>
-<div class="section level1">
-<h1 id="formatting-probability-values">Formatting probability values<a class="anchor" aria-label="anchor" href="#formatting-probability-values"></a>
-</h1>
-<p>Probabilities near 0 and 1 are rounded differently.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">.0012</span>, <span class="fl">.025</span>, <span class="fl">.5</span>, <span class="fl">.99</span>, <span class="fl">.994</span>, <span class="fl">.99952</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="va">p</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0"     ".0012" ".025"  ".50"   ".99"   ".994"  ".9995" "1"</span></span>
-<span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="va">p</span>, accuracy <span class="op">=</span> <span class="fl">.01</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0"    ".00"  ".02"  ".50"  ".99"  ".99"  "1.00" "1"</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/proportion_round.html">proportion_round</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.0000 0.0010 0.0300 0.5000 0.9900 0.9940 0.9995 1.0000</span></span>
-<span><span class="fu"><a href="reference/proportion2percentile.html">proportion2percentile</a></span><span class="op">(</span><span class="va">p</span>, add_percent_character <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "%"      ".1%"    "3%"     "50%"    "99%"    "99.4%"  "99.95%" "100%"</span></span></code></pre></div>
-</div>
-<div class="section level1">
-<h1 id="sizing-text-in-ggplot2">Sizing text in ggplot2<a class="anchor" aria-label="anchor" href="#sizing-text-in-ggplot2"></a>
-</h1>
-<p>Text size in geom_text and geom_label does not use the same units as the rest of ggplot2.</p>
-<p>I use the <code>ggtext_size</code> function so that text from <code>geom_text</code> will be the same size as the axis labels.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mytextsize</span> <span class="op">&lt;-</span> <span class="fl">24</span></span>
-<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, y <span class="op">=</span> <span class="va">x</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">x</span><span class="op">)</span>, size <span class="op">=</span> <span class="fu"><a href="reference/ggtext_size.html">ggtext_size</a></span><span class="op">(</span><span class="va">mytextsize</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_gray</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="va">mytextsize</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-16-1.png" width="100%"></p>
-</div>
-<div class="section level1">
-<h1 id="random-beta-distributions-with-specific-means-and-standard-deviations">Random beta distributions with specific means and standard deviations.<a class="anchor" aria-label="anchor" href="#random-beta-distributions-with-specific-means-and-standard-deviations"></a>
-</h1>
-<p>Sometimes I need random variables with values between 0 and 1. To get a beta distribution that I want, there is less trial-and-error if I specify the mean and standard deviation rather than 2 shape parameters. Note that not all combinations of means and standard deviations are possible.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/rbeta_ms.html">rbeta_ms</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">.7</span>, <span class="fl">.1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-17-1.png" width="100%"></p>
 </div>
 <div class="section level1">
 <h1 id="formatting-numeric-values">Formatting numeric values<a class="anchor" aria-label="anchor" href="#formatting-numeric-values"></a>
 </h1>
 <p>R has great formatting functions like <code>format</code> and <code>formatC</code>. I find <code><a href="https://scales.r-lib.org/reference/number.html" class="external-link">scales::number</a></code> to be particularly useful. However, I often have particular preferences that I do not want to keep specifying every time I need to format a number.</p>
-<div class="section level2">
-<h2 id="remove-leading-zeroes">Remove leading zeroes<a class="anchor" aria-label="anchor" href="#remove-leading-zeroes"></a>
-</h2>
-<p>For numbers between -1 and 1, leading zeroes are removed.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/remove_leading_zero.html">remove_leading_zero</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">0.051</span>, <span class="fl">0.05</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "-2.00" "-.05"  ".05"   "2.00"</span></span></code></pre></div>
-</div>
 <div class="section level2">
 <h2 id="formatting-probabilities">Formatting probabilities<a class="anchor" aria-label="anchor" href="#formatting-probabilities"></a>
 </h2>
@@ -330,32 +89,31 @@
 <ol style="list-style-type: decimal">
 <li>0 is <code>0</code> unless <code>round_zero_one</code> is <code>FALSE</code>.</li>
 <li>1 is <code>1</code> unless <code>round_zero_one</code> is <code>FALSE</code>.</li>
-<li>Other probabilities are rounded to the nearest .01 with the leading removed.</li>
+<li>Other probabilities are rounded to the nearest .01 with the leading zero removed.</li>
 </ol>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0"   ".20" ".40" ".60" ".80" "1"</span></span></code></pre></div>
+<p>I use this function more than any other this package.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">.0012</span>, <span class="fl">.025</span>, <span class="fl">.0994</span>, <span class="fl">.09951</span>, <span class="fl">.5</span>, <span class="fl">.99</span>, <span class="fl">.994</span>, <span class="fl">.99952</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "0"    ".00"  ".02"  ".10"  ".10"  ".50"  ".99"  ".99"  "1.00" "1"</span></span></code></pre></div>
 <p>Setting the <code>digits</code> argument to 2 will round to 2 significant digits with the exception that probabilities near 1 are rounded to the first number that is not 9.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.00122</span>, <span class="fl">.0122</span>, <span class="fl">.122</span>, <span class="fl">.99112</span>, <span class="fl">.999112</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] ".0012" ".012"  ".12"   ".991"  ".9991"</span></span></code></pre></div>
-<p>The <code>proportion_round</code> rounds .</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/proportion_round.html">proportion_round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">.0011</span>,<span class="fl">.5</span>,<span class="fl">.991</span>, <span class="fl">.99991</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.00000 0.00100 0.50000 0.99100 0.99991 1.00000</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="formatting-percentiles">Formatting percentiles<a class="anchor" aria-label="anchor" href="#formatting-percentiles"></a>
 </h2>
 <p>I like to round percentiles to nearest integer unless they are close to 0 or 100.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>z_scores <span class="op">=</span> <span class="op">-</span><span class="fl">4</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span></span>
+<span><span class="fu">tibble</span><span class="op">(</span>z_scores <span class="op">=</span> <span class="op">-</span><span class="fl">4</span><span class="op">:</span><span class="fl">4</span>,</span>
 <span>       proportions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">z_scores</span><span class="op">)</span>,</span>
 <span>       percentiles <span class="op">=</span> <span class="fu"><a href="reference/proportion2percentile.html">proportion2percentile</a></span><span class="op">(</span><span class="va">proportions</span>, </span>
 <span>                                           add_percent_character <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>       <span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 9 x 3</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 3</span></span>
 <span><span class="co">#&gt;   z_scores proportions percentiles</span></span>
 <span><span class="co">#&gt;      &lt;int&gt;       &lt;dbl&gt; &lt;chr&gt;      </span></span>
 <span><span class="co">#&gt; 1       -4   0.0000317 .003%      </span></span>
@@ -369,25 +127,321 @@
 <span><span class="co">#&gt; 9        4   1.00      99.997%</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="remove-leading-zeroes">Remove leading zeroes<a class="anchor" aria-label="anchor" href="#remove-leading-zeroes"></a>
+</h2>
+<p>For numbers between -1 and 1, leading zeroes are removed.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/remove_leading_zero.html">remove_leading_zero</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">0.051</span>, <span class="fl">0.05</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "-2.00" "-.05"  ".05"   "2.00"</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level1">
+<h1 id="correlations">Correlations<a class="anchor" aria-label="anchor" href="#correlations"></a>
+</h1>
+<div class="section level2">
+<h2 id="lower-triangle-to-correlation-matrix">Lower triangle to correlation matrix<a class="anchor" aria-label="anchor" href="#lower-triangle-to-correlation-matrix"></a>
+</h2>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># 3 by 3 matrix</span></span>
+<span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2</span>,<span class="fl">.3</span>,<span class="fl">.4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span><span class="co">#&gt; [1,]  1.0  0.2  0.3</span></span>
+<span><span class="co">#&gt; [2,]  0.2  1.0  0.4</span></span>
+<span><span class="co">#&gt; [3,]  0.3  0.4  1.0</span></span>
+<span></span>
+<span><span class="co"># Setting variable names</span></span>
+<span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fl">.5</span>, variable_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     A   B</span></span>
+<span><span class="co">#&gt; A 1.0 0.5</span></span>
+<span><span class="co">#&gt; B 0.5 1.0</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="formatting-correlations">Formatting correlations<a class="anchor" aria-label="anchor" href="#formatting-correlations"></a>
 </h2>
 <p>I like to round correlations to the nearest .01 with leading zeroes removed. The diagonals are just 1s.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>,<span class="fl">.5</span>,<span class="fl">.66544</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="reference/cor_text.html">cor_text</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1]  [,2]  [,3] </span></span>
-<span><span class="co">#&gt; [1,] "1"   ".40" ".50"</span></span>
-<span><span class="co">#&gt; [2,] ".40" "1"   ".67"</span></span>
-<span><span class="co">#&gt; [3,] ".50" ".67" "1"</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>,<span class="fl">.5</span>,<span class="fl">.66544</span><span class="op">)</span>, </span>
+<span>        variable_names <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="reference/cor_text.html">cor_text</a></span><span class="op">(</span><span class="op">)</span> </span>
+<span><span class="co">#&gt;   A     B     C    </span></span>
+<span><span class="co">#&gt; A "1"   ".40" ".50"</span></span>
+<span><span class="co">#&gt; B ".40" "1"   ".67"</span></span>
+<span><span class="co">#&gt; C ".50" ".67" "1"</span></span></code></pre></div>
 <p>If any correlation in the matrix is negative, the positive correlations get a leading space (to make the correlations easier to align in a plot or table).</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>,<span class="op">-</span><span class="fl">.5</span>,<span class="fl">.66544</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
-<span>  <span class="fu"><a href="reference/cor_text.html">cor_text</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1]   [,2]   [,3]  </span></span>
-<span><span class="co">#&gt; [1,] "1"    " .40" "-.50"</span></span>
-<span><span class="co">#&gt; [2,] " .40" "1"    " .67"</span></span>
-<span><span class="co">#&gt; [3,] "-.50" " .67" "1"</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>,<span class="op">-</span><span class="fl">.5</span>,<span class="fl">.66544</span><span class="op">)</span>, variable_names <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="reference/cor_text.html">cor_text</a></span><span class="op">(</span><span class="op">)</span> </span>
+<span><span class="co">#&gt;   A      B      C     </span></span>
+<span><span class="co">#&gt; A "1"    " .40" "-.50"</span></span>
+<span><span class="co">#&gt; B " .40" "1"    " .67"</span></span>
+<span><span class="co">#&gt; C "-.50" " .67" "1"</span></span></code></pre></div>
 </div>
+<div class="section level2">
+<h2 id="convert-correlations-to-partial-correlations">Convert correlations to partial correlations<a class="anchor" aria-label="anchor" href="#convert-correlations-to-partial-correlations"></a>
+</h2>
+<p>I am far from the first to create this function, but I can never remember where the other ones are.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tri2cor.html">tri2cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2</span>,<span class="fl">.3</span>,<span class="fl">.4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">R</span></span>
+<span><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
+<span><span class="co">#&gt; [1,]  1.0  0.2  0.3</span></span>
+<span><span class="co">#&gt; [2,]  0.2  1.0  0.4</span></span>
+<span><span class="co">#&gt; [3,]  0.3  0.4  1.0</span></span>
+<span><span class="fu"><a href="reference/cor2pcor.html">cor2pcor</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span></span>
+<span><span class="co">#&gt;           [,1]      [,2]      [,3]</span></span>
+<span><span class="co">#&gt; [1,] 1.0000000 0.0915018 0.2449895</span></span>
+<span><span class="co">#&gt; [2,] 0.0915018 1.0000000 0.3637664</span></span>
+<span><span class="co">#&gt; [3,] 0.2449895 0.3637664 1.0000000</span></span>
+<span><span class="co">#&gt;       [,1]  [,2]  [,3]</span></span>
+<span><span class="co">#&gt; [1,] 1.000 0.375 0.375</span></span>
+<span><span class="co">#&gt; [2,] 0.375 1.000 0.375</span></span>
+<span><span class="co">#&gt; [3,] 0.375 0.375 1.000</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="correlation-heat-maps">Correlation heat maps<a class="anchor" aria-label="anchor" href="#correlation-heat-maps"></a>
+</h2>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/simstandard" class="external-link">simstandard</a></span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
+<span><span class="st">A =~ 0.71 * A_1 + 0.91 * A_2 + 0.85 * A_3</span></span>
+<span><span class="st">B =~ 0.65 * B_1 + 0.90 * B_2 + 0.75 * B_3</span></span>
+<span><span class="st">A ~~ -0.2 * B</span></span>
+<span><span class="st">"</span></span>
+<span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/simstandard/man/sim_standardized.html" class="external-link">sim_standardized</a></span><span class="op">(</span></span>
+<span>  <span class="va">model</span>, </span>
+<span>  latent <span class="op">=</span> <span class="cn">FALSE</span>, </span>
+<span>  error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/cor_heat.html">cor_heat</a></span><span class="op">(</span><span class="va">d</span>, margins <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-10-1.png" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="correlation-ellipse">Correlation Ellipse<a class="anchor" aria-label="anchor" href="#correlation-ellipse"></a>
+</h2>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_polygon</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">coord_fixed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-11-1.png" width="100%"></p>
+<p>Split at x = 1</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span>, split_x <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_polygon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">coord_fixed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-12-1.png" width="100%"></p>
+<p>Split at x = -1 and y = 0</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/cor_ellipse.html">cor_ellipse</a></span><span class="op">(</span><span class="fl">0.75</span>, split_x <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, split_y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">geom_polygon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu">coord_fixed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-13-1.png" width="100%"></p>
+</div>
+</div>
+<div class="section level1">
+<h1 id="parallel-analysis-plot">Parallel Analysis Plot<a class="anchor" aria-label="anchor" href="#parallel-analysis-plot"></a>
+</h1>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/parallel_analysis.html">parallel_analysis</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-14-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="factor-analysis-loading-plot">Factor Analysis Loading Plot<a class="anchor" aria-label="anchor" href="#factor-analysis-loading-plot"></a>
+</h1>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">psych</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/psych/man/fa.html" class="external-link">fa</a></span><span class="op">(</span><span class="va">d</span>, nfactors <span class="op">=</span> <span class="fl">2</span>, fm <span class="op">=</span> <span class="st">"pa"</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="reference/plot_loading.html">plot_loading</a></span><span class="op">(</span>factor_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-15-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="plot-area-under-normal-curve">Plot area under normal curve<a class="anchor" aria-label="anchor" href="#plot-area-under-normal-curve"></a>
+</h1>
+<p>I often need to create a normal distribution with a shaded region below a point.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/WJSmisc" class="external-link">WJSmisc</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plotnorm.html">plotnorm</a></span><span class="op">(</span><span class="fl">95</span>, mu <span class="op">=</span> <span class="fl">100</span>, sigma <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-example-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="every-combination-of-2-or-more-vectors">Every combination of 2 or more vectors<a class="anchor" aria-label="anchor" href="#every-combination-of-2-or-more-vectors"></a>
+</h1>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/cross_vectors.html">cross_vectors</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, </span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span>, </span>
+<span>              sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "a_x_1" "a_x_2" "a_y_1" "a_y_2" "b_x_1" "b_x_2" "b_y_1" "b_y_2"</span></span></code></pre></div>
+</div>
+<div class="section level1">
+<h1 id="z-score">z-score<a class="anchor" aria-label="anchor" href="#z-score"></a>
+</h1>
+<p>Like the <code>scale</code> function except that it returns a plain vector instead of a matrix with attributes. It can also return z-scores based on a user-specified means and standard deviations.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span>, mean <span class="op">=</span> <span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># z-score with sample mean and sample sd</span></span>
+<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: `qplot()` was deprecated in ggplot2 3.4.0.</span></span>
+<span><span class="co">#&gt; This warning is displayed once every 8 hours.</span></span>
+<span><span class="co">#&gt; Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span>
+<span><span class="co">#&gt; generated.</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-17-1.png" width="100%"></p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># z-score with user-specified population mean and sd</span></span>
+<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span>, mu <span class="op">=</span> <span class="fl">100</span>, sigma <span class="op">=</span> <span class="fl">15</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-17-2.png" width="100%"></p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># Will center score at sample mean if sigma = 1</span></span>
+<span><span class="fu"><a href="reference/x2z.html">x2z</a></span><span class="op">(</span><span class="va">x</span>, sigma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_rug.html" class="external-link">geom_rug</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-17-3.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="attach-function-argument-defaults-to-global-environment">Attach function argument defaults to global environment<a class="anchor" aria-label="anchor" href="#attach-function-argument-defaults-to-global-environment"></a>
+</h1>
+<p>When debugging a function with many default arguments, it is useful to assign the default values to the variables in the global environment.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">my_function</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">y</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span><span class="va">x</span> <span class="op">+</span> <span class="va">y</span><span class="op">}</span></span>
+<span><span class="fu"><a href="reference/attach_function.html">attach_function</a></span><span class="op">(</span><span class="va">my_function</span><span class="op">)</span></span>
+<span><span class="va">x</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="va">y</span></span>
+<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+</div>
+<div class="section level1">
+<h1 id="convert-an-angle-to-ggplot2-hjust-and-vjust-parameters">Convert an angle to ggplot2 <code>hjust</code> and <code>vjust</code> parameters<a class="anchor" aria-label="anchor" href="#convert-an-angle-to-ggplot2-hjust-and-vjust-parameters"></a>
+</h1>
+<p>Control placement of labels with the angular position by converting an angle to <code>hjust</code> and <code>vjust</code> parameters.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>degrees <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">345</span>, <span class="fl">15</span><span class="op">)</span>,</span>
+<span>       radians <span class="op">=</span> <span class="va">degrees</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">180</span>,</span>
+<span>       x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
+<span>       y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
+<span>       hjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2hjust</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span>,</span>
+<span>       vjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2vjust</a></span><span class="op">(</span><span class="va">radians</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">0</span>, xend <span class="op">=</span> <span class="va">x</span>, yend <span class="op">=</span> <span class="va">y</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">degrees</span>, </span>
+<span>                 hjust <span class="op">=</span> <span class="va">hjust</span>,</span>
+<span>                 vjust <span class="op">=</span> <span class="va">vjust</span><span class="op">)</span>,</span>
+<span>             label.padding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">1</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
+<span>             label.size <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="fl">1</span>, clip <span class="op">=</span> <span class="st">"off"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.</span></span>
+<span><span class="co">#&gt; ℹ Please use `linewidth` instead.</span></span>
+<span><span class="co">#&gt; This warning is displayed once every 8 hours.</span></span>
+<span><span class="co">#&gt; Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span>
+<span><span class="co">#&gt; generated.</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-19-1.png" width="100%"></p>
+<p>I use these functions to make sure that labels on a curve are perpendicular to the curve:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Small change in x</span></span>
+<span><span class="va">dx</span> <span class="op">&lt;-</span> <span class="fl">.000001</span></span>
+<span><span class="va">plot_ratio</span> <span class="op">&lt;-</span> <span class="fl">16</span></span>
+<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>,<span class="fl">4</span><span class="op">)</span>, </span>
+<span>       y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, </span>
+<span>       l <span class="op">=</span> <span class="fu">WJSmisc</span><span class="fu">::</span><span class="fu"><a href="reference/prob_label.html">prob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>       slope <span class="op">=</span> <span class="va">plot_ratio</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">dx</span><span class="op">)</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="va">dx</span>,</span>
+<span>       angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">atan</a></span><span class="op">(</span><span class="va">slope</span><span class="op">)</span> <span class="op">+</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>,</span>
+<span>       hjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2hjust</a></span><span class="op">(</span><span class="va">angle</span><span class="op">)</span>,</span>
+<span>       vjust <span class="op">=</span> <span class="fu"><a href="reference/angle2vjust.html">angle2vjust</a></span><span class="op">(</span><span class="va">angle</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, label <span class="op">=</span> <span class="va">l</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_function.html" class="external-link">stat_function</a></span><span class="op">(</span>fun <span class="op">=</span> <span class="va">dnorm</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="va">hjust</span>,</span>
+<span>                 vjust <span class="op">=</span> <span class="va">vjust</span><span class="op">)</span>,</span>
+<span>             label.size <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="va">plot_ratio</span>, clip <span class="op">=</span> <span class="st">"off"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: The following aesthetics were dropped during statistical transformation: label</span></span>
+<span><span class="co">#&gt; ℹ This can happen when ggplot fails to infer the correct grouping structure in</span></span>
+<span><span class="co">#&gt;   the data.</span></span>
+<span><span class="co">#&gt; ℹ Did you forget to specify a `group` aesthetic or to convert a numerical</span></span>
+<span><span class="co">#&gt;   variable into a factor?</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-20-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="random-beta-distributions-with-specific-means-and-standard-deviations">Random beta distributions with specific means and standard deviations.<a class="anchor" aria-label="anchor" href="#random-beta-distributions-with-specific-means-and-standard-deviations"></a>
+</h1>
+<p>Sometimes I need random variables with values between 0 and 1. To get a beta distribution that I want, there is less trial-and-error if I specify the mean and standard deviation rather than 2 shape parameters. Note that not all combinations of means and standard deviations are possible.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/rbeta_ms.html">rbeta_ms</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">.7</span>, <span class="fl">.1</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html" class="external-link">qplot</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-21-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="sizing-text-in-ggplot2">Sizing text in ggplot2<a class="anchor" aria-label="anchor" href="#sizing-text-in-ggplot2"></a>
+</h1>
+<p>Text size in geom_text and geom_label does not use the same units as the rest of ggplot2.</p>
+<p>I use the <code>ggtext_size</code> function so that text from <code>geom_text</code> will be the same size as the axis labels.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mytextsize</span> <span class="op">&lt;-</span> <span class="fl">24</span></span>
+<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, y <span class="op">=</span> <span class="va">x</span><span class="op">)</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">x</span><span class="op">)</span>, size <span class="op">=</span> <span class="fu"><a href="reference/ggtext_size.html">ggtext_size</a></span><span class="op">(</span><span class="va">mytextsize</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_gray</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="va">mytextsize</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-22-1.png" width="100%"></p>
+</div>
+<div class="section level1">
+<h1 id="splitting-y-axis-labels-into-roughly-equal-segments">Splitting y-axis labels into roughly equal segments<a class="anchor" aria-label="anchor" href="#splitting-y-axis-labels-into-roughly-equal-segments"></a>
+</h1>
+<p>For long text labels on the y-axis, splitting them into roughly equal segments can look better. Fuller explanation <a href="https://wjschne.github.io/posts/splitting-sentence-texts-into-roughly-equal-segments/" class="external-link">here</a>.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">myfont</span> <span class="op">&lt;-</span> <span class="st">"Roboto Condensed"</span></span>
+<span><span class="va">mycolors</span> <span class="op">&lt;-</span> <span class="fu">viridis</span><span class="fu">::</span><span class="fu"><a href="https://sjmgarnier.github.io/viridisLite/reference/viridis.html" class="external-link">viridis</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span>, begin <span class="op">=</span> <span class="fl">.2</span>, end <span class="op">=</span> <span class="fl">.8</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">tinter</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tinter/man/lighten.html" class="external-link">lighten</a></span><span class="op">(</span><span class="fl">.5</span><span class="op">)</span></span>
+<span><span class="va">mytextsize</span> <span class="op">&lt;-</span> <span class="fl">17</span></span>
+<span><span class="va">mytext</span> <span class="op">&lt;-</span> <span class="st">"gray60"</span></span>
+<span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>Item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"When you drink coffee, do you prefer darker roasts?"</span>,</span>
+<span>                     <span class="st">"Is pumpernickel the best bread?"</span>,</span>
+<span>                     <span class="st">"Do you like dark chocolate more than you like milk chocolate?"</span>,</span>
+<span>                     <span class="st">"Are black olives better than green olives?"</span>,</span>
+<span>                     <span class="st">"Do you enjoy the taste of prunes more than can be prudently admitted aloud?"</span>,</span>
+<span>                     <span class="st">"Is black licorice the secret to a happly life?"</span><span class="op">)</span>,</span>
+<span>            Percentage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">45</span>,<span class="fl">4</span>,<span class="fl">37</span>, <span class="fl">84</span>,<span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Item <span class="op">=</span> <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_reorder.html" class="external-link">fct_reorder</a></span><span class="op">(</span><span class="va">Item</span>, <span class="va">Percentage</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Percentage</span>, <span class="va">Item</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Percentage</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="reference/geom_richlabel.html">geom_richlabel</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">Percentage</span>, <span class="st">"%"</span><span class="op">)</span>, </span>
+<span>                     color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Percentage</span><span class="op">)</span><span class="op">)</span>, </span>
+<span>                 hjust <span class="op">=</span> <span class="fl">0</span>, fill <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>                 text_size <span class="op">=</span> <span class="va">mytextsize</span>,</span>
+<span>                 family <span class="op">=</span> <span class="va">myfont</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>       caption <span class="op">=</span> <span class="st">"Note: These numbers were made up for illustrative purposes."</span>, </span>
+<span>       title <span class="op">=</span> <span class="st">"Splitting Y-axis labels with str_wrap_equal"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="va">mytextsize</span>, base_family <span class="op">=</span> <span class="va">myfont</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span><span class="st">"Percent Yes"</span>, </span>
+<span>                     limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">100</span><span class="op">)</span>, </span>
+<span>                     breaks <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>                     expand <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/expansion.html" class="external-link">expansion</a></span><span class="op">(</span>mult <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">.2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">mycolors</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">mycolors</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title.position <span class="op">=</span> <span class="st">"plot"</span>, </span>
+<span>        plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_rect</a></span><span class="op">(</span><span class="st">"black"</span><span class="op">)</span>,</span>
+<span>        plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">mytext</span><span class="op">)</span>,</span>
+<span>        plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray40"</span><span class="op">)</span>,</span>
+<span>        legend.position <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>        axis.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">mytext</span><span class="op">)</span>,</span>
+<span>        panel.grid.major.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">mycolors</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_y_discrete</a></span><span class="op">(</span>labels <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="reference/str_wrap_equal.html">str_wrap_equal</a></span><span class="op">(</span><span class="va">x</span>, max_width <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-23-1.png" width="100%"></p>
 </div>
 
   </main><aside class="col-md-3"><div class="links">
@@ -420,8 +474,6 @@
 <li>W. Joel Schneider <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0000-0002-8393-5316" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a> </li>
 </ul>
 </div>
-
-
 
   </aside>
 </div>

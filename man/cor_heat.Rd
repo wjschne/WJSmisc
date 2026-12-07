@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{cor_heat}
 \alias{cor_heat}
-\title{Correlation plot}
+\title{Correlation heat plot; a wrapper of superheat::superheat}
 \usage{
 cor_heat(
   d,
@@ -42,5 +42,9 @@ cor_heat(
 \item{...}{Additional parameters passed to superheat::superheat}
 }
 \description{
-Correlation plot
+Correlation heat plot; a wrapper of superheat::superheat
+}
+\examples{
+tri2cor(seq(.3,.5, .1), LETTERS[1:3]) |>
+  cor_heat()
 }

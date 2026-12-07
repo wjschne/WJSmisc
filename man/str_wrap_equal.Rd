@@ -9,7 +9,7 @@ str_wrap_equal(x, max_width = 30L, sep = "\\n")
 \arguments{
 \item{x}{a character vector}
 
-\item{max_width}{the maximum number of characters in a line (unless a word is longer than `max_width`)}
+\item{max_width}{the maximum number of characters in a line (unless a word is longer than \code{max_width})}
 
 \item{sep}{character string that separates text lines}
 }

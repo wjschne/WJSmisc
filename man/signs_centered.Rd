@@ -2,14 +2,16 @@
 % Please edit documentation in R/main.R
 \name{signs_centered}
 \alias{signs_centered}
-\title{centered signed numbers}
+\title{Centering signed numbers}
 \usage{
-signs_centered(x, space = " ", ...)
+signs_centered(x, space = " ", encoding = "UTF-8", ...)
 }
 \arguments{
 \item{x}{a numeric vector}
 
-\item{space}{a character to be added to negative numbers (defaults to a figure space)}
+\item{space}{a character to be added to negative numbers (defaults to a UTF-8 figure space)}
+
+\item{encoding}{type of encoding (defaults to UTF-8)}
 
 \item{...}{parameters passed to signs:signs}
 }
@@ -17,7 +19,7 @@ signs_centered(x, space = " ", ...)
 a vector of numbers converted to characters
 }
 \description{
-A wrapper function for the signs::signs function. It adds a figure space to negative numbers so that it appear as if the minus sign does not affect the number's centering.
+A wrapper function for the signs::signs function. It adds a space to the right side of negative numbers so that it appear as if the minus sign does not affect the number's centering.
 }
 \examples{
 library(ggplot2)

@@ -16,3 +16,7 @@ x2z(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T))
 \description{
 Convert x to a z-score
 }
+\examples{
+x2z(160, mu = 100, sigma = 15)
+
+}
