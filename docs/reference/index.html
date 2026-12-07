@@ -21,6 +21,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item">
   <a class="nav-link" href="../reference/index.html">Reference</a>
 </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-expanded="false" aria-haspopup="true" id="dropdown-articles">Articles</a>
+  <div class="dropdown-menu" aria-labelledby="dropdown-articles">
+    <a class="dropdown-item" href="../articles/format_numbers.html">Formatting Numbers</a>
+  </div>
+</li>
       </ul><form class="form-inline my-2 my-lg-0" role="search">
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
@@ -53,14 +59,9 @@
 
       <dl><dt>
           
-          <code><a href="angle2hjust.html">angle2hjust()</a></code> 
+          <code><a href="angle2vjust.html">angle2vjust()</a></code> <code><a href="angle2vjust.html">angle2hjust()</a></code> 
         </dt>
-        <dd>Convert angles to ggplot2 hjust</dd>
-      </dl><dl><dt>
-          
-          <code><a href="angle2vjust.html">angle2vjust()</a></code> 
-        </dt>
-        <dd>Convert angles to ggplot2 vjust</dd>
+        <dd>Convert angles to ggplot2 hjust and vjust</dd>
       </dl><dl><dt>
           
           <code><a href="attach_function.html">attach_function()</a></code> 
@@ -85,7 +86,7 @@
           
           <code><a href="cor_heat.html">cor_heat()</a></code> 
         </dt>
-        <dd>Correlation plot</dd>
+        <dd>Correlation heat plot; a wrapper of superheat::superheat</dd>
       </dl><dl><dt>
           
           <code><a href="cor_text.html">cor_text()</a></code> 
@@ -115,7 +116,7 @@
           
           <code><a href="ggsvg.html">ggsvg()</a></code> 
         </dt>
-        <dd>Save ggplot as .pdf, then convert to .svg via pdf2svg</dd>
+        <dd>Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have the <a href="https://github.com/dawbarton/pdf2svg" class="external-link">pdf2svg</a> program installed.</dd>
       </dl><dl><dt>
           
           <code><a href="ggtext_size.html">ggtext_size()</a></code> 
@@ -155,7 +156,7 @@
           
           <code><a href="multivariate_ci.html">multivariate_ci()</a></code> 
         </dt>
-        <dd>General a multivariate confidence interval for a set of scores</dd>
+        <dd>Generate a multivariate confidence interval for a set of scores</dd>
       </dl><dl><dt>
           
           <code><a href="parallel_analysis.html">parallel_analysis()</a></code> 
@@ -170,7 +171,7 @@
           
           <code><a href="pdf2svg.html">pdf2svg()</a></code> 
         </dt>
-        <dd>Function that converts pdf files to svg. Must have the pdf2svg program installed (https://github.com/dawbarton/pdf2svg)</dd>
+        <dd>Function that converts pdf files to svg. Must have the <a href="https://github.com/dawbarton/pdf2svg" class="external-link">pdf2svg</a> program installed.</dd>
       </dl><dl><dt>
           
           <code><a href="plotnorm.html">plotnorm()</a></code> 
@@ -225,7 +226,7 @@
           
           <code><a href="signs_centered.html">signs_centered()</a></code> 
         </dt>
-        <dd>centered signed numbers</dd>
+        <dd>Centering signed numbers</dd>
       </dl><dl><dt>
           
           <code><a href="skewed_axis.html">skewed_axis()</a></code> 

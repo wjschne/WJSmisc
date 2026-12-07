@@ -22,5 +22,6 @@ a matrix of correlations as text
 Format text of a correlation matrix
 }
 \examples{
-cor_text(matrix(.5,2,2))
+tri2cor(.5, LETTERS[1:2]) |>
+  cor_text()
 }

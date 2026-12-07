@@ -37,9 +37,21 @@ Imports:
     readr,
     tidyselect,
     ggtext,
-    signs
+    signs,
+    htmltools,
+    vctrs
 Encoding: UTF-8
-RoxygenNote: 7.2.3
 Suggests: 
+    clipr,
+    knitr,
+    rmarkdown,
     roxygen2,
-    testthat (>= 2.1.0)
+    simstandard,
+    testthat (>= 2.1.0),
+    withr,
+    ggarrow (>= 0.0.0.9000)
+Roxygen: list(markdown = TRUE)
+VignetteBuilder: knitr
+Remotes: 
+    teunbrand/ggarrow
+Config/roxygen2/version: 8.1.1

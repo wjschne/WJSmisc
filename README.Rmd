@@ -23,7 +23,7 @@ library(WJSmisc)
 <!-- badges: start -->
 <!-- badges: end -->
 
-The WJSmisc package is set of functions I find convenient to have readily available to me.
+The WJSmisc package is set of functions I find convenient to have readily available to me. If they are useful to you, I am happy.
 
 ## Installation
 
@@ -33,7 +33,10 @@ You can install the development version from [GitHub](https://github.com/) with:
 # install.packages("remotes")
 remotes::install_github("wjschne/WJSmisc")
 ```
-## Plot area under normal curve
+
+
+
+# Plot area under normal curve
 
 I often need to create a normal distribution with a shaded region below a point.
 
@@ -41,93 +44,6 @@ I often need to create a normal distribution with a shaded region below a point.
 library(WJSmisc)
 library(tidyverse)
 plotnorm(95, mu = 100, sigma = 15)
-```
-
-
-# Correlation heat maps
-
-```{r, fig.height=6, fig.width=6}
-
-library(simstandard)
-model <- "
-A =~ 0.71 * A_1 + 0.91 * A_2 + 0.85 * A_3
-B =~ 0.65 * B_1 + 0.90 * B_2 + 0.75 * B_3
-A ~~ -0.2 * B
-"
-
-d <- sim_standardized(
-  model, 
-  latent = FALSE, 
-  error = FALSE)
-
-cor_heat(d, margins = 0.1)
-```
-
-# Parallel Analysis Plot
-
-```{r}
-parallel_analysis(d)
-```
-
-# Factor Analysis Loading Plot
-
-```{r, fig.height=7}
-psych::fa(d, nfactors = 2, fm = "pa") %>% 
-  plot_loading(factor_names = c("A", "B"))
-```
-
-
-# Composite covariance
-
-```{r}
-# Create covariance matrix
-Sigma <- matrix(0.6, nrow = 5, ncol = 5)
-diag(Sigma) <- 1
-
-# Create weight matrix
-w <- matrix(0, nrow = 5, ncol = 2)
-w[1:2,1] <- 1
-w[3:5,2] <- 1
-w
-
-# covariance of weighted sums
-composite_covariance(Sigma, w)
-```
-
-# Correlation Ellipse
-
-```{r}
-cor_ellipse(0.75) %>% 
-  ggplot(aes(x,y)) + 
-  geom_polygon(alpha = 0.5) + 
-  coord_fixed()
-```
-
-Split at x = 1
-
-```{r}
-cor_ellipse(0.75, split_x = 1) %>% 
-  ggplot(aes(x,y)) + 
-  geom_polygon(aes(fill = group), alpha = 0.5) + 
-  coord_fixed()
-```
-
-Split at x = 1 and y = 0
-
-```{r}
-cor_ellipse(0.75, split_x = 1, split_y = 0) %>% 
-  ggplot(aes(x,y)) + 
-  geom_polygon(aes(fill = group), alpha = 0.5) + 
-  coord_fixed()
-```
-
-# Every combination of 2 or more vectors
-
-```{r}
-cross_vectors(c("a", "b"), 
-              c("x", "y"),
-              c(1,2), 
-              sep = "_")
 ```
 
 # z-score
@@ -155,18 +71,6 @@ x2z(x, sigma = 1) %>%
 
 ```
 
-
-# Attach function argument defaults to global environment
-
-When debugging a function with many default arguments, it is useful to assign the default values to the variables in the global environment. 
-
-```{r}
-my_function <- function(x = 1, y = 2) {x + y}
-attach_function(my_function)
-x
-y
-```
-
 # Convert an angle to ggplot2 `hjust` and `vjust` parameters
 
 Control placement of labels with the angular position by converting an angle to `hjust` and `vjust` parameters. 
@@ -180,7 +84,11 @@ tibble(degrees = seq(0, 345, 15),
        hjust = angle2hjust(radians),
        vjust = angle2vjust(radians)) %>% 
   ggplot(aes(x, y)) + 
-  geom_segment(aes(x = 0, y = 0, xend = x, yend = y), size = .1) +
+  geom_segment(aes(x = 0, 
+                   y = 0, 
+                   xend = x, 
+                   yend = y), 
+               size = .1) +
   geom_label(aes(label = degrees, 
                  hjust = hjust,
                  vjust = vjust),
@@ -215,36 +123,11 @@ ggplot(aes(x, y, label = l)) +
 
 ```
 
-
-# Lower triangle to correlation matrix
-
-```{r}
-tri2cor(c(.2,.3,.4))
-tri2cor(.5)
-```
-
-
-# Formatting probability values
-
-Probabilities near 0 and 1 are rounded differently.
-
-```{r}
-p <- c(0,.0012, .025, .5, .99, .994, .99952, 1)
-prob_label(p, digits = 2)
-prob_label(p, accuracy = .01)
-
-proportion_round(p)
-proportion2percentile(p, add_percent_character = TRUE)
-
-```
-
-
 # Sizing text in ggplot2
 
 Text size in geom_text and geom_label does not use the same units as the rest of ggplot2. 
 
 I use the `ggtext_size` function so that text from `geom_text` will be the same size as the axis labels.
-
 
 ```{r}
 mytextsize <- 24
@@ -254,6 +137,63 @@ tibble(x = 1:5, y = x) %>%
   theme_gray(base_size = mytextsize) +
   coord_equal()
 ```
+
+# Splitting y-axis labels  into roughly equal segments
+
+For long text labels on the y-axis, splitting them into roughly equal segments can look better. Fuller explanation [here](https://wjschne.github.io/posts/splitting-sentence-texts-into-roughly-equal-segments/).
+
+```{r, warning=FALSE, message=FALSE}
+myfont <- "Roboto Condensed"
+mycolors <- viridis::viridis(n = 6, begin = .2, end = .8) |> tinter::lighten(.5)
+mytextsize <- 17
+mytext <- "gray60"
+tibble(
+  Item = c(
+    "When you drink coffee, do you prefer darker roasts?",
+    "Is pumpernickel the best bread?",
+    "Do you like dark chocolate more than you like milk chocolate?",
+    "Are black olives better than green olives?",
+    "Do you enjoy the taste of prunes more than can be prudently admitted aloud?",
+    "Is black licorice the secret to a happly life?"
+  ),
+  Percentage = c(45, 4, 37, 84, 2, 3)
+) |>
+  mutate(Item = fct_reorder(Item, Percentage)) |>
+  ggplot(aes(Percentage, Item)) +
+  geom_col(aes(fill = factor(Percentage))) +
+  geom_richlabel(
+    aes(
+      label = paste0(Percentage, "%"),
+      color = factor(Percentage)
+    ),
+    hjust = 0,
+    fill = "black",
+    text_size = mytextsize,
+    family = myfont
+  ) +
+  labs(y = NULL, caption = "Note: These numbers were made up for illustrative purposes.", title = "Splitting Y-axis labels with str_wrap_equal") +
+  theme_minimal(base_size = mytextsize, base_family = myfont) +
+  scale_x_continuous(
+    "Percent Yes",
+    limits = c(0, 100),
+    breaks = NULL,
+    expand = expansion(mult = c(0, .2))
+  ) +
+  scale_fill_manual(values = mycolors) +
+  scale_color_manual(values = mycolors) +
+  theme(
+    plot.title.position = "plot",
+    plot.background = element_rect("black"),
+    plot.title = element_text(colour = mytext),
+    plot.caption = element_text(color = "gray40"),
+    legend.position = "none",
+    axis.title = element_text(color = mytext),
+    panel.grid.major.y = element_blank(),
+    axis.text = element_text(color = mycolors)
+  ) +
+  scale_y_discrete(labels = \(x) str_wrap_equal(x, max_width = 30))
+```
+
 
 # Random beta distributions with specific means and standard deviations.
 
@@ -266,76 +206,24 @@ rbeta_ms(10000, .7, .1) %>%
 ```
 
 
-# Formatting numeric values
 
-R has great formatting functions like `format` and  `formatC`. I find `scales::number` to be particularly useful. However, I often have particular preferences that I do not want to keep specifying every time I need to format a number. 
-
-## Remove leading zeroes
-
-For numbers between -1 and 1, leading zeroes are removed.
+# Every combination of 2 or more vectors
 
 ```{r}
-remove_leading_zero(c(-2, -0.051, 0.05, 2))
+cross_vectors(c("a", "b"), 
+              c("x", "y"),
+              c(1,2), 
+              sep = "_")
 ```
 
 
-## Formatting probabilities
+# Attach function argument defaults to global environment
 
-The `prob_label` function formats probabilities according to my preferences:
-
-1. 0 is `0` unless `round_zero_one`  is `FALSE`.
-2. 1 is `1` unless `round_zero_one`  is `FALSE`.
-3. Other probabilities are rounded to the nearest .01 with the leading removed.
-
+When debugging a function with many default arguments, it is useful to assign the default values to the variables in the global environment. 
 
 ```{r}
-prob_label(seq(0,1,0.2))
+my_function <- function(x = 1, y = 2) {x + y}
+attach_function(my_function)
+x
+y
 ```
-
-
-Setting the `digits` argument to 2 will round to 2 significant digits with the exception that probabilities near 1 are rounded to the first number that is not 9. 
-
-```{r}
-prob_label(c(.00122, .0122, .122, .99112, .999112), digits = 2)
-```
-
-The `proportion_round` rounds .
-
-```{r}
-proportion_round(c(0,.0011,.5,.991, .99991, 1))
-```
-
-
-## Formatting percentiles
-
-I like to round percentiles to nearest integer unless they are close to 0 or 100.
-
-```{r}
-
-
-tibble(z_scores = -4:4,
-       proportions = pnorm(z_scores),
-       percentiles = proportion2percentile(proportions, 
-                                           add_percent_character = TRUE)
-       )
-
-```
-
-## Formatting correlations
-
-I like to round correlations to the nearest .01 with leading zeroes removed. The diagonals are just 1s.
-
-```{r}
-tri2cor(c(.4,.5,.66544)) %>% 
-  cor_text()
-```
-
-
-If any correlation in the matrix is negative, the positive correlations get a leading space (to make the correlations easier to align in a plot or table).
-
-
-```{r}
-tri2cor(c(.4,-.5,.66544)) %>% 
-  cor_text()
-```
-

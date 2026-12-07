@@ -9,7 +9,7 @@ paste_matrix_from_clipboard(digits = 2, as_matrix = TRUE)
 \arguments{
 \item{digits}{Number of digits to round}
 
-\item{as_matrix}{Convert to matrix. Defaults to `TRUE`}
+\item{as_matrix}{Convert to matrix. Defaults to \code{TRUE}}
 }
 \description{
 Paste matrix code from clipboard

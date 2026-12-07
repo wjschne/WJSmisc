@@ -16,7 +16,6 @@ Partial correlation matrix
 Converts a correlation matrix to a partial correlation matrix
 }
 \examples{
-R <- matrix(.6, nrow = 3, ncol = 3)
-diag(R) <- 1
+R <- tri2cor(rep(.6, 3), variable_names = LETTERS[1:3])
 cor2pcor(R)
 }

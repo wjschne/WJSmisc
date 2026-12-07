@@ -1,0 +1,77 @@
+---
+title: "Factor Analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Factor Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+
+library(WJSmisc)
+library(GPArotation)
+library(psych)
+library(simstandard)
+```
+
+## Load packages
+
+```{r}
+library(WJSmisc)
+library(GPArotation)
+library(psych)
+library(simstandard)
+```
+
+
+
+## Create fake data with the specified structure
+
+```{r setup}
+model <- "
+A =~ 0.75 * A_1 + 0.90 * A_2 + 0.85 * A_3
+B =~ 0.65 * B_1 + 0.85 * B_2 + 0.75 * B_3
+A ~~ 0.7 * B
+"
+
+d <- sim_standardized(
+  model, 
+  latent = FALSE, 
+  error = FALSE)
+
+
+
+```
+
+# Display correlations
+
+```{r, fig.height=6, fig.width=6}
+cor_heat(d, margins = 0.1)
+
+```
+
+
+## Parallel Analysis Plot
+
+You can do parallel analysis with principal components (PCA) or with factor analysis (FA). FA parallel analysis tends to be more accurate with highly correlated factors, and PCA parallel analysis is better for data with uncorrelated factors. For example, in the current model, we know that there are 2 factors that correlate at .70. However, when we run psych::fa.parallel, we see that  PCA parallel analysis estimates that there is 1 component. FA parallel knows better:
+
+```{r}
+fa.parallel(d) 
+```
+
+
+```{r, fig.height=6, fig.width=6}
+parallel_analysis(d)
+```
+
+## Factor Analysis Loading Plot
+
+```{r, fig.height=5, fig.width=2.5}
+fa(d, nfactors = 2, fm = "pa") %>% 
+  plot_loading(factor_names = c("A", "B"))
+```

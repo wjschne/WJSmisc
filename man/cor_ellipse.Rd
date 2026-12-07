@@ -29,12 +29,17 @@ cor_ellipse(
 
 \item{n_points}{Number of points}
 }
-\value{
-data.frame
-}
 \description{
 Generate correlation ellipse data
 }
 \examples{
-cor_ellipse(r = .75)
+library(ggplot2)
+cor_ellipse(r = .75) |>
+  ggplot(aes(x,y)) +
+  geom_polygon() +
+  coord_equal()
+cor_ellipse(r = .75, split_x = 1, split_y = 0) |>
+  ggplot(aes(x,y)) +
+  geom_polygon(aes(fill = group)) +
+  coord_equal()
 }

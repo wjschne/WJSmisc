@@ -19,5 +19,7 @@ Name for square arrays like correlation matrices
 }
 \examples{
 R <- tri2cor(.5)
+R
 cornames(R) <- c("A", "B")
+R
 }

@@ -40,7 +40,9 @@ library(tibble)
 library(ggplot2)
 library(dplyr)
 library(WJSmisc)
-tibble(x = 0, y = 0, l = "A") \%>\%
-  ggplot() +
-  geom_richlabel(aes(x,y,label = l))
+tibble(x = seq(4), y = x, l = LETTERS[x]) \%>\%
+  ggplot(aes(x,y)) +
+  geom_point() +
+  geom_richlabel(aes(label = l), hjust = 0) +
+  theme_minimal()
 }

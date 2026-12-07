@@ -9,14 +9,19 @@ export(angle2vjust)
 export(as_label)
 export(as_name)
 export(attach_function)
+export(availability)
+export(availability_check)
 export(cor2pcor)
 export(cor_ellipse)
 export(cor_heat)
 export(cor_text)
+export(counter)
 export(cross_vectors)
 export(df2matrix)
 export(enquo)
 export(enquos)
+export(eqn2svg)
+export(expect_subset)
 export(expr)
 export(geom_richlabel)
 export(get_quote)
@@ -55,12 +60,14 @@ import(ggplot2)
 import(patchwork)
 importFrom(ggplot2,.data)
 importFrom(magrittr,"%>%")
-importFrom(rlang,":=")
-importFrom(rlang,.data)
-importFrom(rlang,as_label)
-importFrom(rlang,as_name)
-importFrom(rlang,enquo)
-importFrom(rlang,enquos)
-importFrom(rlang,expr)
-importFrom(rlang,sym)
-importFrom(rlang,syms)
+importFrom(rlang,
+  ":=",
+  .data,
+  as_label,
+  as_name,
+  enquo,
+  enquos,
+  expr,
+  sym,
+  syms
+)
