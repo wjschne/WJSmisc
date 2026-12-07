@@ -38,6 +38,10 @@ plotnorm(
 
 \item{shade_fill}{Color of shaded region}
 }
+\value{
+A ggplot object of the normal curve with the region below (or
+above) \code{x} shaded.
+}
 \description{
 Plot a normal distribution shading below x
 }

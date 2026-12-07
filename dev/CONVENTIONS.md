@@ -301,9 +301,14 @@ a span with an internal `span_text()`, which walks back from `]{#id}` to
 the matching `[`: earlier links stay out, nested and citation brackets stay
 in, escaped brackets are not counted, and spans may cross lines).
 
+Resolved on 2026-12-07: 3 (`@return` for `cor_ellipse()`, `cor_heat()`,
+`ggsvg()`, `irt_plot_app()`, `parallel_analysis()`,
+`paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`,
+`plotnorm()`, and `x2z()`, checked against what each returns; every help
+page except the re-exports `pipe` and `tidyeval` now has a Value section).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 3 | DOC-1 | No `@return`: `cor_ellipse()`, `cor_heat()`, `ggsvg()`, `irt_plot_app()`, `parallel_analysis()`, `paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`, `plotnorm()`, `x2z()` | Add `@return` |
 | 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
 | 5 | ARG-2 | Angle unit is `as_degrees` in `angle2vjust()`/`angle2hjust()` but `degrees` in `rotate2dmatrix()` and `vector_angle()` | Rename to `degrees` with ARG-7 |
 | 6 | ARG-2 | `pvalueAPA()` uses `mindigits`/`maxdigits`; `prob_label()` uses `digits`/`max_digits` and also `accuracy` | Decide one pair (`digits`, `max_digits`); keep `accuracy` only where it is passed to scales |
@@ -320,3 +325,4 @@ in, escaped brackets are not counted, and spans may cross lines).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
+| 24 | DOC-1 | `ggsvg()` and `pdf2svg()` have a whole sentence as their title ("Save ggplot as .pdf, then convert to .svg via pdf2svg. Must have ..."), which `tools::checkRd()` flags because it ends in a period | Short titles ("Save a ggplot as an SVG file", "Convert a PDF file to SVG"), with the rest moved to the description |

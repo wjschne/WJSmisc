@@ -11,6 +11,10 @@ paste_matrix_from_clipboard(digits = 2, as_matrix = TRUE)
 
 \item{as_matrix}{Convert to matrix. Defaults to \code{TRUE}}
 }
+\value{
+Called for its side effect of inserting code at the cursor in
+RStudio. Nothing useful is returned.
+}
 \description{
 Paste matrix code from clipboard
 }

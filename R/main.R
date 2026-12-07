@@ -109,6 +109,11 @@ cor2pcor <- function(R) {
 #' @param split_y Split ellipse at y value
 #' @param n_points Number of points
 #'
+#' @return A data frame of points on the ellipse, with columns `x` and `y`.
+#'   If `split_x` or `split_y` is given, a character column `group` says
+#'   which part of the split ellipse each point belongs to (`"1"` to `"4"`),
+#'   and points are added along the split lines so each part can be drawn as
+#'   its own polygon.
 #' @export
 #'
 #' @examples
@@ -242,6 +247,9 @@ cor_ellipse <- function(r = 0,
 #' @param heat.pal.values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
 #' @param ... Additional parameters passed to superheat::superheat
 #'
+#' @return Draws the heat map and invisibly returns the list from
+#'   [superheat::superheat()]: `layout`, `plot` (a grid graphics object), and
+#'   the cluster memberships `membership.cols` and `membership.rows`.
 #' @examples
 #' tri2cor(seq(.3,.5, .1), LETTERS[1:3]) |>
 #'   cor_heat()
@@ -707,6 +715,8 @@ number_crossrefs <- function(x) {
 #' @param width width passed to ggplot2::ggsave
 #' @param height width passed to ggplot2::ggsave
 #' @param ... Additional parameters passed to ggplot2::ggsave
+#' @return Called for its side effects: writes `f.pdf` and `f.svg` and opens
+#'   the svg file. Nothing useful is returned.
 #' @export
 #' @examples
 #' \dontrun{
@@ -801,6 +811,8 @@ insert_latex_color <- function(m,
 
 
 #' IRT Plot Shiny App
+#' @return Called to run the app; returns when the app is closed. Nothing
+#'   useful is returned.
 #' @export
 #' @examples
 #' # Opens the app in a browser
@@ -1104,6 +1116,8 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95, v_names = names(x)) {
 #' @param vcolors vector of 2 colors for lines
 #' @param font_family Name of font
 #' @param ... parameters passed to psych::fa.parallel
+#' @return A ggplot object comparing the observed eigenvalues with those from
+#'   simulated data, titled with the suggested number of factors.
 #' @importFrom rlang .data
 #' @import ggplot2
 #' @export
@@ -1170,6 +1184,8 @@ parallel_analysis <- function(d,
 #'
 #' @param digits Number of digits to round
 #' @param as_matrix Convert to matrix. Defaults to `TRUE`
+#' @return Called for its side effect of inserting code at the cursor in
+#'   RStudio. Nothing useful is returned.
 #' @export
 #' @examples
 #' \dontrun{
@@ -1210,6 +1226,8 @@ paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
 #'
 #' @export
 #' @param f Filename of the pdf file. Omit the ".pdf" at the end.
+#' @return Called for its side effect of writing `f.svg`. Invisibly returns
+#'   the exit status of the pdf2svg command (`0` means success).
 #' @examples
 #' \dontrun{
 #' # Needs the pdf2svg program; converts figure.pdf to figure.svg
@@ -1233,6 +1251,8 @@ pdf2svg <- function(f) {shell(paste0("pdf2svg ",f,".pdf ",f,".svg"))}
 #' @param text_size Base text size
 #' @param font_family Name of font
 #' @param shade_fill Color of shaded region
+#' @return A ggplot object of the normal curve with the region below (or
+#'   above) `x` shaded.
 #' @import ggplot2
 #' @examples
 #' plotnorm(90, 100, 15)
@@ -1352,6 +1372,9 @@ plotnorm <- function(x = 0,
 #' @param loading_text_size size of loading font,
 #' @param factor_names names of the factors #'
 #' @param nudge_loadings nudge loadings on x dimension
+#' @return For a one-factor model, a ggplot object of the loadings. For more
+#'   factors, a patchwork object with the loadings above the factor
+#'   correlations.
 #' @import patchwork
 #' @import ggplot2
 #' @import patchwork
@@ -2034,6 +2057,7 @@ vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = 
 #' @param x a numeric vector
 #' @param mu mean
 #' @param sigma standard deviation
+#' @return A numeric vector of z-scores, the same length as `x`.
 #' @export
 #'
 #' @examples

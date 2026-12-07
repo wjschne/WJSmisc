@@ -26,6 +26,11 @@ plot_loading(
 
 \item{nudge_loadings}{nudge loadings on x dimension}
 }
+\value{
+For a one-factor model, a ggplot object of the loadings. For more
+factors, a patchwork object with the loadings above the factor
+correlations.
+}
 \description{
 Creats a plot of factor loadings
 }

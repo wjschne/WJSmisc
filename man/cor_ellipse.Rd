@@ -29,6 +29,13 @@ cor_ellipse(
 
 \item{n_points}{Number of points}
 }
+\value{
+A data frame of points on the ellipse, with columns \code{x} and \code{y}.
+If \code{split_x} or \code{split_y} is given, a character column \code{group} says
+which part of the split ellipse each point belongs to (\code{"1"} to \code{"4"}),
+and points are added along the split lines so each part can be drawn as
+its own polygon.
+}
 \description{
 Generate correlation ellipse data
 }

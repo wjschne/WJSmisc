@@ -6,6 +6,10 @@
 \usage{
 irt_plot_app()
 }
+\value{
+Called to run the app; returns when the app is closed. Nothing
+useful is returned.
+}
 \description{
 IRT Plot Shiny App
 }

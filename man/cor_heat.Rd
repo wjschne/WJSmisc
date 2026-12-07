@@ -41,6 +41,11 @@ cor_heat(
 
 \item{...}{Additional parameters passed to superheat::superheat}
 }
+\value{
+Draws the heat map and invisibly returns the list from
+\code{\link[superheat:superheat]{superheat::superheat()}}: \code{layout}, \code{plot} (a grid graphics object), and
+the cluster memberships \code{membership.cols} and \code{membership.rows}.
+}
 \description{
 Correlation heat plot; a wrapper of superheat::superheat
 }

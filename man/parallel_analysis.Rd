@@ -26,6 +26,10 @@ parallel_analysis(
 
 \item{...}{parameters passed to psych::fa.parallel}
 }
+\value{
+A ggplot object comparing the observed eigenvalues with those from
+simulated data, titled with the suggested number of factors.
+}
 \description{
 ggplot of parallel analysis from the psych package
 }

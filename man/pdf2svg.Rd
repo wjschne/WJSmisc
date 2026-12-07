@@ -9,6 +9,10 @@ pdf2svg(f)
 \arguments{
 \item{f}{Filename of the pdf file. Omit the ".pdf" at the end.}
 }
+\value{
+Called for its side effect of writing \code{f.svg}. Invisibly returns
+the exit status of the pdf2svg command (\code{0} means success).
+}
 \description{
 Function that converts pdf files to svg. Must have the \href{https://github.com/dawbarton/pdf2svg}{pdf2svg} program installed.
 }

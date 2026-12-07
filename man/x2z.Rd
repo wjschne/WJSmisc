@@ -13,6 +13,9 @@ x2z(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T))
 
 \item{sigma}{standard deviation}
 }
+\value{
+A numeric vector of z-scores, the same length as \code{x}.
+}
 \description{
 Convert x to a z-score
 }

@@ -31,7 +31,8 @@ Last reviewed: 2026-12-06
 - [x] Fix `get_quote()`'s cross-reference labels and regex escaping (inconsistency 22; done 2026-12-07)
 - [x] Fix `get_quote()`'s greedy span matching (inconsistency 23; done 2026-12-07)
 - [ ] Clear the deprecation warnings that examples give (2026-12-07): `label.size` in `geom_richlabel()` (ggplot2 3.5.0: use `linewidth`), `size` for lines from superheat in `cor_heat()`, and literal data in `read_tsv()` without `I()` in the `multivariate_ci()` example (readr 2.2.0)
-- [ ] `@return` for the ten functions without one (inconsistency 3)
+- [x] `@return` for the ten functions without one (inconsistency 3; done 2026-12-07)
+- [ ] Short titles for `ggsvg()` and `pdf2svg()` (inconsistency 24)
 - [ ] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13)
 - [ ] Group the pkgdown reference index by family (`_pkgdown.yml` has no `reference:` section, so pages are listed alphabetically)
 - [ ] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers
