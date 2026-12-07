@@ -1,0 +1,293 @@
+# WJSmisc Conventions
+
+The rules WJSmisc follows, so that new functions look and behave like the
+existing ones. Each rule has an ID (e.g., ARG-3) that commits, NEWS
+entries, and reviews can refer to.
+
+WJSmisc is a grab bag (formatting numbers, correlation matrices, plotting
+helpers, LaTeX and SVG output, calendar availability), so these rules are
+about the parts every function shares: names, arguments, conditions,
+documentation, and tests. Where the code is mixed, the rule follows the
+newest code (`R/availability.R`, 2026) and the older departures are listed
+under [Open inconsistencies](#open-inconsistencies).
+
+**Keeping this document current**
+
+* A change that sets or changes a convention updates this file in the same
+  commit.
+* No rule is checked automatically yet. Rules that could be checked are
+  marked *Checkable*; prefer adding a check (e.g., in
+  `tests/testthat/test-conventions.R`) over adding prose.
+* Before each release, review this file against the code (see
+  `dev/priorities.md`).
+* Known departures from a rule are listed under [Open
+  inconsistencies](#open-inconsistencies) until they are fixed or accepted
+  as exceptions.
+
+## New-function checklist
+
+- [ ] Name follows [NAME](#function-names)
+- [ ] Arguments follow [ARG](#arguments): first argument, shared names, defaults
+- [ ] Bad input gives an error that names the argument and says how to fix it ([COND](#errors-warnings-and-messages))
+- [ ] Packages used only here are in Suggests and checked before use ([DEP](#dependencies))
+- [ ] Help page: title, description, every argument, `@return`, examples that run ([DOC](#documentation))
+- [ ] Placed in the right file and under a heading ([CODE-3](#code), [CODE-4](#code))
+- [ ] Tests ([TEST](#tests))
+- [ ] Listed in `_pkgdown.yml` (once the reference index is grouped) and in NEWS ([NEWS](#news))
+
+---
+
+## Function names
+
+**NAME-1: Names are snake_case verbs or nouns** (`cor_heat()`,
+`make_indicators()`, `str_wrap_equal()`). *Checkable.*
+
+**NAME-2: Converters are named `from2to`** (`cor2pcor()`, `df2matrix()`,
+`tri2cor()`, `x2z()`, `proportion2percentile()`, `snake2subscript()`).
+Use this form for any function whose job is to turn one representation into
+another.
+
+**NAME-3: Families share a prefix.** `cor_*` for correlation matrices,
+`plot_*` and `gg*` for graphics, `str_*` for string helpers (as in
+stringr), `availability*` for the calendar tools. Random-number generators
+follow base R: `r<distribution>_<parameterization>` (`rbeta_ms()`).
+
+**NAME-4: Replacement functions use the `name<-` form** (`` `cornames<-` ``)
+and return the modified object.
+
+## Arguments
+
+**ARG-1: The first argument names what the function takes.**
+
+| Input | Name |
+|---|---|
+| A vector (numbers, strings, angles) | `x` |
+| A probability or proportion | `p` |
+| A data frame of raw data | `d` |
+| A correlation matrix | `R` (a single correlation: `r`) |
+| A matrix to format (LaTeX) | `M` |
+| A file name | `f` |
+| A fitted factor analysis | `f` |
+| A calendar | `calendar` |
+
+*Why:* the name tells users what to pipe in.
+
+**ARG-2: The same idea has the same name, and the same default, everywhere.**
+
+| Idea | Name | Default |
+|---|---|---|
+| Decimals shown | `digits` | `2` |
+| Rounding unit passed to scales (e.g., `.01`) | `accuracy` | `.01` |
+| Drop the leading zero of values that cannot exceed 1 | `remove_leading_zero` | `TRUE` |
+| Mean and *SD* of a normal distribution | `mu`, `sigma` | `0`, `1` |
+| Reliability coefficient | `rxx` | none |
+| Confidence level | `ci` | `.95` |
+| Angles in degrees rather than radians | `degrees` | `FALSE` |
+| Origin of a 2D rotation or angle | `origin` | `c(0, 0)` |
+| Font family | `font_family` | `"sans"` |
+| Text size in points | `text_size` | varies with the plot |
+| Variable names for a matrix | `variable_names` | `NULL` (the matrix's own names) |
+| Separator | `sep` | `"_"` for names, `"\n"` for lines |
+| Copy the result to the clipboard | `copy` | `interactive()` |
+| Time zone | `tz` | `Sys.timezone()` |
+
+**ARG-3: Logical arguments are questions with `TRUE`/`FALSE` defaults**,
+named for what happens when `TRUE` (`show_proportion`, `reorder_vars`,
+`remove_diagonal`, `weekends`). Write `TRUE` and `FALSE`, never `T` and `F`.
+*Checkable.*
+
+**ARG-4: `NULL` means "work it out" or "leave it out".** A `NULL` default
+either computes the value from other arguments or omits that element of
+the output (e.g., `tz_label = NULL` drops the time-zone note). Say which in
+the help page.
+
+**ARG-5: Arguments are snake_case.** Arguments passed through to ggplot2
+keep ggplot2's own names (e.g., `label.padding` in `geom_richlabel()`).
+*Checkable.*
+
+**ARG-6: Defaults a user would set once come from options.** The option is
+named `<function>.<argument>` and read with
+`getOption("<function>.<argument>", <default>)` in the signature, as in
+`availability()`. List every such option in the help page's Details. A
+secret or machine-specific value (a calendar link) may also come from an
+environment variable, never from a file in the package.
+
+**ARG-7: Renaming an argument.** Keep the old name working for one release
+with a warning that names the new one, and record the change in NEWS.
+
+## Return values
+
+**RET-1: Formatters return a character vector the same length as their
+input** (`prob_label()`, `remove_leading_zero()`, `signs_centered()`,
+`str_wrap_equal()`), with `NA` kept as `NA`.
+
+**RET-2: Plotting functions return a ggplot (or patchwork) object** and do
+not print it, so users can add layers and themes.
+
+**RET-3: Functions run for their output return it invisibly.** A function
+whose main job is to print or copy text (`availability()`,
+`availability_check()`) prints it with `cat()` and returns the text, or a
+list of what it printed, invisibly.
+
+**RET-4: Matrix helpers keep row and column names.** A function that takes
+a named matrix returns one with the same names (`cor2pcor()`, `tri2cor()`
+with `variable_names`).
+
+## Errors, warnings, and messages
+
+**COND-1: Conditions use base R with `call. = FALSE`**
+(`stop(..., call. = FALSE)`, `warning(..., call. = FALSE)`), as in
+`R/availability.R`. (cli is not a dependency; adopting it is an open
+decision in `dev/priorities.md`.)
+
+**COND-2: A message names the argument in backticks, says what was
+wrong, and says how to fix it**, in full sentences ending with a period:
+"Supply `calendar` (an .ics file or URL), set
+options(availability.calendar = ...), or set the AVAILABILITY_CALENDAR
+environment variable."
+
+**COND-3: Check input at the top of exported functions.** Internal helpers
+may assume valid input.
+
+**COND-4: Warn instead of stopping when partial output is still useful**
+(e.g., one unreadable event in a calendar), and warn once per problem, not
+once per occurrence.
+
+**COND-5: `message()` is for side effects the user should know about**
+("Copied to clipboard."), not for progress chatter.
+
+## Privacy
+
+**PRIV-1: Diagnostic output never shows private content.** Functions that
+read personal data (calendars) report only counts, dates, and time-zone
+names in their summaries and errors, never titles, people, locations, or
+descriptions, so the output can be pasted into an issue or a chat.
+
+**PRIV-2: Secret links are shortened before they are printed** (with
+`mask_link()`), in output and in error messages.
+
+**PRIV-3: Test fixtures are synthetic.** Example calendars and data in
+`inst/extdata` and `tests/` contain no real names, addresses, or links.
+
+## Documentation
+
+**DOC-1: Every exported function has a title, a description, every
+argument documented, `@return`, and `@examples`.** *Checkable* (from the
+Rd files).
+
+**DOC-2: An argument's documentation gives its accepted values, units
+(points for text sizes, inches for figure sizes, minutes for durations),
+and what `NULL` does.** A logical argument is described as a question
+("Include Saturday and Sunday?").
+
+**DOC-3: Examples run without side effects.** They do not write files,
+open apps, or touch the clipboard (pass `copy = FALSE`); functions that
+must do so wrap their examples in `\dontrun{}` and say why. Examples use
+data shipped with the package or with base R (`system.file("extdata", ...)`).
+
+**DOC-4: Examples call other packages with `pkg::fun()`**, not
+`library()`, except for ggplot2, whose `+` syntax needs it attached.
+
+**DOC-5: Shared arguments are documented once** and inherited with
+`@inheritParams`.
+
+**DOC-6: Non-ASCII characters are written as `\u` escapes in R code**
+(e.g., `" "`, `"−"`); roxygen comments may contain UTF-8.
+*Checkable.*
+
+**DOC-7: The README shows a picture or output for each family**, built from
+`README.Rmd`; edit the `.Rmd`, never `README.md`.
+
+## Tests
+
+**TEST-1: Each exported function has a test**, in `tests/testthat/test-<file>.R`
+matching its file in `R/`.
+
+**TEST-2: Test descriptions say what behavior is checked**
+("availability applies buffers, protected times, and DST"), not just the
+function's name.
+
+**TEST-3: Tests that depend on the clock, the time zone, or the platform
+fix them.** Pass `start_date` and `tz` explicitly; skip platform-specific
+tests with `skip_on_os()`.
+
+**TEST-4: Suggested packages are skipped when missing**
+(`skip_if_not_installed()`).
+
+**TEST-5: Plot functions are tested by their structure** (layers, labels,
+data), not only by not erroring.
+
+## Code
+
+**CODE-1:** tidyverse style; roxygen2 with markdown.
+
+**CODE-2: Other packages are called with `pkg::fun()`.** Only ggplot2 and
+patchwork are imported whole, and only `%>%` and the tidy-eval helpers are
+re-exported.
+
+**CODE-3: Files.** A family large enough to have its own internal helpers
+gets its own file (e.g., `R/availability.R`). Everything else goes in
+`R/main.R`, in alphabetical order by function name.
+
+**CODE-4: A file with more than one part is organized under descriptive
+headings** written as RStudio sections (`# ---- Heading ----` or
+`# Heading ----`), so they appear in the document outline. A heading names
+what its functions do (`# ---- ICS parsing ----`), not the kind of function
+(not `# Helpers ----`). Exported functions come first, then the helpers
+they use.
+
+**CODE-5: Internal helpers are not exported** and have a one-line comment
+above them saying what they do, instead of a roxygen block.
+
+## Dependencies
+
+**DEP-1: Imports holds only packages used unconditionally by exported
+functions.** A package used by one function, or only for an optional
+feature (clipr for `copy`), goes in Suggests and is checked with
+`requireNamespace()` before use, with an error or a quiet fallback.
+
+**DEP-2: No dependencies outside CRAN** for anything in Imports. A package
+from GitHub (`Remotes:`) may be in Suggests only for vignettes, and the
+vignette must still build without it.
+
+**DEP-3: System programs** (pdf2svg, LaTeX) are found with `Sys.which()`
+and give a clear error if missing. Use `system2()`, not the Windows-only
+`shell()`.
+
+## NEWS
+
+**NEWS-1:** Every user-visible change has an entry in `NEWS.md` under the
+development version, grouped under "Breaking changes", "New functions",
+"Improvements", and "Bug fixes", in that order.
+
+**NEWS-2:** An entry says what changed, what happened before, and how to
+get the old behavior if it changed.
+
+---
+
+## Open inconsistencies
+
+Each needs a decision: fix it, or record it as an exception to the rule.
+Found while drafting this document (2026-12-06).
+
+| # | Rule | Departure | Suggested resolution |
+|---|---|---|---|
+| 1 | DOC-1 | `R/availability.R` has a stray roxygen block above `availability()`'s real one, so the help page's title is "Find open time slots in a calendar", "List open times..." is appended to `@return`, and every `@param` appears twice | Delete the stray block (lines 8–27) and re-document |
+| 2 | DOC-1 | No `@examples`: `get_quote()`, `ggsvg()`, `irt_plot_app()`, `lm_matrix()`, `paste_matrix_from_clipboard()`, `pdf2svg()` | Add examples; `\dontrun{}` for the ones that open apps, write files, or read the clipboard (DOC-3) |
+| 3 | DOC-1 | No `@return`: `cor_ellipse()`, `cor_heat()`, `ggsvg()`, `irt_plot_app()`, `parallel_analysis()`, `paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`, `plotnorm()`, `x2z()` | Add `@return` |
+| 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
+| 5 | ARG-2 | Angle unit is `as_degrees` in `angle2vjust()`/`angle2hjust()` but `degrees` in `rotate2dmatrix()` and `vector_angle()` | Rename to `degrees` with ARG-7 |
+| 6 | ARG-2 | `pvalueAPA()` uses `mindigits`/`maxdigits`; `prob_label()` uses `digits`/`max_digits` and also `accuracy` | Decide one pair (`digits`, `max_digits`); keep `accuracy` only where it is passed to scales |
+| 7 | ARG-2 | `cor_ellipse()` uses `mean`, `sd`, and `p` (for the confidence level) instead of `mu`, `sigma`, and `ci` | Rename with ARG-7 |
+| 8 | ARG-2 | Font and size names vary: `family` in `skewed_axis()`, `font_size` in `plot_loading()` | Rename to `font_family` and `text_size`, or record the exceptions |
+| 9 | ARG-2 | Variable-name arguments vary: `test_names` (`cor_heat()`), `v_names` (`multivariate_ci()`), `factor_names` (`plot_loading()`), `includenames` (`latexarray()`) | `variable_names` for variables; `include_names` for the switch |
+| 10 | ARG-5 | Dot-case outside ggplot2 pass-through: `heat.lim`, `heat.pal.values` (`cor_heat()`; these mirror superheat's names) | Rename, or record as a pass-through exception |
+| 11 | ARG-3 | `T`/`F` in `x2z()`'s defaults and in `R/main.R` code (`drop = F`, `plot = F`, ...) | Replace with `TRUE`/`FALSE` (no behavior change) |
+| 12 | COND-1/2 | `R/main.R` uses `stop()` without `call. = FALSE`, messages without backticks, and typos ("paramemter" in `cor_ellipse()`) | Rewrite messages |
+| 13 | DOC-4 | Examples call `library()` for tibble, dplyr, stringr, psych, GPArotation, testthat, and WJSmisc itself | Use `pkg::fun()` |
+| 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
+| 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
+| 16 | DEP-3 | `pdf2svg()` uses `shell()` (Windows only), builds the command with `paste0()` (breaks on spaces), and returns nothing documented | `system2()` with `shQuote()`, check `Sys.which("pdf2svg")` |
+| 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
+| 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
+| 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |

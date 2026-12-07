@@ -1,0 +1,71 @@
+# WJSmisc Development Priorities
+
+Working checklist for WJSmisc development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
+
+Last reviewed: 2026-12-06
+
+## Decisions needed
+
+- [ ] **CRAN or GitHub only?** WJSmisc is installed from GitHub (version 0.3, `Date: 2021-03-10`). CRAN would require the Imports cleanup and documentation items below (CONVENTIONS open inconsistencies 2, 3, 14–16) and a real `Description`. Staying on GitHub makes those good practice rather than blockers. Decide before ordering the rest of this list.
+- [ ] **cli for conditions?** COND-1 records base `stop()`/`warning()` with `call. = FALSE`, because cli is not a dependency. apa7 uses cli; switching would make messages consistent across the two packages at the cost of one Import (rlang, already imported, would also do).
+- [ ] **Rename or keep old names?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()`, and the argument departures in CONVENTIONS open inconsistencies 4–10. Renaming breaks existing scripts; aliases plus soft deprecation (ARG-7) avoid that.
+- [ ] **Split `R/main.R`?** It holds about 50 functions (1,963 lines). Candidate files by family: `R/correlations.R` (`cor_*`, `cor2pcor()`, `tri2cor()`, `lm_matrix()`, `cornames<-`), `R/formatting.R` (`prob_label()`, `pvalueAPA()`, `remove_leading_zero()`, `signs_centered()`, `proportion*()`, `str_wrap_equal()`, `snake2subscript()`), `R/plots.R`, `R/latex-svg.R`, `R/geometry.R` (angles and rotation). One file per commit that changes nothing else, listed in `.git-blame-ignore-revs`. If done, update CODE-3.
+
+## Before the next release
+
+- [ ] Review `dev/CONVENTIONS.md` against the code and decide or fix its open inconsistencies (every release)
+- [ ] Merge `feature/availability` into `master` after the fixes below
+- [ ] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document
+- [ ] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries
+- [ ] Bump `Version` (0.3 → 0.4.0, three-part numbers from here on) and update or remove `Date`
+- [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
+- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`)
+- [ ] Rebuild README (`README.Rmd`) and the pkgdown site
+
+## Documentation
+
+- [ ] Examples for `get_quote()`, `ggsvg()`, `irt_plot_app()`, `lm_matrix()`, `paste_matrix_from_clipboard()`, `pdf2svg()` (inconsistency 2)
+- [ ] `@return` for the ten functions without one (inconsistency 3)
+- [ ] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13)
+- [ ] Group the pkgdown reference index by family (`_pkgdown.yml` has no `reference:` section, so pages are listed alphabetically)
+- [ ] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers
+
+## Code quality
+
+- [ ] `T`/`F` → `TRUE`/`FALSE` throughout `R/main.R` (inconsistency 11)
+- [ ] Rewrite `R/main.R` error messages to COND-1/COND-2 (inconsistency 12)
+- [ ] `pdf2svg()`: `system2()` + `shQuote()` + `Sys.which()` check (inconsistency 16)
+- [ ] `paste_matrix_from_clipboard()`: return the code invisibly; it also uses `utils::readClipboard()`, which is Windows only (use clipr, already in Suggests) (inconsistency 17)
+
+## Dependencies
+
+- [ ] Move single-use packages from Imports to Suggests with `requireNamespace()` checks (inconsistency 14)
+- [ ] `cor_heat()`: check whether superheat is still on CRAN; if not, rewrite with ggplot2 (`geom_tile()` + dendrograms from `stats::hclust()`) or move superheat to Suggests (inconsistency 15)
+- [ ] Keep `ggarrow` (Remotes) to Suggests and vignettes only, and make the vignettes build without it
+
+## Tests
+
+- [ ] Fix the "expect_subest" typo in `test-main.R`
+- [ ] Tests for the formatters first: `pvalueAPA()`, `proportion2percentile()`, `proportion_round()`, `cor_text()`, `snake2subscript()` (edge cases: 0, 1, `NA`, negative values, vectors)
+- [ ] Tests for the matrix helpers: `cor2pcor()`, `df2matrix()`, `lm_matrix()`, `tri2cor()`, `latexarray()`, `insert_latex_color()`
+- [ ] Structural tests for the plot functions (TEST-5)
+- [ ] `tests/testthat/test-conventions.R` for the *Checkable* rules (NAME-1, ARG-3, ARG-5, DOC-1, DOC-6)
+
+## Availability
+
+- [ ] Options are named `availability.*` rather than `WJSmisc.availability.*`; decide whether to prefix with the package name before the names are in wide use (ARG-6)
+- [ ] Ideas: exclude holidays from a calendar of holidays; output formats other than plain text (e.g., a Markdown list); an `exclude_titles` pattern for events to treat as free
+
+## Ideas / backlog
+
+<!-- New ideas go here until they get a priority -->
+
+## Done
+
+<!-- Move finished items here at release time -->
+
+### 0.3 → next release
+
+- [x] `availability()` and `availability_check()`: open times from `.ics` calendars, with recurrences, exceptions, time zones, DST, buffers, and protected times (c95279d)
+- [x] Removed Codecov (c95279d)
+- [x] `str_wrap_equal()` (ca14dac)
