@@ -35,8 +35,7 @@ correlations.
 Creats a plot of factor loadings
 }
 \examples{
-library(GPArotation)
-library(psych)
-fit <- fa(psych::bfi[,1:25], nfactors = 5)
+# Oblique rotation (oblimin) uses the GPArotation package
+fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
 plot_loading(fit)
 }

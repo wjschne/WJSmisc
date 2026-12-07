@@ -18,6 +18,7 @@ if successful, an empty vector, if not, an failure message
 Test if all the elements of one vector are a subset of another
 }
 \examples{
-library(testthat)
-test_that("is a subset", expect_subset(1:3, 1:10))
+if (requireNamespace("testthat", quietly = TRUE)) {
+  testthat::test_that("is a subset", expect_subset(1:3, 1:10))
+}
 }

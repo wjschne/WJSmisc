@@ -9,14 +9,12 @@
 #' @export
 #'
 #' @examples
-#' library(tibble)
 #' library(ggplot2)
-#' library(dplyr)
 #' xy_ratio <- pi
-#' tibble(theta = seq(0,2*pi, length.out = 9),
+#' tibble::tibble(theta = seq(0,2*pi, length.out = 9),
 #'        y =  sin(theta),
 #'        slope = cos(theta) * xy_ratio,
-#'        text_angle = atan(slope) + pi / 2) %>%
+#'        text_angle = atan(slope) + pi / 2) |>
 #'    ggplot(aes(theta,y)) +
 #'      stat_function(fun = sin) +
 #'      geom_point() +
@@ -135,15 +133,18 @@ cor_ellipse <- function(r = 0,
                         n_points = 10000) {
 
   if (r > 1 | r < -1)
-    stop("The r parameter must be a correlation between -1 and 1, inclusive.")
+    stop("`r` must be a correlation between -1 and 1, not ", r, ".",
+         call. = FALSE)
   if (length(mean) == 1)
     mean <- rep(mean, 2)
   if (length(mean) != 2)
-    stop("The mean paramemter must be a vector of 1 or 2 values.")
+    stop("`mean` must have 1 or 2 values, not ", length(mean), ".",
+         call. = FALSE)
   if (length(sd) == 1)
-    mean <- rep(sd, 2)
+    sd <- rep(sd, 2)
   if (length(sd) != 2)
-    stop("The sd paramemter must be a vector of 1 or 2 values")
+    stop("`sd` must have 1 or 2 values, not ", length(sd), ".",
+         call. = FALSE)
   # Covariance matrix
   sigma <- diag(sd) %*% matrix(c(1,r,r,1),2,2) %*% diag(sd)
   # Eigenvalues
@@ -285,11 +286,11 @@ cor_heat <- function(
     X.text.size = text_size,
     col.dendrogram = dendrograms & reorder_vars,
     row.dendrogram = dendrograms & reorder_vars,
-    smooth.heat = F,
+    smooth.heat = FALSE,
     heat.pal = palette_col,
     heat.lim = heat.lim,
     heat.pal.values = heat.pal.values,
-    legend = F,
+    legend = FALSE,
     bottom.label.text.angle = x_label_angle,
     heat.na.col = "white",
     bottom.label.size = margins,
@@ -438,9 +439,9 @@ df2matrix <- function(d, first_col_is_row_names = TRUE) {
   d <- as.data.frame(d)
   if (first_col_is_row_names) {
     rownames(d) <- dplyr::pull(d, 1)
-    d <- d[,-1, drop = F]
+    d <- d[,-1, drop = FALSE]
   }
-  as.matrix(d, rownames.force = T)
+  as.matrix(d, rownames.force = TRUE)
 }
 
 
@@ -516,8 +517,9 @@ fetch_lines <- function(url) readLines(url, warn = FALSE)
 #' @export
 #'
 #' @examples
-#' library(testthat)
-#' test_that("is a subset", expect_subset(1:3, 1:10))
+#' if (requireNamespace("testthat", quietly = TRUE)) {
+#'   testthat::test_that("is a subset", expect_subset(1:3, 1:10))
+#' }
 expect_subset <- function(part, whole) {
   object <- vctrs::vec_set_difference(part, whole)
   act <- testthat::quasi_label(rlang::enquo(object), arg = "object")
@@ -547,11 +549,8 @@ expect_subset <- function(part, whole) {
 #' @export
 #'
 #' @examples
-#' library(tibble)
 #' library(ggplot2)
-#' library(dplyr)
-#' library(WJSmisc)
-#' tibble(x = seq(4), y = x, l = LETTERS[x]) %>%
+#' tibble::tibble(x = seq(4), y = x, l = LETTERS[x]) |>
 #'   ggplot(aes(x,y)) +
 #'   geom_point() +
 #'   geom_richlabel(aes(label = l), hjust = 0) +
@@ -611,15 +610,8 @@ get_quote <- function(id, file, blockquote = TRUE) {
   id_pattern <- stringr::str_escape(id)
   idcount <- sum(stringr::str_count(filetext, paste0("#", id_pattern, "\\b")))
   if (idcount > 1)
-    stop(paste0(
-      "The id (",
-      id ,
-      ") is not unique. There are ",
-      idcount,
-      " instances of id = ",
-      id,
-      "."
-    ))
+    stop("`id` \"", id, "\" appears ", idcount, " times in `file`; ",
+         "ids must be unique.", call. = FALSE)
 
   s <- span_text(paste0(filetext, collapse = "\n"), id_pattern)
 
@@ -639,7 +631,10 @@ get_quote <- function(id, file, blockquote = TRUE) {
     s <- paste0(blocktext, s)
   }
 
-  if (is.na(s)) stop("Could not find a div or span with id = ", id)
+  if (is.na(s)) {
+    stop("Could not find a span ([text]{#", id, "}) or div (:::{#", id,
+         "}) in `file`.", call. = FALSE)
+  }
 
   s
 }
@@ -928,10 +923,10 @@ latexarray <- function(M,
 #'                             c("achievement", "iq", "motivation")))
 #' lm_matrix(R, ind = c("iq", "motivation"), dep = "achievement")
 lm_matrix <- function(R, ind, dep) {
-  R <- R[c(dep, ind), c(dep, ind), drop = F]
-  Rxx <- R[ind, ind, drop = F]
+  R <- R[c(dep, ind), c(dep, ind), drop = FALSE]
+  Rxx <- R[ind, ind, drop = FALSE]
   iR <- solve(Rxx)
-  Rxy <- R[ind, dep, drop = F]
+  Rxy <- R[ind, dep, drop = FALSE]
   b <- iR %*% Rxy
   R2 <- 1 - det(R) / det(Rxx)
   sr2 <- (b ^ 2) / diag(iR)
@@ -1135,7 +1130,7 @@ parallel_analysis <- function(d,
                               vcolors = c("firebrick", "royalblue"),
                               font_family = "sans",
                               ...) {
-  invisible(utils::capture.output( pa <- psych::fa.parallel(d, fm = fm, plot = F, ...)))
+  invisible(utils::capture.output( pa <- psych::fa.parallel(d, fm = fm, plot = FALSE, ...)))
   if (factor_based) {
     x <- pa$nfact
     y <- pa$fa.values[pa$nfact]
@@ -1188,25 +1183,39 @@ parallel_analysis <- function(d,
 #'
 #' @param digits Number of digits to round
 #' @param as_matrix Convert to matrix. Defaults to `TRUE`
-#' @return Called for its side effect of inserting code at the cursor in
-#'   RStudio. Nothing useful is returned.
+#' @return The inserted code, invisibly. Called for its side effect of
+#'   inserting the code at the cursor in RStudio.
 #' @export
 #' @examples
 #' \dontrun{
-#' # Needs RStudio and a table copied to the clipboard (e.g., cells from
-#' # Excel, with row names in the first column). Inserts code that rebuilds
-#' # the table at the cursor. Also available as an RStudio addin.
+#' # Needs RStudio, the clipr package, and a table copied to the clipboard
+#' # (e.g., cells from Excel, with row names in the first column). Inserts
+#' # code that rebuilds the table at the cursor. Also available as an
+#' # RStudio addin.
 #' paste_matrix_from_clipboard(digits = 2)
 #' }
 paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
-  x <- readr::read_tsv(I(utils::readClipboard()))
+  if (!requireNamespace("clipr", quietly = TRUE)) {
+    stop("paste_matrix_from_clipboard() needs the clipr package. ",
+         "Install it with install.packages(\"clipr\").", call. = FALSE)
+  }
+  code <- matrix_code(clipr::read_clip(), digits = digits,
+                      as_matrix = as_matrix)
+  rstudioapi::insertText(code)
+  invisible(code)
+}
+
+# Code that rebuilds a tab-separated table (the lines of a clipboard copy),
+# with numbers rounded to `digits` and, if `as_matrix`, the first column as
+# row names of a matrix
+matrix_code <- function(lines, digits = 2, as_matrix = TRUE) {
+  x <- readr::read_tsv(I(paste0(lines, collapse = "\n")),
+                       show_col_types = FALSE)
   rn <- colnames(x)[1]
   x <- x %>%
     dplyr::mutate(
       dplyr::across(tidyselect::vars_select_helpers$where(is.numeric),
-                    .fns = formatC,
-                    digits = digits,
-                    format = "f")) %>%
+                    .fns = \(v) formatC(v, digits = digits, format = "f"))) %>%
     t() %>%
     as.data.frame() %>%
     tibble::rownames_to_column() %>%
@@ -1214,16 +1223,14 @@ paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
     apply(1, paste, collapse = "\t") %>%
     paste0(collapse = "\n")
 
-  my_matrix <- paste0('"\n',
-                      x,
-                      '" %>%\n\treadr::read_tsv()',
-                      ifelse(as_matrix,
-                             paste0(" %>%\n\ttibble::column_to_rownames(\"",
-                                    rn,
-                                    "\") %>%\n\tas.matrix()"),
-                             ""))
-
-  rstudioapi = rstudioapi::insertText(my_matrix)
+  paste0('readr::read_tsv(I("\n',
+         x,
+         '"), show_col_types = FALSE)',
+         ifelse(as_matrix,
+                paste0(" |>\n\ttibble::column_to_rownames(\"",
+                       rn,
+                       "\") |>\n\tas.matrix()"),
+                ""))
 }
 
 #' Convert a PDF file to SVG
@@ -1240,7 +1247,15 @@ paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
 #' # Needs the pdf2svg program; converts figure.pdf to figure.svg
 #' pdf2svg("figure")
 #' }
-pdf2svg <- function(f) {shell(paste0("pdf2svg ",f,".pdf ",f,".svg"))}
+pdf2svg <- function(f) {
+  if (!nzchar(Sys.which("pdf2svg"))) {
+    stop("The pdf2svg program was not found. Install it from ",
+         "https://github.com/dawbarton/pdf2svg and make sure it is on the ",
+         "PATH.", call. = FALSE)
+  }
+  status <- system2("pdf2svg", shQuote(paste0(f, c(".pdf", ".svg"))))
+  invisible(status)
+}
 
 
 
@@ -1387,9 +1402,8 @@ plotnorm <- function(x = 0,
 #' @import patchwork
 #' @importFrom rlang .data
 #' @examples
-#' library(GPArotation)
-#' library(psych)
-#' fit <- fa(psych::bfi[,1:25], nfactors = 5)
+#' # Oblique rotation (oblimin) uses the GPArotation package
+#' fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
 #' plot_loading(fit)
 plot_loading <- function(f,
                          font_family = "sans",
@@ -1417,7 +1431,7 @@ plot_loading <- function(f,
     unclass() %>%
     tibble::as_tibble(rownames = "Test", .name_repair = "unique") %>%
     dplyr::mutate(Test = forcats::fct_infreq(.data$Test) %>% forcats::fct_rev()) %>%
-    tidyr::pivot_longer(-.data$Test, names_to = "Factor", values_to = "Loadings", ) %>%
+    tidyr::pivot_longer(-"Test", names_to = "Factor", values_to = "Loadings", ) %>%
     dplyr::mutate(Test = forcats::fct_inorder(.data$Test) %>% forcats::fct_rev()) %>%
     dplyr::arrange(.data$Test) %>%
     dplyr::left_join(d_factor_names, by = "Factor") %>%
@@ -1437,15 +1451,15 @@ plot_loading <- function(f,
 
   if (f$factors == 1) p1 else {
     p2 <-  corrr::as_cordf(f$Phi, diagonal = 1) %>%
-      dplyr::rename(Factor = .data$term) %>%
-      tidyr::gather(key = "f", value = "r", -.data$Factor) %>%
+      dplyr::rename(Factor = "term") %>%
+      tidyr::gather(key = "f", value = "r", -"Factor") %>%
       dplyr::left_join(d_factor_names, by = "Factor") %>%
       dplyr::mutate(Factor_col = forcats::fct_rev(.data$Factor_labels)) %>%
-      dplyr::select(-.data$Factor_labels) %>%
+      dplyr::select(-"Factor_labels") %>%
       dplyr::left_join(
         d_factor_names %>%
-          dplyr::rename(f = .data$Factor), by = "f") %>%
-      dplyr::rename(Factor_row = .data$Factor_labels) %>%
+          dplyr::rename(f = "Factor"), by = "f") %>%
+      dplyr::rename(Factor_row = "Factor_labels") %>%
       dplyr::mutate(Factor_col = forcats::fct_relabel(.data$Factor_col, stringr::str_replace_all, pattern = "\n", " ")) %>%
       ggplot(aes(.data$Factor_row, .data$Factor_col)) +
       geom_tile(aes(fill = .data$r)) +
@@ -1626,15 +1640,15 @@ pvalueAPA <- function(p, inline = FALSE, mindigits = 2, maxdigits = 3){
   p.round <- ifelse(p > 0.5 * 10 ^ (-1 * mindigits),mindigits,maxdigits)
   if (p > 0.5 * 10 ^ (-1 * p.round)) {
     paste0(ifelse(inline,"$p=", ""),
-           sub(pattern = "0.",
+           sub(pattern = "^0\\.",
                replacement = ".",
                formatC(p, p.round, format = "f")),
            ifelse(inline,"$", ""))
   } else {
     paste0(ifelse(inline, "$p<","<"),
-           sub(pattern = "0.",
+           sub(pattern = "^0\\.",
                replacement =  ".",
-               10 ^ (-1 * maxdigits)),
+               formatC(10 ^ (-1 * maxdigits), maxdigits, format = "f")),
            ifelse(inline,"$",""))
   }
 }
@@ -1658,12 +1672,14 @@ rbeta_ms <- function(n = 1,
 
   # Check to make sure mu is between 0 and 1
   if (any(mu >= 1) | any(mu <= 0))
-    stop("mu must be between 0 and 1.")
+    stop("`mu` must be between 0 and 1 (not including 0 and 1).",
+         call. = FALSE)
   # variance
   v <- sigma ^ 2
   # Check to make sure the variance is not impossibly large
   if (any(v > mu * (1 - mu)))
-    stop("sigma is too large. sigma cannot be larger than mu * (1 - m).")
+    stop("`sigma` is too large for `mu`: it must be no larger than ",
+         "sqrt(mu * (1 - mu)).", call. = FALSE)
 
   # Hits
   a <- mu * ((mu * (1 - mu) / v) - 1)
@@ -1704,26 +1720,40 @@ remove_leading_zero <- function(x, digits = 2, ...) {
 #' rotate2dmatrix(x, pi)
 rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 
-  if (!is.numeric(x)) stop("x must be numeric")
-  if (!is.numeric(origin)) stop("origin must be numeric")
+  if (!is.numeric(x)) stop("`x` must be numeric.", call. = FALSE)
+  if (!is.numeric(origin)) stop("`origin` must be numeric.", call. = FALSE)
 
-  if ("matrix" %in% class(x)) {
-    if (ncol(x) != 2) stop("x must be a 2-column matrix or a length-2 vector")
+  if (is.matrix(x)) {
+    if (ncol(x) != 2) {
+      stop("`x` must be a 2-column matrix or a length-2 vector, not a ",
+           ncol(x), "-column matrix.", call. = FALSE)
+    }
   } else {
-    if (length(x) == 2) x = matrix(x, ncol = 2, nrow = 1) else stop("x must be a 2-column matrix or a length-2 vector")
+    if (length(x) != 2) {
+      stop("`x` must be a 2-column matrix or a length-2 vector, not a ",
+           "length-", length(x), " vector.", call. = FALSE)
+    }
+    x <- matrix(x, ncol = 2, nrow = 1)
   }
 
-
-
-  if ("matrix" %in% class(origin)) {
-    if (ncol(origin) != 2) stop(
-      "origin must be a 2-column matrix or a length-2 vector")
-    if (nrow(origin == 1)) origin <- matrix(origin, nrow = nrow(x), ncol = 2, byrow = TRUE)
-    if (nrow(origin) != nrow(x)) stop(
-      "origin must have 1 row or the same number of rows as x")
+  if (is.matrix(origin)) {
+    if (ncol(origin) != 2) {
+      stop("`origin` must be a 2-column matrix or a length-2 vector, not a ",
+           ncol(origin), "-column matrix.", call. = FALSE)
+    }
+    if (nrow(origin) == 1) {
+      origin <- matrix(origin, nrow = nrow(x), ncol = 2, byrow = TRUE)
+    }
+    if (nrow(origin) != nrow(x)) {
+      stop("`origin` must have 1 row or as many rows as `x` (", nrow(x),
+           "), not ", nrow(origin), ".", call. = FALSE)
+    }
   } else {
-    if (length(origin) == 2) origin <- matrix(origin, nrow = nrow(x), ncol = 2, byrow = TRUE) else stop(
-      "origin must be a 2-column matrix or a length-2 vector")
+    if (length(origin) != 2) {
+      stop("`origin` must be a 2-column matrix or a length-2 vector, not a ",
+           "length-", length(origin), " vector.", call. = FALSE)
+    }
+    origin <- matrix(origin, nrow = nrow(x), ncol = 2, byrow = TRUE)
   }
 
   if (degrees) theta <- theta * pi / 180
@@ -1907,13 +1937,13 @@ snake2subscript <- function(x,
                             suffix = "</sub>",
                             collapse = NULL,
                             recycle0 = FALSE) {
-  paste0(
-    stringr::str_replace(x,
-                         pattern = sep,
-                         replacement = prefix),
-    suffix,
-    collapse = collapse,
-    recycle0 = recycle0)
+  # Only names that contain `sep` get a subscript; `sep` is plain text
+  has_sep <- stringr::str_detect(x, stringr::fixed(sep))
+  out <- ifelse(has_sep,
+                paste0(stringr::str_replace(x, stringr::fixed(sep), prefix),
+                       suffix),
+                x)
+  paste0(out, collapse = collapse, recycle0 = recycle0)
 }
 
 #' Wrap sentence strings into lines of roughly equal width
@@ -1927,8 +1957,6 @@ snake2subscript <- function(x,
 #'
 #' @examples
 #' library(ggplot2)
-#' library(stringr)
-#' library(dplyr)
 #' d <- data.frame(
 #'   Item = c(
 #'     "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
@@ -1942,13 +1970,13 @@ snake2subscript <- function(x,
 #'     "Donec risus sapien, pulvinar vitae porttitor non, lobortis ac felis."
 #'   ),
 #'   Proportion = seq(.1,.9,.1)
-#' ) |>
-#'   mutate(Item = forcats::fct_inorder(Item))
+#' )
+#' d$Item <- forcats::fct_inorder(d$Item)
 #'
 #' # Axis labels with stringr::str_wrap
 #' ggplot(d, aes(Proportion, Item)) +
 #'   geom_col() +
-#'   scale_y_discrete(NULL, labels = \(x) str_wrap(x, width = 25L))
+#'   scale_y_discrete(NULL, labels = \(x) stringr::str_wrap(x, width = 25L))
 #'
 #' # Axis labels with WJSmisc::str_wrap_equal
 #' ggplot(d, aes(Proportion, Item)) +
@@ -1969,7 +1997,7 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
     # Optimal line length
     preferred_width <- xlen / k
     # Split text into words
-    words <- stringr::str_split(xi, pattern = " ", simplify = F)[[1]]
+    words <- stringr::str_split(xi, pattern = " ", simplify = FALSE)[[1]]
     # Number of words in text
     k_words <- length(words)
     # Length of each word in text
@@ -2015,18 +2043,19 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
 tri2cor <- function(x, variable_names = NULL) {
   l <- length(x)
   n <- (1 + sqrt(1 + 8 * l)) / 2
-  if (n != round(n)) stop("Not a square matrix")
+  if (n != round(n)) {
+    stop("`x` has ", l, " values, which cannot fill the lower triangle of a ",
+         "square matrix. Use 1, 3, 6, 10, 15, ... values.", call. = FALSE)
+  }
   R <- matrix(0, n, n)
   R[lower.tri(R)] <- x
   R <- R + t(R)
   diag(R) <- 1
   if (!is.null(variable_names)) {
-    if (length(variable_names) != n) stop(
-      paste0("For a matrix of this size, there should be ",
-             n,
-             " names, not ",
-             length(variable_names),
-             "."))
+    if (length(variable_names) != n) {
+      stop("`variable_names` must have ", n, " names for this matrix, not ",
+           length(variable_names), ".", call. = FALSE)
+    }
     cornames(R) <- variable_names
   }
   R
@@ -2047,8 +2076,14 @@ tri2cor <- function(x, variable_names = NULL) {
 #' vector_angle(c(1,1))
 #' vector_angle(c(1,1), degrees = TRUE)
 vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = FALSE) {
-  if (length(x) != 2) stop("x must be a length-2 vector")
-  if (length(origin) != 2) stop("origin must be a length-2 vector")
+  if (length(x) != 2) {
+    stop("`x` must be a length-2 vector, not length ", length(x), ".",
+         call. = FALSE)
+  }
+  if (length(origin) != 2) {
+    stop("`origin` must be a length-2 vector, not length ", length(origin),
+         ".", call. = FALSE)
+  }
   x_0 <- x - origin
   theta <- atan2(x_0[2], x_0[1])
   if (theta < 0 & !allow_negative) theta <- 2 * pi + theta
@@ -2070,7 +2105,7 @@ vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = 
 #' @examples
 #' x2z(160, mu = 100, sigma = 15)
 #'
-x2z <- function(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T)) {
+x2z <- function(x, mu = mean(x, na.rm = TRUE), sigma = stats::sd(x, na.rm = TRUE)) {
   (x - mu) / sigma
 }
 

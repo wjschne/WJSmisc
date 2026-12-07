@@ -311,6 +311,39 @@ description; `tools::checkRd()` now flags only `signs_centered`, for
 non-ASCII text, which it reports only when a page is checked outside the
 package's declared UTF-8 encoding).
 
+Resolved on 2026-12-07, the rows that needed no decision:
+
+* 11: `T`/`F` replaced with `TRUE`/`FALSE`.
+* 12: every `stop()` in `R/main.R` uses `call. = FALSE` and names the
+  argument (COND-1/2). Rewriting them found two bugs, now fixed and tested:
+  `cor_ellipse()` copied a single `sd` into `mean`, and `rotate2dmatrix()`
+  tested `nrow(origin == 1)`, which rearranged an origin of one row per
+  point. `rbeta_ms()`'s message also stated the wrong limit for `sigma`.
+* 13: examples use `pkg::fun()`; only ggplot2 is attached (DOC-4).
+  `expect_subset()`'s example is guarded with `requireNamespace()`.
+* 16: `pdf2svg()` checks `Sys.which("pdf2svg")`, calls `system2()` with
+  quoted file names, and returns the exit status invisibly (not tested with
+  the program, which is not installed on the development machine).
+* 17: `paste_matrix_from_clipboard()` returns its code invisibly, reads the
+  clipboard with clipr (Suggests) instead of the Windows-only
+  `readClipboard()`, and builds the code in an internal, tested
+  `matrix_code()`.
+* 18: tests for `cor2pcor()`, `cornames<-`, `cor_text()`, `df2matrix()`,
+  `tri2cor()`, `cor_ellipse()`, `multivariate_ci()`, `pvalueAPA()`,
+  `proportion_round()`, `proportion2percentile()`, `pthreshold()`,
+  `cross_vectors()`, `counter()`, `latexarray()`, `insert_latex_color()`,
+  `make_indicators()`, `ggtext_size()`, `attach_function()`, and the plot
+  functions `plotnorm()`, `modregplot()`, `geom_richlabel()`, and
+  `plot_loading()` (whose tidyselect deprecation warnings were fixed).
+  Still untested: `cor_heat()` and `parallel_analysis()`, and
+  `irt_plot_app()` and `ggsvg()`, which need an app or outside program.
+  `pvalueAPA()` gave `"1.."` for `p = 1`, and `snake2subscript()` added a
+  stray `</sub>` to names without the separator and treated `sep` as a
+  regular expression (both fixed). The test named "snake2subscript" tested
+  `vector_angle()`; it is renamed, and `snake2subscript()` has its own.
+* 19: `NEWS.md` created; the version is now 0.3.0.9000, because R's NEWS
+  parser does not read a "(development version)" heading.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
@@ -320,12 +353,8 @@ package's declared UTF-8 encoding).
 | 8 | ARG-2 | Font and size names vary: `family` in `skewed_axis()`, `font_size` in `plot_loading()` | Rename to `font_family` and `text_size`, or record the exceptions |
 | 9 | ARG-2 | Variable-name arguments vary: `test_names` (`cor_heat()`), `v_names` (`multivariate_ci()`), `factor_names` (`plot_loading()`), `includenames` (`latexarray()`) | `variable_names` for variables; `include_names` for the switch |
 | 10 | ARG-5 | Dot-case outside ggplot2 pass-through: `heat.lim`, `heat.pal.values` (`cor_heat()`; these mirror superheat's names) | Rename, or record as a pass-through exception |
-| 11 | ARG-3 | `T`/`F` in `x2z()`'s defaults and in `R/main.R` code (`drop = F`, `plot = F`, ...) | Replace with `TRUE`/`FALSE` (no behavior change) |
-| 12 | COND-1/2 | `R/main.R` uses `stop()` without `call. = FALSE`, messages without backticks, and typos ("paramemter" in `cor_ellipse()`) | Rewrite messages |
-| 13 | DOC-4 | Examples call `library()` for tibble, dplyr, stringr, psych, GPArotation, testthat, and WJSmisc itself | Use `pkg::fun()` |
 | 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
 | 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
-| 16 | DEP-3 | `pdf2svg()` uses `shell()` (Windows only), builds the command with `paste0()` (breaks on spaces), and returns nothing documented | `system2()` with `shQuote()`, check `Sys.which("pdf2svg")` |
-| 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
-| 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
-| 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
+| 25 | RET-1 | `pvalueAPA()` takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |
+| 26 | DOC-3 | `signs_centered()`'s example stops `R CMD check`: the PDF device used by check cannot draw the figure space (U+2007) or minus sign (U+2212) in the default font ("conversion failure ... in 'mbcsToSbcs'") | Draw the plot only on a device that can (e.g., `if (capabilities("cairo"))` with `grDevices::cairo_pdf()`), or show `signs_centered(-4:0)` and leave the plot in `\dontrun{}` |
+| 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |

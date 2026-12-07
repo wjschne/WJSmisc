@@ -19,10 +19,11 @@ Last reviewed: 2026-12-06
 - [x] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document (done 2026-12-06)
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
 - [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
-- [ ] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries
-- [ ] Bump `Version` (0.3 → 0.4.0, three-part numbers from here on) and update or remove `Date`
+- [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
+- [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) and update or remove `Date`
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
-- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`)
+- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 1 error, the `signs_centered()` example (inconsistency 26)
+- [ ] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26)
 - [ ] Rebuild README (`README.Rmd`) and the pkgdown site
 
 ## Documentation
@@ -33,16 +34,18 @@ Last reviewed: 2026-12-06
 - [ ] Clear the deprecation warnings that examples give (2026-12-07): `label.size` in `geom_richlabel()` (ggplot2 3.5.0: use `linewidth`), `size` for lines from superheat in `cor_heat()`, and literal data in `read_tsv()` without `I()` in the `multivariate_ci()` example (readr 2.2.0)
 - [x] `@return` for the ten functions without one (inconsistency 3; done 2026-12-07)
 - [x] Short titles for `ggsvg()` and `pdf2svg()` (inconsistency 24; done 2026-12-07)
-- [ ] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13)
+- [x] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13; done 2026-12-07)
 - [ ] Group the pkgdown reference index by family (`_pkgdown.yml` has no `reference:` section, so pages are listed alphabetically)
 - [ ] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers
 
 ## Code quality
 
-- [ ] `T`/`F` → `TRUE`/`FALSE` throughout `R/main.R` (inconsistency 11)
-- [ ] Rewrite `R/main.R` error messages to COND-1/COND-2 (inconsistency 12)
-- [ ] `pdf2svg()`: `system2()` + `shQuote()` + `Sys.which()` check (inconsistency 16)
-- [ ] `paste_matrix_from_clipboard()`: return the code invisibly; it also uses `utils::readClipboard()`, which is Windows only (use clipr, already in Suggests) (inconsistency 17)
+- [x] `T`/`F` → `TRUE`/`FALSE` throughout `R/main.R` (inconsistency 11; done 2026-12-07)
+- [x] Rewrite `R/main.R` error messages to COND-1/COND-2 (inconsistency 12; done 2026-12-07)
+- [x] `pdf2svg()`: `system2()` + `shQuote()` + `Sys.which()` check (inconsistency 16; done 2026-12-07)
+- [x] `paste_matrix_from_clipboard()`: return the code invisibly; it also uses `utils::readClipboard()`, which is Windows only (use clipr, already in Suggests) (inconsistency 17; done 2026-12-07)
+- [ ] `pvalueAPA()`: vectorize it, and decide how to round values near .05 (inconsistency 25)
+- [ ] `expect_subset()`: check that testthat is installed (inconsistency 27)
 
 ## Dependencies
 
@@ -52,10 +55,11 @@ Last reviewed: 2026-12-06
 
 ## Tests
 
-- [ ] Fix the "expect_subest" typo in `test-main.R`
-- [ ] Tests for the formatters first: `pvalueAPA()`, `proportion2percentile()`, `proportion_round()`, `cor_text()`, `snake2subscript()` (edge cases: 0, 1, `NA`, negative values, vectors)
-- [ ] Tests for the matrix helpers: `cor2pcor()`, `df2matrix()`, `lm_matrix()`, `tri2cor()`, `latexarray()`, `insert_latex_color()`
-- [ ] Structural tests for the plot functions (TEST-5)
+- [x] Fix the "expect_subest" typo in `test-main.R` (done 2026-12-07)
+- [x] Tests for the formatters first: `pvalueAPA()`, `proportion2percentile()`, `proportion_round()`, `cor_text()`, `snake2subscript()` (done 2026-12-07; `pvalueAPA(1)` and `snake2subscript()` bugs fixed along the way)
+- [x] Tests for the matrix helpers: `cor2pcor()`, `df2matrix()`, `lm_matrix()`, `tri2cor()`, `latexarray()`, `insert_latex_color()` (done 2026-12-07)
+- [x] Structural tests for the plot functions (TEST-5) (done 2026-12-07 for `plotnorm()`, `modregplot()`, `geom_richlabel()`, and `plot_loading()`)
+- [ ] Tests for `cor_heat()` and `parallel_analysis()`
 - [ ] `tests/testthat/test-conventions.R` for the *Checkable* rules (NAME-1, ARG-3, ARG-5, DOC-1, DOC-6)
 
 ## Availability

@@ -1,7 +1,7 @@
 Package: WJSmisc
 Title: Miscellaneous functions from W. Joel Schneider
 Date: 2021-03-10
-Version: 0.3
+Version: 0.3.0.9000
 Authors@R: 
     person(given = "W. Joel",
            family = "Schneider",

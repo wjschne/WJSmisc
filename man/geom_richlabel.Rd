@@ -36,11 +36,8 @@ ggtext::geom_richtext
 A wrapper for ggtext::geom_richtext
 }
 \examples{
-library(tibble)
 library(ggplot2)
-library(dplyr)
-library(WJSmisc)
-tibble(x = seq(4), y = x, l = LETTERS[x]) \%>\%
+tibble::tibble(x = seq(4), y = x, l = LETTERS[x]) |>
   ggplot(aes(x,y)) +
   geom_point() +
   geom_richlabel(aes(label = l), hjust = 0) +

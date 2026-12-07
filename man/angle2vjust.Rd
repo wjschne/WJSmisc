@@ -23,14 +23,12 @@ numeric
 Convert angles to ggplot2 hjust and vjust
 }
 \examples{
-library(tibble)
 library(ggplot2)
-library(dplyr)
 xy_ratio <- pi
-tibble(theta = seq(0,2*pi, length.out = 9),
+tibble::tibble(theta = seq(0,2*pi, length.out = 9),
        y =  sin(theta),
        slope = cos(theta) * xy_ratio,
-       text_angle = atan(slope) + pi / 2) \%>\%
+       text_angle = atan(slope) + pi / 2) |>
    ggplot(aes(theta,y)) +
      stat_function(fun = sin) +
      geom_point() +

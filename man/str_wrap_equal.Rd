@@ -21,8 +21,6 @@ Wrap sentence strings into lines of roughly equal width
 }
 \examples{
 library(ggplot2)
-library(stringr)
-library(dplyr)
 d <- data.frame(
   Item = c(
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
@@ -36,13 +34,13 @@ d <- data.frame(
     "Donec risus sapien, pulvinar vitae porttitor non, lobortis ac felis."
   ),
   Proportion = seq(.1,.9,.1)
-) |>
-  mutate(Item = forcats::fct_inorder(Item))
+)
+d$Item <- forcats::fct_inorder(d$Item)
 
 # Axis labels with stringr::str_wrap
 ggplot(d, aes(Proportion, Item)) +
   geom_col() +
-  scale_y_discrete(NULL, labels = \(x) str_wrap(x, width = 25L))
+  scale_y_discrete(NULL, labels = \(x) stringr::str_wrap(x, width = 25L))
 
 # Axis labels with WJSmisc::str_wrap_equal
 ggplot(d, aes(Proportion, Item)) +

@@ -4,7 +4,7 @@
 \alias{x2z}
 \title{Convert x to a z-score}
 \usage{
-x2z(x, mu = mean(x, na.rm = T), sigma = stats::sd(x, na.rm = T))
+x2z(x, mu = mean(x, na.rm = TRUE), sigma = stats::sd(x, na.rm = TRUE))
 }
 \arguments{
 \item{x}{a numeric vector}
