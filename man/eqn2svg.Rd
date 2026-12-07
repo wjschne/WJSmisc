@@ -10,7 +10,11 @@ eqn2svg(eqn, preview = TRUE)
 \item{eqn}{The LaTeX equation text.}
 
 \item{preview}{Should a preview of the formula be shown? By default this is
-\code{TRUE}.}
+\code{TRUE}.
+
+The formula is rendered by the web service at \url{https://math.vercel.app}, so
+an internet connection is needed. If the service is offline, rate-limited,
+or blocks the request, \code{eqn2svg()} gives an error.}
 }
 \value{
 A length 1 character vector containing \verb{<SVG>} tag text.
@@ -28,11 +32,13 @@ the \code{currentColor}
 }
 }
 \examples{
-
+\dontrun{
+# Needs an internet connection and the math.vercel.app service
 # z-score formula
 z_score <-
   eqn2svg(
     eqn = r"(z=\frac{X-\mu}{\sigma})",
     preview = FALSE
   )
+}
 }

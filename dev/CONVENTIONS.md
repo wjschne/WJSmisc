@@ -278,7 +278,10 @@ was deleted; the help page now has its own title, description, and
 details, and each argument once) and 20 (the availability tests fix the
 clock through an internal `current_time()`, recorded under TEST-3;
 `availability()` gives a clear error when no days are left; its examples
-use `Sys.Date() + 1`).
+use `Sys.Date() + 1`), and 21 (`eqn2svg()`'s example is in `\dontrun{}`,
+the equation is URL-encoded, a failed or blocked request gives a clear
+error, and tests replace the internal `fetch_lines()` instead of going
+online).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
@@ -300,4 +303,3 @@ use `Sys.Date() + 1`).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
-| 21 | DOC-3 | `eqn2svg()`'s example calls an outside web service (math.vercel.app), so examples fail offline or when it rate-limits (HTTP 429 on 2026-12-06); the equation is also put in the URL without encoding | Wrap the example in `\dontrun{}` (or skip it without internet), and encode the equation with `utils::URLencode(eqn, reserved = TRUE)` |

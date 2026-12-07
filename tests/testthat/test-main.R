@@ -13,6 +13,31 @@ test_that("expect_subest", {
 
 })
 
+test_that("eqn2svg encodes the equation and returns the svg lines", {
+  requested <- NULL
+  local_mocked_bindings(fetch_lines = function(url) {
+    requested <<- url
+    c("<?xml version=\"1.0\"?>", "<!-- rendered -->",
+      "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"/></svg>")
+  })
+  svg <- eqn2svg(r"(z = \frac{X}{\sigma})", preview = FALSE)
+  expect_equal(requested,
+               "https://math.vercel.app?from=z%20%3D%20%5Cfrac%7BX%7D%7B%5Csigma%7D")
+  expect_length(svg, 1)
+  expect_match(svg, "^<svg")
+})
+
+test_that("eqn2svg explains when the service gives no svg", {
+  local_mocked_bindings(fetch_lines = function(url) {
+    c("<!DOCTYPE html>", "<title>Vercel Security Checkpoint</title>")
+  })
+  expect_error(eqn2svg("x^2", preview = FALSE), "Could not get an SVG")
+  local_mocked_bindings(fetch_lines = function(url) {
+    stop("cannot open the connection")
+  })
+  expect_error(eqn2svg("x^2", preview = FALSE), "Could not get an SVG")
+})
+
 
 
 

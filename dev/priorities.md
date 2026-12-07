@@ -9,6 +9,7 @@ Last reviewed: 2026-12-06
 - [ ] **CRAN or GitHub only?** WJSmisc is installed from GitHub (version 0.3, `Date: 2021-03-10`). CRAN would require the Imports cleanup and documentation items below (CONVENTIONS open inconsistencies 2, 3, 14–16) and a real `Description`. Staying on GitHub makes those good practice rather than blockers. Decide before ordering the rest of this list.
 - [ ] **cli for conditions?** COND-1 records base `stop()`/`warning()` with `call. = FALSE`, because cli is not a dependency. apa7 uses cli; switching would make messages consistent across the two packages at the cost of one Import (rlang, already imported, would also do).
 - [ ] **Rename or keep old names?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()`, and the argument departures in CONVENTIONS open inconsistencies 4–10. Renaming breaks existing scripts; aliases plus soft deprecation (ARG-7) avoid that.
+- [ ] **New backend for `eqn2svg()`?** As of 2026-12-06, math.vercel.app answers scripted requests with a Vercel Security Checkpoint (a JavaScript browser challenge, HTTP 429), so `eqn2svg()` cannot get an SVG from R; it now says so in a clear error. Options: render locally with LaTeX and `dvisvgm` (both come with TinyTeX; no network, but needs a TeX installation), use MathJax through Node (`mathjax-full`, a system dependency), or deprecate `eqn2svg()`. Do not try to get past the challenge.
 - [ ] **Split `R/main.R`?** It holds about 50 functions (1,963 lines). Candidate files by family: `R/correlations.R` (`cor_*`, `cor2pcor()`, `tri2cor()`, `lm_matrix()`, `cornames<-`), `R/formatting.R` (`prob_label()`, `pvalueAPA()`, `remove_leading_zero()`, `signs_centered()`, `proportion*()`, `str_wrap_equal()`, `snake2subscript()`), `R/plots.R`, `R/latex-svg.R`, `R/geometry.R` (angles and rotation). One file per commit that changes nothing else, listed in `.git-blame-ignore-revs`. If done, update CODE-3.
 
 ## Before the next release
@@ -17,7 +18,7 @@ Last reviewed: 2026-12-06
 - [ ] Merge `feature/availability` into `master` after the fixes below
 - [x] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document (done 2026-12-06)
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
-- [ ] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21); `devtools::run_examples()` stops there
+- [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
 - [ ] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries
 - [ ] Bump `Version` (0.3 → 0.4.0, three-part numbers from here on) and update or remove `Date`
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION

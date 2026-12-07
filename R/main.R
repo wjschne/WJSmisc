@@ -453,14 +453,20 @@ df2matrix <- function(d, first_col_is_row_names = TRUE) {
 #' @param preview Should a preview of the formula be shown? By default this is
 #'   `TRUE`.
 #'
-#' @examples
+#' The formula is rendered by the web service at <https://math.vercel.app>, so
+#' an internet connection is needed. If the service is offline, rate-limited,
+#' or blocks the request, `eqn2svg()` gives an error.
 #'
+#' @examples
+#' \dontrun{
+#' # Needs an internet connection and the math.vercel.app service
 #' # z-score formula
 #' z_score <-
 #'   eqn2svg(
 #'     eqn = r"(z=\frac{X-\mu}{\sigma})",
 #'     preview = FALSE
 #'   )
+#' }
 #' @return A length 1 character vector containing `<SVG>` tag text.
 #'
 #' @export
@@ -469,9 +475,17 @@ eqn2svg <- function(eqn,
 
   base_url <- "https://math.vercel.app?from="
 
-  url <- paste0(base_url, eqn)
+  url <- paste0(base_url, utils::URLencode(eqn, reserved = TRUE))
 
-  svg <- readLines(url, warn = FALSE)[-1:-2]
+  svg <- tryCatch(fetch_lines(url),
+                  error = function(e) NULL,
+                  warning = function(w) NULL)
+  if (is.null(svg) || !any(grepl("<svg", svg, fixed = TRUE))) {
+    stop("Could not get an SVG for `eqn` from math.vercel.app. The service ",
+         "may be offline, rate-limited, or blocking automated requests; ",
+         "try again later.", call. = FALSE)
+  }
+  svg <- svg[-1:-2]
 
   if (isTRUE(preview)) {
     svg %>% htmltools::HTML() %>% htmltools::html_print()
@@ -479,6 +493,9 @@ eqn2svg <- function(eqn,
 
   svg
 }
+
+# Read the lines at a URL; a function of its own so tests can replace it
+fetch_lines <- function(url) readLines(url, warn = FALSE)
 
 
 
