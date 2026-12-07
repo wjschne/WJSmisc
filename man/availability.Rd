@@ -2,7 +2,7 @@
 % Please edit documentation in R/availability.R
 \name{availability}
 \alias{availability}
-\title{Find open time slots in a calendar}
+\title{List open times from a calendar, ready to paste into an email}
 \usage{
 availability(
   calendar = getOption("availability.calendar", default_calendar()),
@@ -57,19 +57,21 @@ availability(
 \item{copy}{Copy the result to the clipboard (requires the clipr package)?}
 }
 \value{
-The text, invisibly. Also printed to the console.
-List open times from a calendar, ready to paste into an email
-
+The text, invisibly.
+}
+\description{
 Reads one or more iCalendar (\code{.ics}) files or links (Outlook, Google,
 Apple, etc.), finds the open stretches within working hours over the next
-few workdays, and formats them as plain text such as:
+few workdays, and formats them as plain text. The text is printed and, by
+default, copied to the clipboard.
+}
+\details{
+The output looks like this:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{Thursday, Oct 15: 1:00-2:30 pm, 3:30-5:00 pm
 Friday, Oct 16: 9:00-11:00 am
 (All times Eastern)
 }\if{html}{\out{</div>}}
-
-The text is printed and, by default, copied to the clipboard.
 
 Events marked cancelled, transparent ("show as free"), or Outlook's Free
 and Working Elsewhere are ignored. Recurring events (daily, weekly,
@@ -83,17 +85,12 @@ once in \code{.Rprofile}: \code{availability.calendar}, \code{availability.days}
 \code{availability.protect}, and \code{availability.tz}. If the
 \code{availability.calendar} option is not set, the \code{AVAILABILITY_CALENDAR}
 environment variable is used (several sources may be separated by \verb{;}).
-
-The text, invisibly.
-}
-\description{
-Find open time slots in a calendar
 }
 \examples{
 ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
-availability(ics, start_date = "2026-10-16", copy = FALSE)
+availability(ics, start_date = Sys.Date() + 1, copy = FALSE)
 
 # Pad meetings by 15 minutes and keep lunch free
-availability(ics, start_date = "2026-10-16", buffer = 15,
+availability(ics, start_date = Sys.Date() + 1, buffer = 15,
              protect = "12:00-13:00", copy = FALSE)
 }

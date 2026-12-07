@@ -1,42 +1,27 @@
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
+# The current time; a function of its own so tests can fix the clock
+current_time <- function() Sys.time()
+
 default_calendar <- function() {
   x <- Sys.getenv("AVAILABILITY_CALENDAR")
   if (nzchar(x)) trimws(strsplit(x, ";")[[1]]) else NULL
 }
 
-#' Find open time slots in a calendar
-#'
-#' @param calendar Path(s) or URL(s) to .ics files. Several calendars are merged.
-#' @param days Number of workdays to list.
-#' @param work_hours Start and end of the workday, "HH:MM".
-#' @param min_minutes Shortest open slot worth offering.
-#' @param buffer Minutes of padding to keep before and after each meeting.
-#' @param notice Minimum minutes from now before a slot can start (today only).
-#' @param round_to Snap slot edges to this many minutes (e.g., 15 or 30).
-#' @param protect Daily times never to offer, e.g. c("12:00-13:00").
-#' @param skip_dates Dates to leave out entirely (e.g., travel days).
-#' @param weekends Include Saturday and Sunday?
-#' @param start_date First date to consider.
-#' @param tentative_busy Treat "tentative" meetings as busy?
-#' @param tz Your time zone.
-#' @param tz_label Text for the time-zone note; NULL to omit.
-#' @param show_full_days List days with no openings as "No availability"?
-#' @param copy Copy the result to the clipboard (needs the clipr package)?
-#' @return The text, invisibly. Also printed to the console.
 #' List open times from a calendar, ready to paste into an email
 #'
 #' Reads one or more iCalendar (`.ics`) files or links (Outlook, Google,
 #' Apple, etc.), finds the open stretches within working hours over the next
-#' few workdays, and formats them as plain text such as:
+#' few workdays, and formats them as plain text. The text is printed and, by
+#' default, copied to the clipboard.
+#'
+#' The output looks like this:
 #'
 #' ```
 #' Thursday, Oct 15: 1:00-2:30 pm, 3:30-5:00 pm
 #' Friday, Oct 16: 9:00-11:00 am
 #' (All times Eastern)
 #' ```
-#'
-#' The text is printed and, by default, copied to the clipboard.
 #'
 #' Events marked cancelled, transparent ("show as free"), or Outlook's Free
 #' and Working Elsewhere are ignored. Recurring events (daily, weekly,
@@ -71,10 +56,10 @@ default_calendar <- function() {
 #' @export
 #' @examples
 #' ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
-#' availability(ics, start_date = "2026-10-16", copy = FALSE)
+#' availability(ics, start_date = Sys.Date() + 1, copy = FALSE)
 #'
 #' # Pad meetings by 15 minutes and keep lunch free
-#' availability(ics, start_date = "2026-10-16", buffer = 15,
+#' availability(ics, start_date = Sys.Date() + 1, buffer = 15,
 #'              protect = "12:00-13:00", copy = FALSE)
 availability <- function(
     calendar = getOption("availability.calendar", default_calendar()),
@@ -98,7 +83,7 @@ availability <- function(
          "options(availability.calendar = ...), or set the ",
          "AVAILABILITY_CALENDAR environment variable.", call. = FALSE)
   }
-  now <- Sys.time()
+  now <- current_time()
   start_date <- as.Date(start_date)
   skip_dates <- as.Date(skip_dates)
 
@@ -114,6 +99,12 @@ availability <- function(
     if (day_end <= now + notice * 60) next
     dates <- c(dates, d)
     if (length(dates) == days) break
+  }
+  if (length(dates) == 0) {
+    stop("No days to report: every day from `start_date` (",
+         format(start_date), ") to ", format(max(candidates)),
+         " has already ended, falls on a weekend, or is in `skip_dates`. ",
+         "Use a later `start_date`.", call. = FALSE)
   }
 
   win_start <- as.POSIXct(paste(min(dates), "00:00"), tz = tz)

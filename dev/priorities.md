@@ -15,7 +15,9 @@ Last reviewed: 2026-12-06
 
 - [ ] Review `dev/CONVENTIONS.md` against the code and decide or fix its open inconsistencies (every release)
 - [ ] Merge `feature/availability` into `master` after the fixes below
-- [ ] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document
+- [x] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document (done 2026-12-06)
+- [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
+- [ ] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21); `devtools::run_examples()` stops there
 - [ ] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries
 - [ ] Bump `Version` (0.3 → 0.4.0, three-part numbers from here on) and update or remove `Date`
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION

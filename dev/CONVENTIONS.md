@@ -209,7 +209,10 @@ function's name.
 
 **TEST-3: Tests that depend on the clock, the time zone, or the platform
 fix them.** Pass `start_date` and `tz` explicitly; skip platform-specific
-tests with `skip_on_os()`.
+tests with `skip_on_os()`. Code that reads the clock calls an internal
+helper (`current_time()`), which tests replace with
+`local_mocked_bindings()`. Examples, which cannot mock, use dates relative
+to today (`Sys.Date() + 1`).
 
 **TEST-4: Suggested packages are skipped when missing**
 (`skip_if_not_installed()`).
@@ -270,9 +273,15 @@ get the old behavior if it changed.
 Each needs a decision: fix it, or record it as an exception to the rule.
 Found while drafting this document (2026-12-06).
 
+Resolved on 2026-12-06: 1 (the stray roxygen block above `availability()`
+was deleted; the help page now has its own title, description, and
+details, and each argument once) and 20 (the availability tests fix the
+clock through an internal `current_time()`, recorded under TEST-3;
+`availability()` gives a clear error when no days are left; its examples
+use `Sys.Date() + 1`).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 1 | DOC-1 | `R/availability.R` has a stray roxygen block above `availability()`'s real one, so the help page's title is "Find open time slots in a calendar", "List open times..." is appended to `@return`, and every `@param` appears twice | Delete the stray block (lines 8–27) and re-document |
 | 2 | DOC-1 | No `@examples`: `get_quote()`, `ggsvg()`, `irt_plot_app()`, `lm_matrix()`, `paste_matrix_from_clipboard()`, `pdf2svg()` | Add examples; `\dontrun{}` for the ones that open apps, write files, or read the clipboard (DOC-3) |
 | 3 | DOC-1 | No `@return`: `cor_ellipse()`, `cor_heat()`, `ggsvg()`, `irt_plot_app()`, `parallel_analysis()`, `paste_matrix_from_clipboard()`, `pdf2svg()`, `plot_loading()`, `plotnorm()`, `x2z()` | Add `@return` |
 | 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
@@ -291,3 +300,4 @@ Found while drafting this document (2026-12-06).
 | 17 | RET-3 | `paste_matrix_from_clipboard()` ends with `rstudioapi = rstudioapi::insertText(...)` (an accidental assignment) | Return the code invisibly |
 | 18 | TEST-1 | No tests for most of `R/main.R` (e.g., `cor2pcor()`, `cor_text()`, `df2matrix()`, `lm_matrix()`, `pvalueAPA()`, `proportion2percentile()`, `latexarray()`, the plot functions); `test-main.R` has a typo ("expect_subest") | Add tests, starting with the formatters |
 | 19 | NEWS | There is no `NEWS.md` | Create it, starting with the availability functions |
+| 21 | DOC-3 | `eqn2svg()`'s example calls an outside web service (math.vercel.app), so examples fail offline or when it rate-limits (HTTP 429 on 2026-12-06); the equation is also put in the URL without encoding | Wrap the example in `\dontrun{}` (or skip it without internet), and encode the equation with `utils::URLencode(eqn, reserved = TRUE)` |

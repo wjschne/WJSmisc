@@ -1,5 +1,11 @@
 ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
 
+# Fix the clock before every date used below, so the tests do not depend on
+# when they run (TEST-3)
+local_mocked_bindings(
+  current_time = function() as.POSIXct("2026-10-01 08:00", tz = "America/New_York")
+)
+
 # Split output into lines, with the en dash shown as "-" for readability
 avail_lines <- function(..., calendar = ics) {
   x <- availability(calendar, tz = "America/New_York", copy = FALSE, ...)
@@ -30,6 +36,18 @@ test_that("availability errors without a calendar", {
   withr::local_options(availability.calendar = NULL)
   withr::local_envvar(AVAILABILITY_CALENDAR = "")
   expect_error(availability(copy = FALSE), "calendar")
+})
+
+test_that("availability explains when no days are left to report", {
+  local_mocked_bindings(
+    current_time = function() as.POSIXct("2026-12-06 12:00", tz = "America/New_York")
+  )
+  expect_error(avail_lines(days = 1, start_date = "2026-10-16"),
+               "No days to report.*later `start_date`")
+  # Today still counts until the workday ends
+  expect_match(avail_lines(days = 1, start_date = "2026-12-07",
+                           tz_label = NULL),
+               "^Monday, Dec 7")
 })
 
 test_that("availability explains unreadable or non-calendar sources", {
