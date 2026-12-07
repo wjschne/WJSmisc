@@ -1777,16 +1777,27 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 #' @param encoding type of encoding (defaults to UTF-8)
 #' @param ... parameters passed to signs:signs
 #'
+#' @details
+#' The labels use a true minus sign (U+2212) and, by default, a figure space
+#' (U+2007). Graphics devices that use a single-byte encoding without these
+#' characters, such as `pdf(encoding = "ISOLatin1")`, cannot draw them. The
+#' default devices, [grDevices::cairo_pdf()], and the ragg devices can.
+#'
 #' @return a vector of numbers converted to characters
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' d <- data.frame(x = -4:0, y = -4:0)
-#' # In these 2 plots, Compare the centering of the negative numbers on the x-axis
-#' ggplot(d, aes(x,y))
-#' ggplot(d, aes(x,y)) +
-#'   scale_x_continuous(labels = signs_centered)
+#' signs_centered(c(-2, -1, 0, 1, 2))
+#'
+#' # In these 2 plots, compare the centering of the negative numbers on the
+#' # x-axis
+#' if (interactive()) {
+#'   library(ggplot2)
+#'   d <- data.frame(x = -4:0, y = -4:0)
+#'   print(ggplot(d, aes(x, y)))
+#'   print(ggplot(d, aes(x, y)) +
+#'     scale_x_continuous(labels = signs_centered))
+#' }
 signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
   x_new <- paste0(signs::signs(x, ...), ifelse(x < 0, space, ""))
   Encoding(x_new) <- encoding

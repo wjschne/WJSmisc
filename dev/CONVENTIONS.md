@@ -344,6 +344,13 @@ Resolved on 2026-12-07, the rows that needed no decision:
 * 19: `NEWS.md` created; the version is now 0.3.0.9000, because R's NEWS
   parser does not read a "(development version)" heading.
 
+Resolved on 2026-12-07: 26 (`R CMD check` draws examples on
+`pdf(encoding = "ISOLatin1")`, which has no minus sign or figure space;
+`signs_centered()`'s example now prints the labels and draws its plots only
+when `interactive()`, the help page says which devices can draw the labels,
+and a test draws them on `cairo_pdf()`. `R CMD check` without vignettes
+passes with 0 errors, 0 warnings, and 0 notes).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
@@ -355,6 +362,4 @@ Resolved on 2026-12-07, the rows that needed no decision:
 | 10 | ARG-5 | Dot-case outside ggplot2 pass-through: `heat.lim`, `heat.pal.values` (`cor_heat()`; these mirror superheat's names) | Rename, or record as a pass-through exception |
 | 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
 | 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
-| 25 | RET-1 | `pvalueAPA()` takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |
-| 26 | DOC-3 | `signs_centered()`'s example stops `R CMD check`: the PDF device used by check cannot draw the figure space (U+2007) or minus sign (U+2212) in the default font ("conversion failure ... in 'mbcsToSbcs'") | Draw the plot only on a device that can (e.g., `if (capabilities("cairo"))` with `grDevices::cairo_pdf()`), or show `signs_centered(-4:0)` and leave the plot in `\dontrun{}` |
-| 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |
+| 25 | RET-1 | `pvalueAPA()` takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests || 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |

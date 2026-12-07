@@ -65,3 +65,5 @@
   not run.
 * `availability()`'s help page has its own title and lists each argument
   once.
+* `signs_centered()`'s help page says which graphics devices can draw its
+  labels; `pdf(encoding = "ISOLatin1")`, which `R CMD check` uses, cannot.

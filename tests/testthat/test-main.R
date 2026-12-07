@@ -130,6 +130,20 @@ test_that("str_wrap_equal",{
 
 test_that("signs_centered", expect_equal(signs_centered(-1), "−1 "))
 
+test_that("signs_centered labels draw on a Cairo device", {
+  skip_if_not(capabilities("cairo"))
+  p <- ggplot2::ggplot(data.frame(x = -4:0, y = -4:0), ggplot2::aes(x, y)) +
+    ggplot2::scale_x_continuous(labels = signs_centered)
+  built <- ggplot2::ggplot_build(p)
+  expect_equal(built$layout$panel_params[[1]]$x$get_labels(),
+               c("−4 ", "−3 ", "−2 ",
+                 "−1 ", "0"))
+  f <- withr::local_tempfile(fileext = ".pdf")
+  grDevices::cairo_pdf(f)
+  withr::defer(grDevices::dev.off())
+  expect_no_warning(print(p))
+})
+
 test_that("skewed_axis",{
   expect_no_warning(ggplot(data.frame(x = c(0,1), y = c(4,4))) + skewed_axis(pi / 2))
 })

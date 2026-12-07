@@ -22,8 +22,8 @@ Last reviewed: 2026-12-06
 - [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
 - [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) and update or remove `Date`
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
-- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 1 error, the `signs_centered()` example (inconsistency 26)
-- [ ] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26)
+- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. Still to check: the vignettes, which need ggarrow from GitHub
+- [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
 - [ ] Rebuild README (`README.Rmd`) and the pkgdown site
 
 ## Documentation
