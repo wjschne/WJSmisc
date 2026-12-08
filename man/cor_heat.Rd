@@ -6,22 +6,25 @@
 \usage{
 cor_heat(
   d,
-  test_names = colnames(d),
+  variable_names = colnames(d),
   margins = 0.55,
   text_size = 4,
   dendrograms = TRUE,
   palette_col = c("firebrick", "white", "royalblue"),
   x_label_angle = 90,
   reorder_vars = TRUE,
-  heat.lim = c(-1, 1),
-  heat.pal.values = seq(0, 1, 1/(length(palette_col) - 1)),
-  ...
+  heat_lim = c(-1, 1),
+  heat_pal_values = seq(0, 1, 1/(length(palette_col) - 1)),
+  ...,
+  test_names,
+  heat.lim,
+  heat.pal.values
 )
 }
 \arguments{
 \item{d}{Data or correlation matrix}
 
-\item{test_names}{Vector of names of variables}
+\item{variable_names}{Vector of names of variables}
 
 \item{margins}{Width of margins for labels}
 
@@ -35,11 +38,15 @@ cor_heat(
 
 \item{reorder_vars}{If TRUE, reorder variables based on cluster analysis}
 
-\item{heat.lim}{Vector of the lower and upper bounds on heat map}
+\item{heat_lim}{Vector of the lower and upper bounds on heat map}
 
-\item{heat.pal.values}{Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.}
+\item{heat_pal_values}{Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.}
 
 \item{...}{Additional parameters passed to superheat::superheat}
+
+\item{test_names, heat.lim, heat.pal.values}{Old names of
+\code{variable_names}, \code{heat_lim}, and \code{heat_pal_values}; still work, with a
+warning once per session. They must be named in full.}
 }
 \value{
 Draws the heat map and invisibly returns the list from

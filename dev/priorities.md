@@ -8,9 +8,11 @@ Last reviewed: 2026-12-06
 
 - [ ] **CRAN or GitHub only?** WJSmisc is installed from GitHub (version 0.3, `Date: 2021-03-10`). CRAN would require the Imports cleanup and documentation items below (CONVENTIONS open inconsistencies 2, 3, 14–16) and a real `Description`. Staying on GitHub makes those good practice rather than blockers. Decide before ordering the rest of this list.
 - [ ] **cli for conditions?** COND-1 records base `stop()`/`warning()` with `call. = FALSE`, because cli is not a dependency. apa7 uses cli; switching would make messages consistent across the two packages at the cost of one Import (rlang, already imported, would also do).
-- [ ] **Rename or keep old names?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()`, and the argument departures in CONVENTIONS open inconsistencies 4–10. Renaming breaks existing scripts; aliases plus soft deprecation (ARG-7) avoid that.
+- [x] **Rename or keep old names?** Decided 2026-12-08: rename, and keep the old names working with a warning once per session (NAME-5, ARG-7; CONVENTIONS rows 4–10). No removal is scheduled.
+- [ ] **Remove the old names someday?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()` (in `R/renamed.R`) and the old argument names. Nothing forces this; decide only if the warnings or the wrappers become a burden.
+- [ ] **Which README is right?** `README.md` and `README.Rmd` have drifted apart: `README.md` has sections that `README.Rmd` no longer has (e.g., "Formatting numeric values", "Correlations"), so rebuilding `README.md` from `README.Rmd` (found 2026-12-08) would delete them. Decide which content to keep, update `README.Rmd`, then rebuild. Until then `README.md` still shows `plotnorm()`, which works. Note that `devtools::build_readme()` currently fails resolving dependencies (ggarrow); `devtools::load_all()` then `rmarkdown::render("README.Rmd", envir = globalenv())` works.
 - [ ] **New backend for `eqn2svg()`?** As of 2026-12-06, math.vercel.app answers scripted requests with a Vercel Security Checkpoint (a JavaScript browser challenge, HTTP 429), so `eqn2svg()` cannot get an SVG from R; it now says so in a clear error. Options: render locally with LaTeX and `dvisvgm` (both come with TinyTeX; no network, but needs a TeX installation), use MathJax through Node (`mathjax-full`, a system dependency), or deprecate `eqn2svg()`. Do not try to get past the challenge.
-- [ ] **Split `R/main.R`?** It holds about 50 functions (1,963 lines). Candidate files by family: `R/correlations.R` (`cor_*`, `cor2pcor()`, `tri2cor()`, `lm_matrix()`, `cornames<-`), `R/formatting.R` (`prob_label()`, `pvalueAPA()`, `remove_leading_zero()`, `signs_centered()`, `proportion*()`, `str_wrap_equal()`, `snake2subscript()`), `R/plots.R`, `R/latex-svg.R`, `R/geometry.R` (angles and rotation). One file per commit that changes nothing else, listed in `.git-blame-ignore-revs`. If done, update CODE-3.
+- [ ] **Split `R/main.R`?** It holds about 50 functions (about 2,200 lines). Candidate files by family: `R/correlations.R` (`cor_*`, `cor2pcor()`, `tri2cor()`, `lm_matrix()`, `cornames<-`), `R/formatting.R` (`prob_label()`, `p_value_apa()`, `remove_leading_zero()`, `signs_centered()`, `proportion*()`, `str_wrap_equal()`, `snake2subscript()`), `R/plots.R`, `R/latex-svg.R`, `R/geometry.R` (angles and rotation). One file per commit that changes nothing else, listed in `.git-blame-ignore-revs`. If done, update CODE-3.
 
 ## Before the next release
 
@@ -24,7 +26,8 @@ Last reviewed: 2026-12-06
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
 - [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. Still to check: the vignettes, which need ggarrow from GitHub
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
-- [ ] Rebuild README (`README.Rmd`) and the pkgdown site
+- [ ] Rebuild README (`README.Rmd`, after the README decision above) and the pkgdown site
+- [ ] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28)
 
 ## Documentation
 

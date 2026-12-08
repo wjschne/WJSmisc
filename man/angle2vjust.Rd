@@ -5,16 +5,19 @@
 \alias{angle2hjust}
 \title{Convert angles to ggplot2 hjust and vjust}
 \usage{
-angle2vjust(theta, multiplier = 1.5, as_degrees = FALSE)
+angle2vjust(theta, multiplier = 1.5, degrees = FALSE, as_degrees)
 
-angle2hjust(theta, multiplier = 1.5, as_degrees = FALSE)
+angle2hjust(theta, multiplier = 1.5, degrees = FALSE, as_degrees)
 }
 \arguments{
 \item{theta}{angle in radians}
 
 \item{multiplier}{distance from point}
 
-\item{as_degrees}{use degrees instead of radians}
+\item{degrees}{use degrees instead of radians}
+
+\item{as_degrees}{Old name of \code{degrees}; still works, with a warning once
+per session.}
 }
 \value{
 numeric

@@ -21,7 +21,35 @@
   troubleshooting.
 * `str_wrap_equal()` wraps text into lines of about equal length.
 
+## Improvements
+
+* Functions and arguments are renamed so that the same idea has the same
+  name everywhere. The old names still work, with a warning once per
+  session, and `?old_name` opens the new help page.
+
+  | Old | New |
+  |---|---|
+  | `pvalueAPA()` | `p_value_apa()` |
+  | `latexarray()` | `latex_array()` |
+  | `modregplot()` | `plot_moderation()` |
+  | `plotnorm()` | `plot_norm()` |
+  | `angle2vjust(as_degrees)`, `angle2hjust(as_degrees)` | `degrees` |
+  | `cor_ellipse(mean, sd, p)` | `mu`, `sigma`, `ci` |
+  | `cor_heat(test_names, heat.lim, heat.pal.values)` | `variable_names`, `heat_lim`, `heat_pal_values` |
+  | `latexarray(includenames)` | `latex_array(include_names)` |
+  | `multivariate_ci(v_names)` | `variable_names` |
+  | `plot_loading(font_size)` | `text_size` |
+  | `pvalueAPA(mindigits, maxdigits)` | `p_value_apa(digits, max_digits)` |
+  | `skewed_axis(family)` | `font_family` |
+
+  Renamed arguments keep their position, so calls that do not name them
+  are unchanged.
+
 ## Bug fixes
+
+* `cor_ellipse()` split by `split_y` alone (without `split_x`) no longer
+  fails with "undefined columns selected", and places its split by the
+  mean of x rather than the mean of y.
 
 * `availability()` gives a clear error when no days are left to report
   (e.g., a `start_date` in the past), instead of failing inside

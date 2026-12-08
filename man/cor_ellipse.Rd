@@ -6,28 +6,34 @@
 \usage{
 cor_ellipse(
   r = 0,
-  mean = c(0, 0),
-  sd = c(1, 1),
-  p = 0.95,
+  mu = c(0, 0),
+  sigma = c(1, 1),
+  ci = 0.95,
   split_x = NULL,
   split_y = NULL,
-  n_points = 10000
+  n_points = 10000,
+  mean,
+  sd,
+  p
 )
 }
 \arguments{
 \item{r}{Correlation coefficient}
 
-\item{mean}{Vector of 2 means}
+\item{mu}{Vector of 2 means (or 1, used for both)}
 
-\item{sd}{Vector of 2 standard deviations}
+\item{sigma}{Vector of 2 standard deviations (or 1, used for both)}
 
-\item{p}{Proportion of data ellipse covers}
+\item{ci}{Proportion of data the ellipse covers}
 
 \item{split_x}{Split ellipse at x value}
 
 \item{split_y}{Split ellipse at y value}
 
 \item{n_points}{Number of points}
+
+\item{mean, sd, p}{Old names of \code{mu}, \code{sigma}, and \code{ci}; still work, with
+a warning once per session.}
 }
 \value{
 A data frame of points on the ellipse, with columns \code{x} and \code{y}.

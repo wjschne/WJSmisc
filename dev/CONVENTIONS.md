@@ -55,6 +55,16 @@ follow base R: `r<distribution>_<parameterization>` (`rbeta_ms()`).
 **NAME-4: Replacement functions use the `name<-` form** (`` `cornames<-` ``)
 and return the modified object.
 
+**NAME-5: Renaming a function keeps the old name working.** The old name
+stays in `R/renamed.R` as a wrapper with its original arguments that calls
+the new function after `warn_renamed()`, which warns once per session. It
+is documented on the new function's help page (`@rdname`), so `?old_name`
+still works, and the change is recorded in NEWS. No removal is scheduled;
+removing an old name is a decision recorded in `dev/priorities.md`.
+(Decided 2026-12-08: `pvalueAPA()` → `p_value_apa()`, `latexarray()` →
+`latex_array()`, `modregplot()` → `plot_moderation()`, `plotnorm()` →
+`plot_norm()`.)
+
 ## Arguments
 
 **ARG-1: The first argument names what the function takes.**
@@ -77,6 +87,7 @@ and return the modified object.
 | Idea | Name | Default |
 |---|---|---|
 | Decimals shown | `digits` | `2` |
+| Most decimals shown before a value is rounded off or shown as a bound (e.g., `"<.001"`) | `max_digits` | varies |
 | Rounding unit passed to scales (e.g., `.01`) | `accuracy` | `.01` |
 | Drop the leading zero of values that cannot exceed 1 | `remove_leading_zero` | `TRUE` |
 | Mean and *SD* of a normal distribution | `mu`, `sigma` | `0`, `1` |
@@ -84,9 +95,11 @@ and return the modified object.
 | Confidence level | `ci` | `.95` |
 | Angles in degrees rather than radians | `degrees` | `FALSE` |
 | Origin of a 2D rotation or angle | `origin` | `c(0, 0)` |
-| Font family | `font_family` | `"sans"` |
+| Font family | `font_family` | `"sans"` (`NA` in `skewed_axis()`, which adds to a plot and uses its theme's font) |
 | Text size in points | `text_size` | varies with the plot |
 | Variable names for a matrix | `variable_names` | `NULL` (the matrix's own names) |
+| Show row and column names | `include_names` | `TRUE` |
+| Names of factors in a factor analysis (factors, not variables) | `factor_names` | the factors' own names |
 | Separator | `sep` | `"_"` for names, `"\n"` for lines |
 | Copy the result to the clipboard | `copy` | `interactive()` |
 | Time zone | `tz` | `Sys.timezone()` |
@@ -112,8 +125,15 @@ named `<function>.<argument>` and read with
 secret or machine-specific value (a calendar link) may also come from an
 environment variable, never from a file in the package.
 
-**ARG-7: Renaming an argument.** Keep the old name working for one release
-with a warning that names the new one, and record the change in NEWS.
+**ARG-7: Renaming an argument keeps the old name working.** The new name
+takes the old one's position, so positional calls keep working. The old
+name goes at the end of the arguments (after `...` if there is one, where
+it must be named in full), without a default, and is read with
+`renamed_arg(new, old, missing(old), "old", "new", "fn()")`, which uses
+the old value when it is given and warns once per session. Document the
+old name as "Old name of `new`" and record the change in NEWS. No removal
+is scheduled (as for NAME-5). (Decided 2026-12-08, replacing "for one
+release".)
 
 ## Return values
 
@@ -351,15 +371,31 @@ when `interactive()`, the help page says which devices can draw the labels,
 and a test draws them on `cairo_pdf()`. `R CMD check` without vignettes
 passes with 0 errors, 0 warnings, and 0 notes).
 
+Resolved on 2026-12-08: 4–10, by renaming and keeping the old names working
+(NAME-5 and ARG-7 now say how):
+
+* 4: `pvalueAPA()` → `p_value_apa()`, `latexarray()` → `latex_array()`,
+  `modregplot()` → `plot_moderation()`, `plotnorm()` → `plot_norm()`.
+* 5: `as_degrees` → `degrees` in `angle2vjust()` and `angle2hjust()`.
+* 6: `mindigits`/`maxdigits` → `digits`/`max_digits` in `p_value_apa()`
+  (`pvalueAPA()` keeps the old names); `prob_label()` keeps `accuracy`,
+  which it passes to scales.
+* 7: `mean`, `sd`, `p` → `mu`, `sigma`, `ci` in `cor_ellipse()`. Its
+  split-by-y-only branch, which always failed, is fixed (it read a missing
+  `group` column and compared x with the mean of y).
+* 8: `family` → `font_family` in `skewed_axis()` (default `NA`, recorded
+  under ARG-2); `font_size` → `text_size` in `plot_loading()`.
+* 9: `test_names` (`cor_heat()`) and `v_names` (`multivariate_ci()`) →
+  `variable_names`; `includenames` → `include_names` in `latex_array()`.
+  `factor_names` (`plot_loading()`) is kept, because it names factors, not
+  variables (recorded under ARG-2).
+* 10: `heat.lim`, `heat.pal.values` → `heat_lim`, `heat_pal_values` in
+  `cor_heat()`.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 4 | NAME-1 | `pvalueAPA()` is camelCase; `latexarray()`, `modregplot()`, `plotnorm()` run words together | Keep (renaming breaks code), or add snake_case aliases (`p_value_apa()`, `latex_array()`, ...) and soft-deprecate the old names |
-| 5 | ARG-2 | Angle unit is `as_degrees` in `angle2vjust()`/`angle2hjust()` but `degrees` in `rotate2dmatrix()` and `vector_angle()` | Rename to `degrees` with ARG-7 |
-| 6 | ARG-2 | `pvalueAPA()` uses `mindigits`/`maxdigits`; `prob_label()` uses `digits`/`max_digits` and also `accuracy` | Decide one pair (`digits`, `max_digits`); keep `accuracy` only where it is passed to scales |
-| 7 | ARG-2 | `cor_ellipse()` uses `mean`, `sd`, and `p` (for the confidence level) instead of `mu`, `sigma`, and `ci` | Rename with ARG-7 |
-| 8 | ARG-2 | Font and size names vary: `family` in `skewed_axis()`, `font_size` in `plot_loading()` | Rename to `font_family` and `text_size`, or record the exceptions |
-| 9 | ARG-2 | Variable-name arguments vary: `test_names` (`cor_heat()`), `v_names` (`multivariate_ci()`), `factor_names` (`plot_loading()`), `includenames` (`latexarray()`) | `variable_names` for variables; `include_names` for the switch |
-| 10 | ARG-5 | Dot-case outside ggplot2 pass-through: `heat.lim`, `heat.pal.values` (`cor_heat()`; these mirror superheat's names) | Rename, or record as a pass-through exception |
 | 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
 | 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
-| 25 | RET-1 | `pvalueAPA()` takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests || 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |
+| 25 | RET-1 | `p_value_apa()` (and `pvalueAPA()`) takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |
+| 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |
+| 28 | COND-3 | `cor_heat()` given a matrix that is not symmetric stops with "object 'r' not found", because `r` is set only for symmetric matrices | Treat a non-symmetric matrix as data (`stats::cor(d)`) or give a clear error, and test it |

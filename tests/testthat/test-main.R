@@ -2,8 +2,8 @@ library(testthat)
 
 
 test_that("angle2vjust",{
-  expect_equal(angle2vjust(0, as_degrees = TRUE), .5)
-  expect_equal(angle2hjust(0, as_degrees = TRUE), -.25)
+  expect_equal(angle2vjust(0, degrees = TRUE), .5)
+  expect_equal(angle2hjust(0, degrees = TRUE), -.25)
 })
 
 
@@ -291,10 +291,10 @@ test_that("tri2cor explains impossible sizes and name counts", {
 
 test_that("cor_ellipse checks its input and recycles a single sd", {
   expect_error(cor_ellipse(1.5), "`r` must be a correlation")
-  expect_error(cor_ellipse(mean = 1:3), "`mean` must have 1 or 2 values")
-  expect_error(cor_ellipse(sd = 1:3), "`sd` must have 1 or 2 values")
-  # A single sd used to be copied into `mean`, which then failed
-  d <- cor_ellipse(0, mean = c(10, 20), sd = 2, n_points = 400)
+  expect_error(cor_ellipse(mu = 1:3), "`mu` must have 1 or 2 values")
+  expect_error(cor_ellipse(sigma = 1:3), "`sigma` must have 1 or 2 values")
+  # A single sigma used to be copied into the means, which then failed
+  d <- cor_ellipse(0, mu = c(10, 20), sigma = 2, n_points = 400)
   expect_equal(names(d), c("y", "x"))
   expect_equal(mean(range(d$x)), 10, tolerance = .01)
   expect_equal(mean(range(d$y)), 20, tolerance = .01)
@@ -313,16 +313,16 @@ test_that("multivariate_ci gives the univariate estimates", {
 
 # Formatting numbers ----
 
-test_that("pvalueAPA rounds p-values in APA style", {
-  expect_equal(pvalueAPA(.01111), ".01")
-  expect_equal(pvalueAPA(.5), ".50")
-  expect_equal(pvalueAPA(.0001), "<.001")
-  expect_equal(pvalueAPA(.0004), "<.001")
-  expect_equal(pvalueAPA(.0001, maxdigits = 4), ".0001")
-  expect_equal(pvalueAPA(.00001, maxdigits = 4), "<.0001")
-  expect_equal(pvalueAPA(1), "1.00")
-  expect_equal(pvalueAPA(.01111, inline = TRUE), "$p=.01$")
-  expect_equal(pvalueAPA(.0001, inline = TRUE), "$p<.001$")
+test_that("p_value_apa rounds p-values in APA style", {
+  expect_equal(p_value_apa(.01111), ".01")
+  expect_equal(p_value_apa(.5), ".50")
+  expect_equal(p_value_apa(.0001), "<.001")
+  expect_equal(p_value_apa(.0004), "<.001")
+  expect_equal(p_value_apa(.0001, max_digits = 4), ".0001")
+  expect_equal(p_value_apa(.00001, max_digits = 4), "<.0001")
+  expect_equal(p_value_apa(1), "1.00")
+  expect_equal(p_value_apa(.01111, inline = TRUE), "$p=.01$")
+  expect_equal(p_value_apa(.0001, inline = TRUE), "$p<.001$")
 })
 
 test_that("proportions round toward the nearer bound", {
@@ -364,8 +364,8 @@ test_that("counter counts by name and can be reset", {
   expect_equal(counter("test-counter-5", reset = TRUE, start = 5L), 5)
 })
 
-test_that("latexarray and insert_latex_color write LaTeX", {
-  expect_equal(latexarray(diag(2)),
+test_that("latex_array and insert_latex_color write LaTeX", {
+  expect_equal(latex_array(diag(2)),
                "\\begin{array}{cc}\n1 & 0\\\\\n0 & 1\n\\end{array}")
   out <- insert_latex_color(matrix(1:4, 2),
                             matrix(c("red", NA, NA, "blue"), 2))
@@ -409,10 +409,10 @@ test_that("pdf2svg explains when the program is missing", {
 })
 
 test_that("plot functions return ggplot objects with their layers", {
-  p <- plotnorm(90, 100, 15)
+  p <- plot_norm(90, 100, 15)
   expect_s3_class(p, "ggplot")
   expect_true(length(p$layers) > 0)
-  m <- modregplot(moderator_values = c(Low = -1, High = 1),
+  m <- plot_moderation(moderator_values = c(Low = -1, High = 1),
                   interaction_coef = 1)
   expect_s3_class(m, "ggplot")
   expect_equal(m$labels$x, "X")
@@ -429,4 +429,92 @@ test_that("plot_loading returns a ggplot for one factor and a patchwork for more
   expect_false(inherits(plot_loading(f1), "patchwork"))
   expect_s3_class(plot_loading(f1), "ggplot")
   expect_s3_class(plot_loading(f2), "patchwork")
+})
+
+test_that("cor_ellipse splits by y alone, and moving the means moves it", {
+  # Splitting by y alone used to fail ("undefined columns selected")
+  a <- cor_ellipse(.5, split_y = 0, n_points = 101)
+  b <- cor_ellipse(.5, mu = c(0, 10), split_y = 10, n_points = 101)
+  expect_setequal(unique(a$group), c("1", "2"))
+  expect_equal(b$y, a$y + 10)
+  expect_equal(b$x, a$x)
+  c1 <- cor_ellipse(.5, split_x = 0, n_points = 101)
+  c2 <- cor_ellipse(.5, mu = c(10, 0), split_x = 10, n_points = 101)
+  expect_equal(c2$x, c1$x + 10)
+})
+
+# Old names ----
+
+# Forget which old names have warned, so each test sees the first warning
+reset_renamed <- function() {
+  rm(list = ls(renamed_warned), envir = renamed_warned)
+}
+
+test_that("old function names still work and warn once per session", {
+  reset_renamed()
+  expect_warning(old <- pvalueAPA(.0001, maxdigits = 4),
+                 "`pvalueAPA\\(\\)` was renamed `p_value_apa\\(\\)`")
+  expect_equal(old, p_value_apa(.0001, max_digits = 4))
+  expect_no_warning(pvalueAPA(.5))
+  expect_equal(pvalueAPA(.01111, mindigits = 3), p_value_apa(.01111, digits = 3))
+
+  expect_warning(old <- latexarray(diag(2), includenames = FALSE),
+                 "`latexarray\\(\\)` was renamed `latex_array\\(\\)`")
+  expect_equal(old, latex_array(diag(2), include_names = FALSE))
+
+  expect_warning(old <- plotnorm(90, 100, 15), "renamed `plot_norm\\(\\)`")
+  expect_s3_class(old, "ggplot")
+
+  expect_warning(old <- modregplot(interaction_coef = 1),
+                 "renamed `plot_moderation\\(\\)`")
+  expect_s3_class(old, "ggplot")
+})
+
+test_that("old argument names still work and warn once per session", {
+  reset_renamed()
+  expect_warning(
+    v <- angle2vjust(90, as_degrees = TRUE),
+    "In angle2vjust\\(\\), `as_degrees` was renamed `degrees`")
+  expect_equal(v, angle2vjust(90, degrees = TRUE))
+  expect_no_warning(angle2vjust(90, as_degrees = TRUE))
+  # Each function warns about its own old argument, positional calls work
+  expect_warning(angle2hjust(90, as_degrees = TRUE), "angle2hjust")
+  expect_equal(angle2hjust(90, 1.5, TRUE), angle2hjust(90, degrees = TRUE))
+
+  expect_warning(d <- cor_ellipse(0, mean = 5, sd = 2, p = .5, n_points = 50))
+  expect_equal(d, cor_ellipse(0, mu = 5, sigma = 2, ci = .5, n_points = 50))
+
+  out <- expect_warning(
+    multivariate_ci(x = c(a = 130, b = 70), rxx = c(.92, .9),
+                    mu = c(100, 100), sigma = matrix(c(225, 90, 90, 225), 2),
+                    v_names = c("A", "B")),
+    "`v_names` was renamed `variable_names`")
+  expect_equal(out$score, c("A", "B"))
+
+  expect_warning(skewed_axis(pi / 2, family = "serif"),
+                 "`family` was renamed `font_family`")
+
+  skip_if_not_installed("GPArotation")
+  f1 <- psych::fa(psych::bfi[, 1:5], nfactors = 1)
+  expect_warning(p <- plot_loading(f1, font_size = 20),
+                 "`font_size` was renamed `text_size`")
+  expect_equal(p$theme$text$size, 20)
+})
+
+test_that("cor_heat accepts its old argument names", {
+  reset_renamed()
+  R <- tri2cor(c(.3, .4, .5), c("A", "B", "C"))
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  w <- testthat::capture_warnings(
+    out <- cor_heat(R, test_names = c("x", "y", "z"), heat.lim = c(-.5, .5),
+                    heat.pal.values = c(0, .5, 1), dendrograms = FALSE,
+                    reorder_vars = FALSE))
+  expect_length(grep("was renamed", w), 3)
+  expect_named(out, c("layout", "plot", "membership.cols", "membership.rows"))
+  # The new names give no warning
+  expect_no_warning(
+    cor_heat(R, variable_names = c("x", "y", "z"), heat_lim = c(-.5, .5),
+             heat_pal_values = c(0, .5, 1), dendrograms = FALSE,
+             reorder_vars = FALSE))
 })

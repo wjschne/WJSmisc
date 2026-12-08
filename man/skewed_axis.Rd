@@ -14,10 +14,11 @@ skewed_axis(
   lwd = 0.5,
   text_size = 12,
   color = NA,
-  family = NA,
+  font_family = NA,
   mu = 0,
   sigma = 1,
-  tick_label_interval = ifelse(sigma\%\%3 == 0, 3, 2)
+  tick_label_interval = ifelse(sigma\%\%3 == 0, 3, 2),
+  family
 )
 }
 \arguments{
@@ -39,13 +40,16 @@ skewed_axis(
 
 \item{color}{color of lines}
 
-\item{family}{font family}
+\item{font_family}{font family (\code{NA} uses the theme's font)}
 
 \item{mu}{mean of variable}
 
 \item{sigma}{standard deviation of variable}
 
 \item{tick_label_interval}{interval of ticks}
+
+\item{family}{Old name of \code{font_family}; still works, with a warning once
+per session.}
 }
 \value{
 plot

@@ -3,7 +3,9 @@
 #'
 #' @param theta angle in radians
 #' @param multiplier distance from point
-#' @param as_degrees use degrees instead of radians
+#' @param degrees use degrees instead of radians
+#' @param as_degrees Old name of `degrees`; still works, with a warning once
+#'   per session.
 #'
 #' @return numeric
 #' @export
@@ -31,15 +33,19 @@
 #'   scale_y_continuous(expression(sin(theta))) +
 #'   coord_fixed(ratio = xy_ratio, clip = "off") +
 #'   theme_minimal()
-angle2vjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
-  if (as_degrees) theta <- theta * pi / 180
+angle2vjust <- function(theta, multiplier = 1.5, degrees = FALSE, as_degrees) {
+  degrees <- renamed_arg(degrees, as_degrees, missing(as_degrees),
+                         "as_degrees", "degrees", "angle2vjust()")
+  if (degrees) theta <- theta * pi / 180
   (((sin(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
 }
 
 #' @export
 #' @rdname angle2vjust
-angle2hjust <- function(theta, multiplier = 1.5, as_degrees = FALSE) {
-  if (as_degrees) theta <- theta * pi / 180
+angle2hjust <- function(theta, multiplier = 1.5, degrees = FALSE, as_degrees) {
+  degrees <- renamed_arg(degrees, as_degrees, missing(as_degrees),
+                         "as_degrees", "degrees", "angle2hjust()")
+  if (degrees) theta <- theta * pi / 180
   (((cos(theta + pi) + 1) / 2) - 0.5) * multiplier + 0.5
 }
 
@@ -100,12 +106,14 @@ cor2pcor <- function(R) {
 #' Generate correlation ellipse data
 #'
 #' @param r Correlation coefficient
-#' @param mean Vector of 2 means
-#' @param sd Vector of 2 standard deviations
-#' @param p Proportion of data ellipse covers
+#' @param mu Vector of 2 means (or 1, used for both)
+#' @param sigma Vector of 2 standard deviations (or 1, used for both)
+#' @param ci Proportion of data the ellipse covers
 #' @param split_x Split ellipse at x value
 #' @param split_y Split ellipse at y value
 #' @param n_points Number of points
+#' @param mean,sd,p Old names of `mu`, `sigma`, and `ci`; still work, with
+#'   a warning once per session.
 #'
 #' @return A data frame of points on the ellipse, with columns `x` and `y`.
 #'   If `split_x` or `split_y` is given, a character column `group` says
@@ -125,35 +133,41 @@ cor2pcor <- function(R) {
 #'   geom_polygon(aes(fill = group)) +
 #'   coord_equal()
 cor_ellipse <- function(r = 0,
-                        mean = c(0,0),
-                        sd = c(1,1),
-                        p = 0.95,
+                        mu = c(0,0),
+                        sigma = c(1,1),
+                        ci = 0.95,
                         split_x = NULL,
                         split_y = NULL,
-                        n_points = 10000) {
+                        n_points = 10000,
+                        mean,
+                        sd,
+                        p) {
+  mu <- renamed_arg(mu, mean, missing(mean), "mean", "mu", "cor_ellipse()")
+  sigma <- renamed_arg(sigma, sd, missing(sd), "sd", "sigma", "cor_ellipse()")
+  ci <- renamed_arg(ci, p, missing(p), "p", "ci", "cor_ellipse()")
 
   if (r > 1 | r < -1)
     stop("`r` must be a correlation between -1 and 1, not ", r, ".",
          call. = FALSE)
-  if (length(mean) == 1)
-    mean <- rep(mean, 2)
-  if (length(mean) != 2)
-    stop("`mean` must have 1 or 2 values, not ", length(mean), ".",
+  if (length(mu) == 1)
+    mu <- rep(mu, 2)
+  if (length(mu) != 2)
+    stop("`mu` must have 1 or 2 values, not ", length(mu), ".",
          call. = FALSE)
-  if (length(sd) == 1)
-    sd <- rep(sd, 2)
-  if (length(sd) != 2)
-    stop("`sd` must have 1 or 2 values, not ", length(sd), ".",
+  if (length(sigma) == 1)
+    sigma <- rep(sigma, 2)
+  if (length(sigma) != 2)
+    stop("`sigma` must have 1 or 2 values, not ", length(sigma), ".",
          call. = FALSE)
   # Covariance matrix
-  sigma <- diag(sd) %*% matrix(c(1,r,r,1),2,2) %*% diag(sd)
+  cov_matrix <- diag(sigma) %*% matrix(c(1,r,r,1),2,2) %*% diag(sigma)
   # Eigenvalues
-  eigen.info <- eigen(sigma)
+  eigen.info <- eigen(cov_matrix)
 
   # Angle of rotation
   theta <- atan(eigen.info$vectors[1] / eigen.info$vectors[2])
   # lengths of semi-major and semi-minor axes
-  lengths <- sqrt(eigen.info$values * stats::qchisq(p, 2))
+  lengths <- sqrt(eigen.info$values * stats::qchisq(ci, 2))
   a = lengths[1]
   b = lengths[2]
 
@@ -162,8 +176,8 @@ cor_ellipse <- function(r = 0,
 
   # Create points for ellipse
   d <- data.frame(
-    y = a * cos(theta) * cos(t) - b * sin(theta) * sin(t) + mean[2],
-    x = a * sin(theta) * cos(t) + b * cos(theta) * sin(t) + mean[1]
+    y = a * cos(theta) * cos(t) - b * sin(theta) * sin(t) + mu[2],
+    x = a * sin(theta) * cos(t) + b * cos(theta) * sin(t) + mu[1]
   )
 
   # If x and y are both split
@@ -209,8 +223,8 @@ cor_ellipse <- function(r = 0,
     d[,"group"] <- as.character((d[, "x"] > split_x) + 1)
     nd <- d[d[, "group"] == 2,]
     if (nrow(nd) > 0) {
-      nd1 <- nd[(nd[, "y"] > mean[2]) & nd[, "x"] == min(nd[, "x"]), ]
-      nd2 <- nd[(nd[, "y"] < mean[2]) & nd[, "x"] == min(nd[, "x"]), ]
+      nd1 <- nd[(nd[, "y"] > mu[2]) & nd[, "x"] == min(nd[, "x"]), ]
+      nd2 <- nd[(nd[, "y"] < mu[2]) & nd[, "x"] == min(nd[, "x"]), ]
       nd <- rbind(nd1, nd2)
       nd[,"group"] <- 1
       d <- rbind(d, nd)
@@ -219,11 +233,11 @@ cor_ellipse <- function(r = 0,
 
   # If y is split but not x
   if (is.null(split_x) & !is.null(split_y)) {
-    d[,"group"] <- as.character((d[,"group"] > split_y) + 1)
+    d[,"group"] <- as.character((d[, "y"] > split_y) + 1)
     nd <- d[d[, "group"] == 2,]
     if (nrow(nd) > 0) {
-      nd1 <- nd[(nd[,"x"] > mean[2]) & (nd[, "y"] == min(nd[, "y"])),]
-      nd2 <- nd[(nd[,"x"] < mean[2]) & (nd[, "y"] == min(nd[, "y"])),]
+      nd1 <- nd[(nd[,"x"] > mu[1]) & (nd[, "y"] == min(nd[, "y"])),]
+      nd2 <- nd[(nd[,"x"] < mu[1]) & (nd[, "y"] == min(nd[, "y"])),]
       nd <- rbind(nd1, nd2)
       nd[,"group"] <- 1
       d <- rbind(d, nd)
@@ -237,16 +251,19 @@ cor_ellipse <- function(r = 0,
 #'
 #' @export
 #' @param d Data or correlation matrix
-#' @param test_names Vector of names of variables
+#' @param variable_names Vector of names of variables
 #' @param margins Width of margins for labels
 #' @param text_size Size of text
 #' @param dendrograms If TRUE, add dendrograms
 #' @param palette_col A vector of three colors for heatmap
 #' @param x_label_angle Angle of x-axis label
 #' @param reorder_vars If TRUE, reorder variables based on cluster analysis
-#' @param heat.lim Vector of the lower and upper bounds on heat map
-#' @param heat.pal.values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
+#' @param heat_lim Vector of the lower and upper bounds on heat map
+#' @param heat_pal_values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
 #' @param ... Additional parameters passed to superheat::superheat
+#' @param test_names,heat.lim,heat.pal.values Old names of
+#'   `variable_names`, `heat_lim`, and `heat_pal_values`; still work, with a
+#'   warning once per session. They must be named in full.
 #'
 #' @return Draws the heat map and invisibly returns the list from
 #'   [superheat::superheat()]: `layout`, `plot` (a grid graphics object), and
@@ -256,16 +273,27 @@ cor_ellipse <- function(r = 0,
 #'   cor_heat()
 cor_heat <- function(
     d,
-    test_names = colnames(d),
+    variable_names = colnames(d),
     margins = 0.55,
     text_size = 4,
     dendrograms = TRUE,
     palette_col = c("firebrick", "white", "royalblue"),
     x_label_angle = 90,
     reorder_vars = TRUE,
-    heat.lim = c(-1, 1),
-    heat.pal.values = seq(0,1, 1 / (length(palette_col) - 1)),
-    ...) {
+    heat_lim = c(-1, 1),
+    heat_pal_values = seq(0,1, 1 / (length(palette_col) - 1)),
+    ...,
+    test_names,
+    heat.lim,
+    heat.pal.values) {
+  variable_names <- renamed_arg(variable_names, test_names,
+                                missing(test_names), "test_names",
+                                "variable_names", "cor_heat()")
+  heat_lim <- renamed_arg(heat_lim, heat.lim, missing(heat.lim),
+                          "heat.lim", "heat_lim", "cor_heat()")
+  heat_pal_values <- renamed_arg(heat_pal_values, heat.pal.values,
+                                 missing(heat.pal.values), "heat.pal.values",
+                                 "heat_pal_values", "cor_heat()")
 
   # If d is a correlation matrix
   if (is.matrix(d)) {
@@ -278,7 +306,7 @@ cor_heat <- function(
 
 
 
-  dimnames(r) <- list(test_names, test_names)
+  dimnames(r) <- list(variable_names, variable_names)
 
   superheat::superheat(
     X = r,
@@ -288,8 +316,8 @@ cor_heat <- function(
     row.dendrogram = dendrograms & reorder_vars,
     smooth.heat = FALSE,
     heat.pal = palette_col,
-    heat.lim = heat.lim,
-    heat.pal.values = heat.pal.values,
+    heat.lim = heat_lim,
+    heat.pal.values = heat_pal_values,
     legend = FALSE,
     bottom.label.text.angle = x_label_angle,
     heat.na.col = "white",
@@ -829,27 +857,29 @@ irt_plot_app <- function() {
 #' @param left left delimiter options: [(|
 #' @param right right delimiter options: ])|
 #' @param env Array environment
-#' @param includenames Include column and row names
+#' @param include_names Include column and row names
 #' @param align Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.
 #' @param lines Include lines separating column and row names
+#' @details `latexarray()` is the old name of `latex_array()`. It still
+#'   works, with a warning once per session.
 #' @return character string
 #' @export
 #' @examples
 #' M <- diag(3)
 #' colnames(M) <- LETTERS[1:3]
 #' rownames(M) <- LETTERS[1:3]
-#' latexarray(M)
-latexarray <- function(M,
-                       left = "",
-                       right = "",
-                       env = "array",
-                       includenames = TRUE,
-                       align = NULL,
-                       lines = TRUE) {
+#' latex_array(M)
+latex_array <- function(M,
+                        left = "",
+                        right = "",
+                        env = "array",
+                        include_names = TRUE,
+                        align = NULL,
+                        lines = TRUE) {
 
   if (is.null(align)) newalign <- paste0(rep("c", ncol(M)), collapse = "") else newalign = align
 
-  if (includenames) {
+  if (include_names) {
     if (!is.null(colnames(M))) {
       M <- rbind(colnames(M), M)
     }
@@ -873,7 +903,7 @@ latexarray <- function(M,
   ),
   collapse = "\\\\\n")
 
-  # if (includenames & !is.null(colnames(M)) & lines) {
+  # if (include_names & !is.null(colnames(M)) & lines) {
   #   strM <- paste0(strM, "\\\\\n\\hline")
   # }
 
@@ -957,75 +987,6 @@ make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k
   paste0(latent, " =~ ", ll)
 }
 
-#' @title Simple slopes plot
-#' @description generates simple slopes plot from moderated regression equation
-#' @param predictor_range a length 2 vector of the range of values to be plotted on the predictor variable, Default: c(-4, 4)
-#' @param moderator_values a vector of moderator values to be plotted, Default: c(-1, 0, 1)
-#' @param intercept the intercept of the regression equation, Default: 0
-#' @param predictor_coef the regression coefficient for the predictor variable, Default: 0
-#' @param moderator_coef the regression coefficient for the moderator variable, Default: 0
-#' @param interaction_coef the interaction term coefficent, Default: 0
-#' @param predictor_label the label for the predictor variable, Default: 'X'
-#' @param criterion_label the label for the moderator variable, Default: 'Y'
-#' @param moderator_label PARAM_DESCRIPTION, Default: 'Moderator'
-#' @return a ggplot of the simple slopes
-#' @examples
-#' modregplot(
-#'   predictor_range = c(-2, 2),
-#'   moderator_values = c(Low = -1, High = 1),
-#'   intercept = 6,
-#'   predictor_coef = 2,
-#'   moderator_coef = 0,
-#'   interaction_coef = 1,
-#'   predictor_label = "Psychopathy",
-#'   criterion_label = "Aggression",
-#'   moderator_label = "Impulsivity"
-#' )
-#' @rdname modregplot
-#' @export
-modregplot <- function(predictor_range = c(-4,4),
-                       moderator_values = c(-1,0,1),
-                       intercept = 0,
-                       predictor_coef = 0,
-                       moderator_coef = 0,
-                       interaction_coef = 0,
-                       predictor_label = "X",
-                       criterion_label = "Y",
-                       moderator_label = "Moderator") {
-  d <- tidyr::crossing(x = predictor_range,
-                       m = moderator_values)
-  d <- dplyr::mutate(
-    d,
-    xm = .data$x * .data$m,
-    yhat = intercept +
-      .data$x * predictor_coef +
-      .data$m * moderator_coef +
-      .data$xm * interaction_coef
-  )
-
-  if (is.null(names(moderator_values))) {
-    d <- dplyr::mutate(
-      d,
-      m = factor(.data$m)
-    )
-  } else {
-    d <- dplyr::mutate(
-      d,
-      m = factor(.data$m,
-                 levels = moderator_values,
-                 labels = names(moderator_values))
-    )
-  }
-
-
-  ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$yhat, color = .data$m)) +
-    ggplot2::geom_line() +
-    ggplot2::labs(x = predictor_label,
-                  y = criterion_label,
-                  color = moderator_label)
-
-}
-
 #' Generate a multivariate confidence interval for a set of scores
 #'
 #' @param x a vector of scores
@@ -1033,7 +994,9 @@ modregplot <- function(predictor_range = c(-4,4),
 #' @param mu  a vector means
 #' @param sigma a covariance matrix
 #' @param ci confidence level
-#' @param v_names a vector of names
+#' @param variable_names a vector of names
+#' @param v_names Old name of `variable_names`; still works, with a warning
+#'   once per session.
 #'
 #' @return data.frame
 #' @export
@@ -1069,7 +1032,10 @@ modregplot <- function(predictor_range = c(-4,4),
 #'    mu = rep(100, 5),
 #'    sigma = R_wisc * 225
 #'  )
-multivariate_ci <- function(x, rxx, mu, sigma, ci = .95, v_names = names(x)) {
+multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
+                            variable_names = names(x), v_names) {
+  v_names <- renamed_arg(variable_names, v_names, missing(v_names),
+                         "v_names", "variable_names", "multivariate_ci()")
   v_observed <- paste0(v_names, "_observed")
   v_true <- paste0(v_names, "_true")
   v_all <- c(v_true, v_observed)
@@ -1260,6 +1226,76 @@ pdf2svg <- function(f) {
 
 
 
+#' @title Simple slopes plot
+#' @description generates simple slopes plot from moderated regression equation
+#' @param predictor_range a length 2 vector of the range of values to be plotted on the predictor variable, Default: c(-4, 4)
+#' @param moderator_values a vector of moderator values to be plotted, Default: c(-1, 0, 1)
+#' @param intercept the intercept of the regression equation, Default: 0
+#' @param predictor_coef the regression coefficient for the predictor variable, Default: 0
+#' @param moderator_coef the regression coefficient for the moderator variable, Default: 0
+#' @param interaction_coef the interaction term coefficent, Default: 0
+#' @param predictor_label the label for the predictor variable, Default: 'X'
+#' @param criterion_label the label for the moderator variable, Default: 'Y'
+#' @param moderator_label the label for the moderator variable, Default: 'Moderator'
+#' @details `modregplot()` is the old name of `plot_moderation()`. It still
+#'   works, with a warning once per session.
+#' @return a ggplot of the simple slopes
+#' @examples
+#' plot_moderation(
+#'   predictor_range = c(-2, 2),
+#'   moderator_values = c(Low = -1, High = 1),
+#'   intercept = 6,
+#'   predictor_coef = 2,
+#'   moderator_coef = 0,
+#'   interaction_coef = 1,
+#'   predictor_label = "Psychopathy",
+#'   criterion_label = "Aggression",
+#'   moderator_label = "Impulsivity"
+#' )
+#' @export
+plot_moderation <- function(predictor_range = c(-4,4),
+                            moderator_values = c(-1,0,1),
+                            intercept = 0,
+                            predictor_coef = 0,
+                            moderator_coef = 0,
+                            interaction_coef = 0,
+                            predictor_label = "X",
+                            criterion_label = "Y",
+                            moderator_label = "Moderator") {
+  d <- tidyr::crossing(x = predictor_range,
+                       m = moderator_values)
+  d <- dplyr::mutate(
+    d,
+    xm = .data$x * .data$m,
+    yhat = intercept +
+      .data$x * predictor_coef +
+      .data$m * moderator_coef +
+      .data$xm * interaction_coef
+  )
+
+  if (is.null(names(moderator_values))) {
+    d <- dplyr::mutate(
+      d,
+      m = factor(.data$m)
+    )
+  } else {
+    d <- dplyr::mutate(
+      d,
+      m = factor(.data$m,
+                 levels = moderator_values,
+                 labels = names(moderator_values))
+    )
+  }
+
+
+  ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$yhat, color = .data$m)) +
+    ggplot2::geom_line() +
+    ggplot2::labs(x = predictor_label,
+                  y = criterion_label,
+                  color = moderator_label)
+
+}
+
 #' Plot a normal distribution shading below x
 #'
 #' @export
@@ -1273,21 +1309,23 @@ pdf2svg <- function(f) {
 #' @param text_size Base text size
 #' @param font_family Name of font
 #' @param shade_fill Color of shaded region
+#' @details `plotnorm()` is the old name of `plot_norm()`. It still works,
+#'   with a warning once per session.
 #' @return A ggplot object of the normal curve with the region below (or
 #'   above) `x` shaded.
 #' @import ggplot2
 #' @examples
-#' plotnorm(90, 100, 15)
-plotnorm <- function(x = 0,
-                     mu = 0,
-                     sigma = 1,
-                     below = TRUE,
-                     show_proportion = TRUE,
-                     show_x = TRUE,
-                     show_param = TRUE,
-                     text_size = 14,
-                     font_family = "sans",
-                     shade_fill = "royalblue") {
+#' plot_norm(90, 100, 15)
+plot_norm <- function(x = 0,
+                      mu = 0,
+                      sigma = 1,
+                      below = TRUE,
+                      show_proportion = TRUE,
+                      show_x = TRUE,
+                      show_param = TRUE,
+                      text_size = 14,
+                      font_family = "sans",
+                      shade_fill = "royalblue") {
   dx <- round(x,2)
   p <- ggplot(data.frame(x = c(mu - 4 * sigma, mu + 4 * sigma)), aes(x)) +
     stat_function(fun = stats::dnorm,
@@ -1390,10 +1428,12 @@ plotnorm <- function(x = 0,
 #' @export
 #' @param f output of a factor analysis from the psych::fa function
 #' @param font_family Name of font
-#' @param font_size Size of font
+#' @param text_size Size of font
 #' @param loading_text_size size of loading font,
-#' @param factor_names names of the factors #'
+#' @param factor_names names of the factors
 #' @param nudge_loadings nudge loadings on x dimension
+#' @param font_size Old name of `text_size`; still works, with a warning once
+#'   per session.
 #' @return For a one-factor model, a ggplot object of the loadings. For more
 #'   factors, a patchwork object with the loadings above the factor
 #'   correlations.
@@ -1407,10 +1447,15 @@ plotnorm <- function(x = 0,
 #' plot_loading(fit)
 plot_loading <- function(f,
                          font_family = "sans",
-                         font_size = 14,
-                         loading_text_size = font_size * .8,
+                         text_size = 14,
+                         loading_text_size = text_size * .8,
                          factor_names = sort(colnames(f$loadings)),
-                         nudge_loadings = 0.05) {
+                         nudge_loadings = 0.05,
+                         font_size) {
+  # Set before loading_text_size's default is used, which depends on it
+  text_size <- renamed_arg(text_size, font_size, missing(font_size),
+                           "font_size", "text_size", "plot_loading()")
+  font_size <- text_size
   factor_names <- stringr::str_replace_all(factor_names, "_", "\n")
 
   if (is.null(colnames(f$loadings))) {
@@ -1626,17 +1671,23 @@ pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
 
 #' APA p-value rounding
 #'
-#' @param p probabiity
+#' @param p probability
 #' @param inline to be used in an inline rmarkdown (default is FALSE)
-#' @param mindigits minimum rounding digits
-#' @param maxdigits maximum rounding digits
+#' @param digits decimals shown for most p-values
+#' @param max_digits decimals shown for p-values too small to show with
+#'   `digits`; smaller ones are shown as `"<.001"` (for `max_digits = 3`)
 #'
+#' @details `pvalueAPA()` is the old name of `p_value_apa()`, and
+#'   `mindigits` and `maxdigits` are the old names of `digits` and
+#'   `max_digits`. They still work, with a warning once per session.
 #' @return character
 #' @export
 #'
 #' @examples
-#' pvalueAPA(0.01111)
-pvalueAPA <- function(p, inline = FALSE, mindigits = 2, maxdigits = 3){
+#' p_value_apa(0.01111)
+p_value_apa <- function(p, inline = FALSE, digits = 2, max_digits = 3){
+  mindigits <- digits
+  maxdigits <- max_digits
   p.round <- ifelse(p > 0.5 * 10 ^ (-1 * mindigits),mindigits,maxdigits)
   if (p > 0.5 * 10 ^ (-1 * p.round)) {
     paste0(ifelse(inline,"$p=", ""),
@@ -1815,10 +1866,12 @@ signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
 #' @param lwd line width
 #' @param text_size size of text
 #' @param color color of lines
-#' @param family font family
+#' @param font_family font family (`NA` uses the theme's font)
 #' @param mu mean of variable
 #' @param sigma standard deviation of variable
 #' @param tick_label_interval interval of ticks
+#' @param family Old name of `font_family`; still works, with a warning once
+#'   per session.
 #'
 #' @return plot
 #' @importFrom ggplot2 .data
@@ -1841,10 +1894,13 @@ skewed_axis <- function(theta,
                         lwd = .5,
                         text_size = 12,
                         color = NA,
-                        family = NA,
+                        font_family = NA,
                         mu = 0,
                         sigma = 1,
-                        tick_label_interval = ifelse(sigma %% 3 == 0, 3, 2)) {
+                        tick_label_interval = ifelse(sigma %% 3 == 0, 3, 2),
+                        family) {
+  family <- renamed_arg(font_family, family, missing(family),
+                        "family", "font_family", "skewed_axis()")
   ticks <- seq(-4 * sigma + mu, 4 * sigma + mu, sigma / 3)
   if (remove_origin)
     ticks <- ticks[ticks != mu]

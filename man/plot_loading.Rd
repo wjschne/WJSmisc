@@ -7,10 +7,11 @@
 plot_loading(
   f,
   font_family = "sans",
-  font_size = 14,
-  loading_text_size = font_size * 0.8,
+  text_size = 14,
+  loading_text_size = text_size * 0.8,
   factor_names = sort(colnames(f$loadings)),
-  nudge_loadings = 0.05
+  nudge_loadings = 0.05,
+  font_size
 )
 }
 \arguments{
@@ -18,13 +19,16 @@ plot_loading(
 
 \item{font_family}{Name of font}
 
-\item{font_size}{Size of font}
+\item{text_size}{Size of font}
 
 \item{loading_text_size}{size of loading font,}
 
-\item{factor_names}{names of the factors #'}
+\item{factor_names}{names of the factors}
 
 \item{nudge_loadings}{nudge loadings on x dimension}
+
+\item{font_size}{Old name of \code{text_size}; still works, with a warning once
+per session.}
 }
 \value{
 For a one-factor model, a ggplot object of the loadings. For more

@@ -4,7 +4,15 @@
 \alias{multivariate_ci}
 \title{Generate a multivariate confidence interval for a set of scores}
 \usage{
-multivariate_ci(x, rxx, mu, sigma, ci = 0.95, v_names = names(x))
+multivariate_ci(
+  x,
+  rxx,
+  mu,
+  sigma,
+  ci = 0.95,
+  variable_names = names(x),
+  v_names
+)
 }
 \arguments{
 \item{x}{a vector of scores}
@@ -17,7 +25,10 @@ multivariate_ci(x, rxx, mu, sigma, ci = 0.95, v_names = names(x))
 
 \item{ci}{confidence level}
 
-\item{v_names}{a vector of names}
+\item{variable_names}{a vector of names}
+
+\item{v_names}{Old name of \code{variable_names}; still works, with a warning
+once per session.}
 }
 \value{
 data.frame
