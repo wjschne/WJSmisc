@@ -2,6 +2,17 @@
 
 ## Breaking changes
 
+* `cor_heat()` draws with ggplot2 and patchwork instead of superheat, which
+  is no longer a dependency. The plot looks much the same (same order of
+  variables, colors, cell labels, and dendrograms), but:
+  * it returns a ggplot object (or, with dendrograms, a patchwork object)
+    instead of drawing the plot and invisibly returning superheat's list.
+    At the console or in R Markdown it is drawn as before; inside a function
+    or loop, call `print()`. It can now be changed with ggplot2, e.g.,
+    `cor_heat(d) & ggplot2::theme(...)`;
+  * `margins` is no longer used (ggplot2 makes room for the labels), and
+    other superheat arguments passed through `...` are ignored with a
+    warning.
 * Error messages in `cor_ellipse()`, `get_quote()`, `rbeta_ms()`,
   `rotate2dmatrix()`, `tri2cor()`, and `vector_angle()` are reworded: they
   name the argument, say what was wrong, and no longer show the call. Code

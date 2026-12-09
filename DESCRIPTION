@@ -24,7 +24,6 @@ Imports:
     stats,
     grDevices,
     stringr,
-    superheat,
     rstudioapi,
     shiny,
     tibble,

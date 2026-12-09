@@ -402,8 +402,17 @@ internal `check_package()` in `R/utils-packages.R`, which
 matrix as a correlation matrix, judging symmetry by its values alone, and
 correlates anything else, including a matrix that is not symmetric).
 
+Resolved on 2026-12-08, in part: 15 (superheat). `cor_heat()` draws with
+ggplot2 and patchwork instead of `superheat::superheat()`, and superheat is
+no longer a dependency. The variables are in the same order as before
+(`stats::hclust()` of `stats::dist()` of the correlation matrix, which is
+what superheat's `pretty.order` used), with dendrograms above and to the
+right. `margins` is kept but no longer used; other arguments in `...` are
+ignored with a warning; it returns a ggplot (or patchwork) object instead of
+superheat's list (RET-2). The ggarrow part of row 15 is still open.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
-| 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
+| 14 | DEP-1 | Imports includes packages used by one function each (`rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `check_package()` |
+| 15 | DEP-2 | `ggarrow` is in Remotes (GitHub only), and the vignettes use it | Keep ggarrow in Suggests for vignettes only, and make the vignettes build without it (e.g., chunks with `eval = requireNamespace("ggarrow", quietly = TRUE)`) |
 | 25 | RET-1 | `p_value_apa()` (and `pvalueAPA()`) takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |

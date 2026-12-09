@@ -247,32 +247,46 @@ cor_ellipse <- function(r = 0,
   d
 }
 
-#' Correlation heat plot; a wrapper of superheat::superheat
+#' Correlation heat plot
+#'
+#' Draws a correlation matrix as a heat map with ggplot2, each cell labeled
+#' with its correlation. By default, variables are put in the order of a
+#' hierarchical cluster analysis ([stats::hclust()] of the distances between
+#' the rows of the correlation matrix), with dendrograms above and to the
+#' right.
 #'
 #' @export
 #' @param d A correlation matrix (any symmetric matrix), or raw data (a data
 #'   frame, or a matrix that is not symmetric) to correlate with
 #'   [stats::cor()] using pairwise-complete observations
 #' @param variable_names Vector of names of variables
-#' @param margins Width of margins for labels
-#' @param text_size Size of text
-#' @param dendrograms If TRUE, add dendrograms
-#' @param palette_col A vector of three colors for heatmap
+#' @param margins No longer used: ggplot2 makes room for the labels. Kept so
+#'   that existing calls still work.
+#' @param text_size Size of the cell labels in mm (as in
+#'   [ggplot2::geom_text()]); the variable names are the same size.
+#' @param dendrograms If TRUE, add dendrograms (only when `reorder_vars` is
+#'   TRUE)
+#' @param palette_col A vector of colors for the heat map, from low to high
 #' @param x_label_angle Angle of x-axis label
 #' @param reorder_vars If TRUE, reorder variables based on cluster analysis
-#' @param heat_lim Vector of the lower and upper bounds on heat map
+#' @param heat_lim Vector of the lower and upper bounds on heat map; values
+#'   outside it get the end colors
 #' @param heat_pal_values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
-#' @param ... Additional parameters passed to superheat::superheat
+#' @param ... Not used. (These were passed to `superheat::superheat()`,
+#'   which `cor_heat()` no longer uses; they are ignored with a warning.)
 #' @param test_names,heat.lim,heat.pal.values Old names of
 #'   `variable_names`, `heat_lim`, and `heat_pal_values`; still work, with a
 #'   warning once per session. They must be named in full.
 #'
-#' @return Draws the heat map and invisibly returns the list from
-#'   [superheat::superheat()]: `layout`, `plot` (a grid graphics object), and
-#'   the cluster memberships `membership.cols` and `membership.rows`.
+#' @return A ggplot object of the heat map, or, with dendrograms, a
+#'   patchwork object with the dendrograms above and to the right of it. Like
+#'   any ggplot, it is drawn when printed, and can be changed with `&` (e.g.,
+#'   `& ggplot2::theme(...)`).
 #' @examples
 #' tri2cor(seq(.3,.5, .1), LETTERS[1:3]) |>
 #'   cor_heat()
+#'
+#' cor_heat(mtcars[, c("mpg", "cyl", "disp", "hp", "wt")])
 cor_heat <- function(
     d,
     variable_names = colnames(d),
@@ -306,32 +320,96 @@ cor_heat <- function(
     r <- stats::cor(d, use = "pairwise")
   }
 
-
+  dots <- list(...)
+  if (length(dots) > 0) {
+    dot_names <- names(dots)
+    if (is.null(dot_names)) dot_names <- rep("", length(dots))
+    dot_names[dot_names == ""] <- "(unnamed)"
+    warning("cor_heat() no longer uses superheat, so these arguments are ",
+            "ignored: ", paste(dot_names, collapse = ", "), ".",
+            call. = FALSE)
+  }
 
   dimnames(r) <- list(variable_names, variable_names)
+  n <- ncol(r)
 
-  superheat::superheat(
-    X = r,
-    X.text = prob_label(r),
-    X.text.size = text_size,
-    col.dendrogram = dendrograms & reorder_vars,
-    row.dendrogram = dendrograms & reorder_vars,
-    smooth.heat = FALSE,
-    heat.pal = palette_col,
-    heat.lim = heat_lim,
-    heat.pal.values = heat_pal_values,
-    legend = FALSE,
-    bottom.label.text.angle = x_label_angle,
-    heat.na.col = "white",
-    bottom.label.size = margins,
-    left.label.size = margins,
-    left.label.text.size = text_size,
-    bottom.label.text.size = text_size,
-    padding = 0,
-    pretty.order.rows = reorder_vars,
-    pretty.order.cols = reorder_vars,
-    ...
-  )
+  # Order of the variables: by cluster analysis, or as given
+  hc <- if (reorder_vars && n > 1) stats::hclust(stats::dist(r)) else NULL
+  ord <- if (is.null(hc)) seq_len(n) else hc$order
+  vars <- variable_names[ord]
+
+  # One row per cell; the first variable is at the bottom left, so the
+  # diagonal runs from the bottom left to the top right
+  cells <- expand.grid(row = seq_len(n), col = seq_len(n))
+  cells$r <- r[cbind(ord[cells$row], ord[cells$col])]
+  cells$label <- prob_label(cells$r)
+
+  position_scale <- function(scale_fn, labels) {
+    scale_fn(NULL, breaks = seq_len(n), labels = labels,
+             limits = c(0.5, n + 0.5), expand = c(0, 0))
+  }
+
+  heat <- ggplot(cells, aes(.data$col, .data$row)) +
+    geom_tile(aes(fill = .data$r), color = "grey50", linewidth = 0.25) +
+    geom_text(aes(label = .data$label), size = text_size) +
+    scale_fill_gradientn(colours = palette_col, values = heat_pal_values,
+                         limits = heat_lim, na.value = "white",
+                         oob = scales::squish) +
+    position_scale(scale_x_continuous, vars) +
+    position_scale(scale_y_continuous, vars) +
+    theme_minimal(base_size = text_size * ggplot2::.pt) +
+    theme(legend.position = "none",
+          panel.grid = element_blank(),
+          axis.text = element_text(size = text_size * ggplot2::.pt,
+                                   colour = "black"),
+          axis.text.x = element_text(angle = x_label_angle,
+                                     hjust = if (x_label_angle == 0) 0.5 else 1,
+                                     vjust = if (x_label_angle == 0) 1 else 0.5))
+
+  if (!dendrograms || is.null(hc)) return(heat)
+
+  # Dendrograms share the heat map's positions: the top one along x, the
+  # right one along y, with the leaves next to the heat map
+  segments <- dendrogram_segments(hc)
+  top <- ggplot(segments) +
+    geom_segment(aes(x = .data$x, y = .data$y,
+                     xend = .data$xend, yend = .data$yend)) +
+    position_scale(scale_x_continuous, NULL) +
+    theme_void()
+  right <- ggplot(segments) +
+    geom_segment(aes(x = .data$y, y = .data$x,
+                     xend = .data$yend, yend = .data$xend)) +
+    position_scale(scale_y_continuous, NULL) +
+    theme_void()
+
+  top + patchwork::plot_spacer() + heat + right +
+    patchwork::plot_layout(ncol = 2, widths = c(4, 1), heights = c(1, 4))
+}
+
+# Segments that draw the dendrogram of an hclust object, with leaves at
+# x = 1, ..., n (in the order of hc$order) and y = 0, and each merge at the
+# height of its cluster
+dendrogram_segments <- function(hc) {
+  n <- length(hc$order)
+  leaf_x <- match(seq_len(n), hc$order)
+  node_x <- numeric(n - 1)
+  # x and y of a leaf (negative index) or of an earlier merge (positive)
+  position <- function(i) {
+    if (i < 0) c(leaf_x[-i], 0) else c(node_x[i], hc$height[i])
+  }
+  segments <- vector("list", n - 1)
+  for (k in seq_len(n - 1)) {
+    a <- position(hc$merge[k, 1])
+    b <- position(hc$merge[k, 2])
+    h <- hc$height[k]
+    node_x[k] <- (a[1] + b[1]) / 2
+    # Two uprights and the crossbar
+    segments[[k]] <- data.frame(x    = c(a[1], b[1], a[1]),
+                                y    = c(a[2], b[2], h),
+                                xend = c(a[1], b[1], b[1]),
+                                yend = c(h, h, h))
+  }
+  do.call(rbind, segments)
 }
 
 

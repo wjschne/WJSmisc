@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{cor_heat}
 \alias{cor_heat}
-\title{Correlation heat plot; a wrapper of superheat::superheat}
+\title{Correlation heat plot}
 \usage{
 cor_heat(
   d,
@@ -28,37 +28,49 @@ frame, or a matrix that is not symmetric) to correlate with
 
 \item{variable_names}{Vector of names of variables}
 
-\item{margins}{Width of margins for labels}
+\item{margins}{No longer used: ggplot2 makes room for the labels. Kept so
+that existing calls still work.}
 
-\item{text_size}{Size of text}
+\item{text_size}{Size of the cell labels in mm (as in
+\code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}); the variable names are the same size.}
 
-\item{dendrograms}{If TRUE, add dendrograms}
+\item{dendrograms}{If TRUE, add dendrograms (only when \code{reorder_vars} is
+TRUE)}
 
-\item{palette_col}{A vector of three colors for heatmap}
+\item{palette_col}{A vector of colors for the heat map, from low to high}
 
 \item{x_label_angle}{Angle of x-axis label}
 
 \item{reorder_vars}{If TRUE, reorder variables based on cluster analysis}
 
-\item{heat_lim}{Vector of the lower and upper bounds on heat map}
+\item{heat_lim}{Vector of the lower and upper bounds on heat map; values
+outside it get the end colors}
 
 \item{heat_pal_values}{Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.}
 
-\item{...}{Additional parameters passed to superheat::superheat}
+\item{...}{Not used. (These were passed to \code{superheat::superheat()},
+which \code{cor_heat()} no longer uses; they are ignored with a warning.)}
 
 \item{test_names, heat.lim, heat.pal.values}{Old names of
 \code{variable_names}, \code{heat_lim}, and \code{heat_pal_values}; still work, with a
 warning once per session. They must be named in full.}
 }
 \value{
-Draws the heat map and invisibly returns the list from
-\code{\link[superheat:superheat]{superheat::superheat()}}: \code{layout}, \code{plot} (a grid graphics object), and
-the cluster memberships \code{membership.cols} and \code{membership.rows}.
+A ggplot object of the heat map, or, with dendrograms, a
+patchwork object with the dendrograms above and to the right of it. Like
+any ggplot, it is drawn when printed, and can be changed with \code{&} (e.g.,
+\verb{& ggplot2::theme(...)}).
 }
 \description{
-Correlation heat plot; a wrapper of superheat::superheat
+Draws a correlation matrix as a heat map with ggplot2, each cell labeled
+with its correlation. By default, variables are put in the order of a
+hierarchical cluster analysis (\code{\link[stats:hclust]{stats::hclust()}} of the distances between
+the rows of the correlation matrix), with dendrograms above and to the
+right.
 }
 \examples{
 tri2cor(seq(.3,.5, .1), LETTERS[1:3]) |>
   cor_heat()
+
+cor_heat(mtcars[, c("mpg", "cyl", "disp", "hp", "wt")])
 }

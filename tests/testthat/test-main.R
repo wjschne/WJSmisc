@@ -501,17 +501,31 @@ test_that("old argument names still work and warn once per session", {
   expect_equal(p$theme$text$size, 20)
 })
 
+# The heat map of a cor_heat() plot (the third panel when it has
+# dendrograms), and the correlation matrix it draws, rebuilt from its cells
+# with the variables in the order shown
+heat_panel <- function(p) if (inherits(p, "patchwork")) p[[3]] else p
+drawn_matrix <- function(p) {
+  heat <- heat_panel(p)
+  cells <- heat$data
+  n <- max(cells$row)
+  m <- matrix(NA_real_, n, n)
+  m[cbind(cells$row, cells$col)] <- cells$r
+  vars <- ggplot2::layer_scales(heat)$x$get_labels()
+  dimnames(m) <- list(vars, vars)
+  m
+}
+
 test_that("cor_heat accepts its old argument names", {
   reset_renamed()
   R <- tri2cor(c(.3, .4, .5), c("A", "B", "C"))
-  grDevices::pdf(NULL)
-  withr::defer(grDevices::dev.off())
   w <- testthat::capture_warnings(
     out <- cor_heat(R, test_names = c("x", "y", "z"), heat.lim = c(-.5, .5),
                     heat.pal.values = c(0, .5, 1), dendrograms = FALSE,
                     reorder_vars = FALSE))
   expect_length(grep("was renamed", w), 3)
-  expect_named(out, c("layout", "plot", "membership.cols", "membership.rows"))
+  expect_equal(colnames(drawn_matrix(out)), c("x", "y", "z"))
+  expect_equal(out$scales$get_scales("fill")$limits, c(-.5, .5))
   # The new names give no warning
   expect_no_warning(
     cor_heat(R, variable_names = c("x", "y", "z"), heat_lim = c(-.5, .5),
@@ -520,29 +534,58 @@ test_that("cor_heat accepts its old argument names", {
 })
 
 test_that("cor_heat correlates raw data and uses correlation matrices as given", {
-  # Record the matrix cor_heat() would draw, without drawing it
-  drawn <- NULL
-  local_mocked_bindings(superheat = function(X, ...) {
-    drawn <<- X
-    invisible(NULL)
-  }, .package = "superheat")
   d <- mtcars[, c("mpg", "wt", "hp")]
   expected <- stats::cor(d)
 
   # A matrix of raw data that is not symmetric used to stop with
   # "object 'r' not found"
-  cor_heat(as.matrix(d))
-  expect_equal(drawn, expected)
-
-  cor_heat(d)
-  expect_equal(drawn, expected)
+  expect_equal(drawn_matrix(cor_heat(as.matrix(d), reorder_vars = FALSE)),
+               expected)
+  expect_equal(drawn_matrix(cor_heat(d, reorder_vars = FALSE)), expected)
 
   # A correlation matrix is used as given, even with column names only
   R <- unname(expected)
   colnames(R) <- colnames(d)
-  cor_heat(R)
-  expect_equal(unname(drawn), unname(expected))
-  expect_equal(colnames(drawn), colnames(d))
+  expect_equal(drawn_matrix(cor_heat(R, reorder_vars = FALSE)), expected)
+})
+
+test_that("cor_heat orders variables by cluster analysis, with dendrograms", {
+  d <- psych::bfi[, 1:10]
+  r <- stats::cor(d, use = "pairwise")
+  hc <- stats::hclust(stats::dist(r))
+  p <- cor_heat(d)
+  expect_s3_class(p, "patchwork")
+  # Same order as superheat's pretty.order, which cor_heat() used before
+  expect_equal(colnames(drawn_matrix(p)), colnames(r)[hc$order])
+  expect_equal(drawn_matrix(p), r[hc$order, hc$order])
+  expect_equal(heat_panel(p)$data$label[1], "1")
+  # Without dendrograms, a plain ggplot in the same order
+  q <- cor_heat(d, dendrograms = FALSE)
+  expect_false(inherits(q, "patchwork"))
+  expect_equal(colnames(drawn_matrix(q)), colnames(r)[hc$order])
+  # It draws, including with the vignettes' `margins`
+  f <- withr::local_tempfile(fileext = ".pdf")
+  grDevices::pdf(f)
+  withr::defer(grDevices::dev.off())
+  expect_no_error(print(cor_heat(d, margins = 0.1)))
+})
+
+test_that("cor_heat warns that superheat arguments are ignored", {
+  R <- tri2cor(c(.3, .4, .5), c("A", "B", "C"))
+  expect_warning(cor_heat(R, smooth.heat = TRUE, legend = TRUE),
+                 "ignored: smooth.heat, legend")
+})
+
+test_that("dendrogram_segments draws each merge at its height", {
+  hc <- stats::hclust(stats::dist(c(a = 0, b = 1, c = 5)))
+  s <- dendrogram_segments(hc)
+  # Three segments per merge: two uprights and a crossbar
+  expect_equal(nrow(s), 6)
+  # Leaves start at height 0 at x = 1, 2, 3
+  expect_setequal(s$x[s$y == 0], 1:3)
+  # The last crossbar is at the top
+  expect_equal(max(s$yend), max(hc$height))
+  expect_equal(s$y[6], max(hc$height))
 })
 
 # Suggested packages ----
