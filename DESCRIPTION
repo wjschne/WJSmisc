@@ -12,10 +12,8 @@ Description: Several functions I find useful.
 License: CC0
 URL: https://github.com/wjschne/WJSmisc
 BugReports: https://github.com/wjschne/WJSmisc/issues
-Imports: 
-    corrr,
+Imports:
     dplyr,
-    forcats,
     ggplot2,
     magrittr,
     patchwork,
@@ -24,27 +22,25 @@ Imports:
     stats,
     grDevices,
     stringr,
-    rstudioapi,
-    shiny,
     tibble,
     tidyr,
-    GPArotation,
     utils,
     purrr,
-    rlist,
     scales,
-    readr,
-    tidyselect,
     ggtext,
-    signs,
-    htmltools,
-    vctrs
+    signs
 Encoding: UTF-8
-Suggests: 
+Suggests:
     clipr,
+    forcats,
+    GPArotation,
+    htmltools,
     knitr,
+    readr,
     rmarkdown,
     roxygen2,
+    rstudioapi,
+    shiny,
     simstandard,
     testthat (>= 2.1.0),
     withr,

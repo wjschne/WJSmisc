@@ -51,16 +51,10 @@ rxx_wisc <- c(
   wmi = .92,
   psi = .88
   )
-R_wisc <- ("
-  index	vci 	vsi 	fri 	wmi 	psi
-  vci  	1.00	0.59	0.59	0.53	0.30
-  vsi  	0.59	1.00	0.62	0.50	0.36
-  fri  	0.59	0.62	1.00	0.53	0.31
-  wmi  	0.53	0.50	0.53	1.00	0.36
-  psi  	0.30	0.36	0.31	0.36	1.00") |>
-    readr::read_tsv(show_col_types = FALSE) |>
-    tibble::column_to_rownames("index") |>
-    as.matrix()
+# Correlations among the five indexes (lower triangle, by column)
+R_wisc <- tri2cor(
+  c(.59, .59, .53, .30, .62, .50, .36, .53, .31, .36),
+  variable_names = c("vci", "vsi", "fri", "wmi", "psi"))
  multivariate_ci(
    x = x_wisc,
    rxx = rxx_wisc,

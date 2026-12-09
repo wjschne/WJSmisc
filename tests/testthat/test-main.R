@@ -394,6 +394,7 @@ test_that("attach_function assigns default arguments", {
 # Clipboard, files, and plots ----
 
 test_that("matrix_code writes code that rebuilds the table", {
+  skip_if_not_installed("readr")
   lines <- c("index\tvci\tvsi", "vci\t1\t0.5912", "vsi\t0.5912\t1")
   m <- eval(parse(text = matrix_code(lines, digits = 2)))
   expect_equal(m, matrix(c(1, .59, .59, 1), 2,
@@ -424,6 +425,7 @@ test_that("plot functions return ggplot objects with their layers", {
 
 test_that("plot_loading returns a ggplot for one factor and a patchwork for more", {
   skip_if_not_installed("GPArotation")
+  skip_if_not_installed("forcats")
   f1 <- psych::fa(psych::bfi[, 1:5], nfactors = 1)
   f2 <- psych::fa(psych::bfi[, 1:10], nfactors = 2)
   expect_false(inherits(plot_loading(f1), "patchwork"))
@@ -495,6 +497,7 @@ test_that("old argument names still work and warn once per session", {
                  "`family` was renamed `font_family`")
 
   skip_if_not_installed("GPArotation")
+  skip_if_not_installed("forcats")
   f1 <- psych::fa(psych::bfi[, 1:5], nfactors = 1)
   expect_warning(p <- plot_loading(f1, font_size = 20),
                  "`font_size` was renamed `text_size`")
@@ -596,4 +599,43 @@ test_that("functions explain when a suggested package is missing", {
                "expect_subset\\(\\) needs the testthat package")
   expect_error(paste_matrix_from_clipboard(),
                "paste_matrix_from_clipboard\\(\\) needs the clipr package")
+  expect_error(irt_plot_app(), "irt_plot_app\\(\\) needs the shiny package")
+  expect_error(plot_loading(list()),
+               "plot_loading\\(\\) needs the forcats package")
+})
+
+test_that("each package a function needs is checked", {
+  # Only the named package is missing
+  missing_only <- function(missing) {
+    local_mocked_bindings(has_package = function(pkg) pkg != missing,
+                          .env = parent.frame())
+  }
+  missing_only("readr")
+  expect_error(paste_matrix_from_clipboard(), "needs the readr package")
+  missing_only("rstudioapi")
+  expect_error(paste_matrix_from_clipboard(), "needs the rstudioapi package")
+})
+
+test_that("eqn2svg's preview needs htmltools; the svg itself does not", {
+  local_mocked_bindings(
+    fetch_lines = function(url) c("<?xml?>", "<!-- -->", "<svg></svg>"),
+    has_package = function(pkg) FALSE)
+  expect_error(eqn2svg("x", preview = TRUE),
+               "eqn2svg\\(preview = TRUE\\) needs the htmltools package")
+  expect_equal(eqn2svg("x", preview = FALSE), "<svg></svg>")
+})
+
+test_that("attach_function assigns only arguments with defaults", {
+  f <- function(x, wjsmisc_test_a = 1, wjsmisc_test_b = "b") x
+  withr::defer(rm(list = c("wjsmisc_test_a", "wjsmisc_test_b"),
+                  envir = .GlobalEnv))
+  attach_function(f)
+  expect_equal(get("wjsmisc_test_a", envir = .GlobalEnv), 1)
+  expect_equal(get("wjsmisc_test_b", envir = .GlobalEnv), "b")
+})
+
+test_that("expect_subset reports each missing element once, keeping its type", {
+  skip_if_not_installed("testthat")
+  expect_failure(expect_subset(c(1, 4, 4, 5), 1:3), "4, 5")
+  expect_success(expect_subset(factor("a"), c("a", "b")))
 })

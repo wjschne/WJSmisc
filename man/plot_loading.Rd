@@ -38,8 +38,14 @@ correlations.
 \description{
 Creats a plot of factor loadings
 }
+\details{
+Needs the forcats package. Oblique rotations in \code{\link[psych:fa]{psych::fa()}}
+(including its default, oblimin) need the GPArotation package.
+}
 \examples{
-# Oblique rotation (oblimin) uses the GPArotation package
-fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
-plot_loading(fit)
+if (requireNamespace("forcats", quietly = TRUE) &&
+    requireNamespace("GPArotation", quietly = TRUE)) {
+  fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
+  plot_loading(fit)
+}
 }

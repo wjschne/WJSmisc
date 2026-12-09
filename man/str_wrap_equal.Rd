@@ -35,7 +35,8 @@ d <- data.frame(
   ),
   Proportion = seq(.1,.9,.1)
 )
-d$Item <- forcats::fct_inorder(d$Item)
+# Keep the items in their original order
+d$Item <- factor(d$Item, levels = d$Item)
 
 # Axis labels with stringr::str_wrap
 ggplot(d, aes(Proportion, Item)) +

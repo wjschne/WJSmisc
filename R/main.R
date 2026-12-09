@@ -64,7 +64,8 @@ angle2hjust <- function(theta, multiplier = 1.5, degrees = FALSE, as_degrees) {
 #' attach_function(my_function)
 #' y
 attach_function <- function(f) {
-  args <- rlist::list.clean(as.list(formals(f)),is.name)
+  # Arguments with a default (those without one have an empty name)
+  args <- Filter(function(a) !is.name(a), as.list(formals(f)))
   purrr::walk2(names(args), args, assign, envir = .GlobalEnv)
 }
 
@@ -568,7 +569,7 @@ df2matrix <- function(d, first_col_is_row_names = TRUE) {
 #'
 #' @param eqn The LaTeX equation text.
 #' @param preview Should a preview of the formula be shown? By default this is
-#'   `TRUE`.
+#'   `TRUE`. The preview needs the htmltools package.
 #'
 #' The formula is rendered by the web service at <https://math.vercel.app>, so
 #' an internet connection is needed. If the service is offline, rate-limited,
@@ -605,6 +606,7 @@ eqn2svg <- function(eqn,
   svg <- svg[-1:-2]
 
   if (isTRUE(preview)) {
+    check_package("htmltools", "eqn2svg(preview = TRUE)")
     svg %>% htmltools::HTML() %>% htmltools::html_print()
   }
 
@@ -632,7 +634,8 @@ fetch_lines <- function(url) readLines(url, warn = FALSE)
 #' }
 expect_subset <- function(part, whole) {
   check_package("testthat", "expect_subset()")
-  object <- vctrs::vec_set_difference(part, whole)
+  # Elements of part that are not in whole, each once, keeping their type
+  object <- unique(part[!part %in% whole])
   act <- testthat::quasi_label(rlang::enquo(object), arg = "object")
 
   act$n <- length(act$val)
@@ -921,15 +924,19 @@ insert_latex_color <- function(m,
 
 
 #' IRT Plot Shiny App
+#'
+#' Opens a Shiny app that plots item response functions. Needs the shiny
+#' package.
 #' @return Called to run the app; returns when the app is closed. Nothing
 #'   useful is returned.
 #' @export
 #' @examples
 #' # Opens the app in a browser
-#' if (interactive()) {
+#' if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
 #'   irt_plot_app()
 #' }
 irt_plot_app <- function() {
+  check_package("shiny", "irt_plot_app()")
   shiny::runApp(appDir = system.file('shiny/irtplot', package='WJSmisc'))
 }
 
@@ -1099,16 +1106,10 @@ make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k
 #'   wmi = .92,
 #'   psi = .88
 #'   )
-#' R_wisc <- ("
-#'   index	vci 	vsi 	fri 	wmi 	psi
-#'   vci  	1.00	0.59	0.59	0.53	0.30
-#'   vsi  	0.59	1.00	0.62	0.50	0.36
-#'   fri  	0.59	0.62	1.00	0.53	0.31
-#'   wmi  	0.53	0.50	0.53	1.00	0.36
-#'   psi  	0.30	0.36	0.31	0.36	1.00") |>
-#'     readr::read_tsv(show_col_types = FALSE) |>
-#'     tibble::column_to_rownames("index") |>
-#'     as.matrix()
+#' # Correlations among the five indexes (lower triangle, by column)
+#' R_wisc <- tri2cor(
+#'   c(.59, .59, .53, .30, .62, .50, .36, .53, .31, .36),
+#'   variable_names = c("vci", "vsi", "fri", "wmi", "psi"))
 #'  multivariate_ci(
 #'    x = x_wisc,
 #'    rxx = rxx_wisc,
@@ -1237,14 +1238,17 @@ parallel_analysis <- function(d,
 #' @export
 #' @examples
 #' \dontrun{
-#' # Needs RStudio, the clipr package, and a table copied to the clipboard
-#' # (e.g., cells from Excel, with row names in the first column). Inserts
-#' # code that rebuilds the table at the cursor. Also available as an
-#' # RStudio addin.
+#' # Needs RStudio, the clipr, readr, and rstudioapi packages, and a table
+#' # copied to the clipboard (e.g., cells from Excel, with row names in the
+#' # first column). Inserts code that rebuilds the table at the cursor. Also
+#' # available as an RStudio addin.
 #' paste_matrix_from_clipboard(digits = 2)
 #' }
 paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
-  check_package("clipr", "paste_matrix_from_clipboard()")
+  fn <- "paste_matrix_from_clipboard()"
+  check_package("clipr", fn)
+  check_package("readr", fn)
+  check_package("rstudioapi", fn)
   code <- matrix_code(clipr::read_clip(), digits = digits,
                       as_matrix = as_matrix)
   rstudioapi::insertText(code)
@@ -1258,10 +1262,11 @@ matrix_code <- function(lines, digits = 2, as_matrix = TRUE) {
   x <- readr::read_tsv(I(paste0(lines, collapse = "\n")),
                        show_col_types = FALSE)
   rn <- colnames(x)[1]
+  # Round the numeric columns
+  x[] <- lapply(x, \(v) {
+    if (is.numeric(v)) formatC(v, digits = digits, format = "f") else v
+  })
   x <- x %>%
-    dplyr::mutate(
-      dplyr::across(tidyselect::vars_select_helpers$where(is.numeric),
-                    .fns = \(v) formatC(v, digits = digits, format = "f"))) %>%
     t() %>%
     as.data.frame() %>%
     tibble::rownames_to_column() %>%
@@ -1514,17 +1519,20 @@ plot_norm <- function(x = 0,
 #' @param nudge_loadings nudge loadings on x dimension
 #' @param font_size Old name of `text_size`; still works, with a warning once
 #'   per session.
+#' @details Needs the forcats package. Oblique rotations in [psych::fa()]
+#'   (including its default, oblimin) need the GPArotation package.
 #' @return For a one-factor model, a ggplot object of the loadings. For more
 #'   factors, a patchwork object with the loadings above the factor
 #'   correlations.
 #' @import patchwork
 #' @import ggplot2
-#' @import patchwork
 #' @importFrom rlang .data
 #' @examples
-#' # Oblique rotation (oblimin) uses the GPArotation package
-#' fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
-#' plot_loading(fit)
+#' if (requireNamespace("forcats", quietly = TRUE) &&
+#'     requireNamespace("GPArotation", quietly = TRUE)) {
+#'   fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
+#'   plot_loading(fit)
+#' }
 plot_loading <- function(f,
                          font_family = "sans",
                          text_size = 14,
@@ -1536,6 +1544,7 @@ plot_loading <- function(f,
   text_size <- renamed_arg(text_size, font_size, missing(font_size),
                            "font_size", "text_size", "plot_loading()")
   font_size <- text_size
+  check_package("forcats", "plot_loading()")
   factor_names <- stringr::str_replace_all(factor_names, "_", "\n")
 
   if (is.null(colnames(f$loadings))) {
@@ -1546,9 +1555,6 @@ plot_loading <- function(f,
   d_factor_names <- tibble::tibble(Factor = colnames(f$loadings),
                                    Factor_labels = factor_names) %>%
     dplyr::mutate(Factor_labels = forcats::fct_inorder(.data$Factor_labels))
-
-  # This line does nothing, but it prevents a warning.
-  x <- GPArotation::echelon
 
   p1 <- f %>%
     psych::fa.sort() %>%
@@ -1575,8 +1581,10 @@ plot_loading <- function(f,
     ggtitle(paste0("Factor Loadings", ifelse(any(abs(f$loadings) > 1), " (Heywood case detected)","")))
 
   if (f$factors == 1) p1 else {
-    p2 <-  corrr::as_cordf(f$Phi, diagonal = 1) %>%
-      dplyr::rename(Factor = "term") %>%
+    # Factor correlations, one row per factor
+    phi <- f$Phi
+    diag(phi) <- 1
+    p2 <- tibble::tibble(Factor = colnames(phi), tibble::as_tibble(phi)) %>%
       tidyr::gather(key = "f", value = "r", -"Factor") %>%
       dplyr::left_join(d_factor_names, by = "Factor") %>%
       dplyr::mutate(Factor_col = forcats::fct_rev(.data$Factor_labels)) %>%
@@ -2118,7 +2126,8 @@ snake2subscript <- function(x,
 #'   ),
 #'   Proportion = seq(.1,.9,.1)
 #' )
-#' d$Item <- forcats::fct_inorder(d$Item)
+#' # Keep the items in their original order
+#' d$Item <- factor(d$Item, levels = d$Item)
 #'
 #' # Axis labels with stringr::str_wrap
 #' ggplot(d, aes(Proportion, Item)) +

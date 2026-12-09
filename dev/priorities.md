@@ -34,7 +34,7 @@ Last reviewed: 2026-12-06
 - [x] Examples for `get_quote()`, `ggsvg()`, `irt_plot_app()`, `lm_matrix()`, `paste_matrix_from_clipboard()`, `pdf2svg()` (inconsistency 2; done 2026-12-07)
 - [x] Fix `get_quote()`'s cross-reference labels and regex escaping (inconsistency 22; done 2026-12-07)
 - [x] Fix `get_quote()`'s greedy span matching (inconsistency 23; done 2026-12-07)
-- [ ] Clear the deprecation warnings that examples give (2026-12-07): `label.size` in `geom_richlabel()` (ggplot2 3.5.0: use `linewidth`), ~~`size` for lines from superheat in `cor_heat()`~~ (gone with superheat, 2026-12-08), and literal data in `read_tsv()` without `I()` in the `multivariate_ci()` example (readr 2.2.0)
+- [ ] Clear the deprecation warnings that examples give (2026-12-07): `label.size` in `geom_richlabel()` (ggplot2 3.5.0: use `linewidth`), ~~`size` for lines from superheat in `cor_heat()`~~ (gone with superheat, 2026-12-08), and ~~literal data in `read_tsv()` without `I()` in the `multivariate_ci()` example (readr 2.2.0)~~ (the example now uses `tri2cor()`, 2026-12-08)
 - [x] `@return` for the ten functions without one (inconsistency 3; done 2026-12-07)
 - [x] Short titles for `ggsvg()` and `pdf2svg()` (inconsistency 24; done 2026-12-07)
 - [x] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13; done 2026-12-07)
@@ -52,7 +52,7 @@ Last reviewed: 2026-12-06
 
 ## Dependencies
 
-- [ ] Move single-use packages from Imports to Suggests with `requireNamespace()` checks (inconsistency 14)
+- [x] Move single-use packages from Imports to Suggests with checks, or replace them with base R (inconsistency 14; done 2026-12-08: Imports from 25 packages to 16)
 - [x] `cor_heat()`: rewrite with ggplot2 (`geom_tile()` + dendrograms from `stats::hclust()`) and drop superheat (inconsistency 15; done 2026-12-08)
 - [ ] Keep `ggarrow` (Remotes) to Suggests and vignettes only, and make the vignettes build without it (the rest of inconsistency 15)
 

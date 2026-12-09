@@ -11,11 +11,12 @@ Called to run the app; returns when the app is closed. Nothing
 useful is returned.
 }
 \description{
-IRT Plot Shiny App
+Opens a Shiny app that plots item response functions. Needs the shiny
+package.
 }
 \examples{
 # Opens the app in a browser
-if (interactive()) {
+if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
   irt_plot_app()
 }
 }

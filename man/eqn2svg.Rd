@@ -10,7 +10,7 @@ eqn2svg(eqn, preview = TRUE)
 \item{eqn}{The LaTeX equation text.}
 
 \item{preview}{Should a preview of the formula be shown? By default this is
-\code{TRUE}.
+\code{TRUE}. The preview needs the htmltools package.
 
 The formula is rendered by the web service at \url{https://math.vercel.app}, so
 an internet connection is needed. If the service is offline, rate-limited,

@@ -271,6 +271,12 @@ with `check_package("pkg", "fn()")` (in `R/utils-packages.R`) where the
 function cannot work without it, which gives a clear error and can be
 tested by replacing `has_package()`; or with `requireNamespace()` and a
 quiet fallback where the package is optional (clipr in `availability()`).
+Prefer base R to a package used for one small step (as for rlist, vctrs,
+corrr, and tidyselect, removed 2026-12-08). Examples of functions that
+need a suggested package are guarded with `requireNamespace()`.
+Exception: signs stays in Imports although only `signs_centered()` uses
+it, because that function is a thin wrapper whose `...` goes to
+`signs::signs()`.
 
 **DEP-2: No dependencies outside CRAN** for anything in Imports. A package
 from GitHub (`Remotes:`) may be in Suggests only for vignettes, and the
@@ -411,8 +417,22 @@ right. `margins` is kept but no longer used; other arguments in `...` are
 ignored with a warning; it returns a ggplot (or patchwork) object instead of
 superheat's list (RET-2). The ggarrow part of row 15 is still open.
 
+Resolved on 2026-12-08: 14. Imports went from 25 packages to 16:
+
+* Replaced with base R: rlist (`attach_function()`), vctrs
+  (`expect_subset()`), corrr (`plot_loading()`'s factor correlations), and
+  tidyselect (`paste_matrix_from_clipboard()`; not in the original list,
+  but used only there). Output checked to be the same as before.
+* Moved to Suggests and checked with `check_package()`: forcats
+  (`plot_loading()`), shiny (`irt_plot_app()`), readr and rstudioapi
+  (`paste_matrix_from_clipboard()`), and htmltools (`eqn2svg()`'s
+  preview only).
+* GPArotation moved to Suggests: WJSmisc never used it (a placeholder line
+  in `plot_loading()` referred to it), but `psych::fa()` needs it for
+  oblique rotations, so the help page and example say so.
+* signs is kept in Imports as an exception (recorded under DEP-1).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 14 | DEP-1 | Imports includes packages used by one function each (`rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `check_package()` |
 | 15 | DEP-2 | `ggarrow` is in Remotes (GitHub only), and the vignettes use it | Keep ggarrow in Suggests for vignettes only, and make the vignettes build without it (e.g., chunks with `eval = requireNamespace("ggarrow", quietly = TRUE)`) |
 | 25 | RET-1 | `p_value_apa()` (and `pvalueAPA()`) takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |

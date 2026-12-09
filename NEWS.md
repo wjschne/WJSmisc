@@ -2,6 +2,16 @@
 
 ## Breaking changes
 
+* WJSmisc depends on fewer packages (16 instead of 25). rlist, vctrs,
+  corrr, and tidyselect are no longer used. These are now suggested rather
+  than installed with WJSmisc, and the functions that need them say so with
+  a clear error if they are missing:
+  * forcats, for `plot_loading()`;
+  * shiny, for `irt_plot_app()`;
+  * readr and rstudioapi, for `paste_matrix_from_clipboard()`;
+  * htmltools, for `eqn2svg()`'s preview;
+  * GPArotation, which WJSmisc itself never used, but which `psych::fa()`
+    needs for oblique rotations such as its default, oblimin.
 * `cor_heat()` draws with ggplot2 and patchwork instead of superheat, which
   is no longer a dependency. The plot looks much the same (same order of
   variables, colors, cell labels, and dendrograms), but:

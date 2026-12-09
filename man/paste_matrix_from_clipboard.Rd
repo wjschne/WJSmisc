@@ -20,10 +20,10 @@ Paste matrix code from clipboard
 }
 \examples{
 \dontrun{
-# Needs RStudio, the clipr package, and a table copied to the clipboard
-# (e.g., cells from Excel, with row names in the first column). Inserts
-# code that rebuilds the table at the cursor. Also available as an
-# RStudio addin.
+# Needs RStudio, the clipr, readr, and rstudioapi packages, and a table
+# copied to the clipboard (e.g., cells from Excel, with row names in the
+# first column). Inserts code that rebuilds the table at the cursor. Also
+# available as an RStudio addin.
 paste_matrix_from_clipboard(digits = 2)
 }
 }
