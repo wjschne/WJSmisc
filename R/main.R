@@ -250,7 +250,9 @@ cor_ellipse <- function(r = 0,
 #' Correlation heat plot; a wrapper of superheat::superheat
 #'
 #' @export
-#' @param d Data or correlation matrix
+#' @param d A correlation matrix (any symmetric matrix), or raw data (a data
+#'   frame, or a matrix that is not symmetric) to correlate with
+#'   [stats::cor()] using pairwise-complete observations
 #' @param variable_names Vector of names of variables
 #' @param margins Width of margins for labels
 #' @param text_size Size of text
@@ -295,11 +297,11 @@ cor_heat <- function(
                                  missing(heat.pal.values), "heat.pal.values",
                                  "heat_pal_values", "cor_heat()")
 
-  # If d is a correlation matrix
-  if (is.matrix(d)) {
-    if (isSymmetric(d)) {
-      r <- d
-    }
+  # A symmetric matrix is a correlation matrix; anything else (a data frame,
+  # or a matrix that is not symmetric) is raw data to correlate. Symmetry is
+  # judged by the values alone, so a matrix with only column names counts.
+  if (is.matrix(d) && isSymmetric(unname(d))) {
+    r <- d
   } else {
     r <- stats::cor(d, use = "pairwise")
   }
@@ -541,6 +543,8 @@ fetch_lines <- function(url) readLines(url, warn = FALSE)
 #' @param part a vector that should be a subset of the whole
 #' @param whole a vector
 #'
+#' @details Needs the testthat package, which WJSmisc suggests but does not
+#'   install.
 #' @return if successful, an empty vector, if not, an failure message
 #' @export
 #'
@@ -549,6 +553,7 @@ fetch_lines <- function(url) readLines(url, warn = FALSE)
 #'   testthat::test_that("is a subset", expect_subset(1:3, 1:10))
 #' }
 expect_subset <- function(part, whole) {
+  check_package("testthat", "expect_subset()")
   object <- vctrs::vec_set_difference(part, whole)
   act <- testthat::quasi_label(rlang::enquo(object), arg = "object")
 
@@ -1161,10 +1166,7 @@ parallel_analysis <- function(d,
 #' paste_matrix_from_clipboard(digits = 2)
 #' }
 paste_matrix_from_clipboard <- function(digits = 2, as_matrix = TRUE) {
-  if (!requireNamespace("clipr", quietly = TRUE)) {
-    stop("paste_matrix_from_clipboard() needs the clipr package. ",
-         "Install it with install.packages(\"clipr\").", call. = FALSE)
-  }
+  check_package("clipr", "paste_matrix_from_clipboard()")
   code <- matrix_code(clipr::read_clip(), digits = digits,
                       as_matrix = as_matrix)
   rstudioapi::insertText(code)

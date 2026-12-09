@@ -518,3 +518,39 @@ test_that("cor_heat accepts its old argument names", {
              heat_pal_values = c(0, .5, 1), dendrograms = FALSE,
              reorder_vars = FALSE))
 })
+
+test_that("cor_heat correlates raw data and uses correlation matrices as given", {
+  # Record the matrix cor_heat() would draw, without drawing it
+  drawn <- NULL
+  local_mocked_bindings(superheat = function(X, ...) {
+    drawn <<- X
+    invisible(NULL)
+  }, .package = "superheat")
+  d <- mtcars[, c("mpg", "wt", "hp")]
+  expected <- stats::cor(d)
+
+  # A matrix of raw data that is not symmetric used to stop with
+  # "object 'r' not found"
+  cor_heat(as.matrix(d))
+  expect_equal(drawn, expected)
+
+  cor_heat(d)
+  expect_equal(drawn, expected)
+
+  # A correlation matrix is used as given, even with column names only
+  R <- unname(expected)
+  colnames(R) <- colnames(d)
+  cor_heat(R)
+  expect_equal(unname(drawn), unname(expected))
+  expect_equal(colnames(drawn), colnames(d))
+})
+
+# Suggested packages ----
+
+test_that("functions explain when a suggested package is missing", {
+  local_mocked_bindings(has_package = function(pkg) FALSE)
+  expect_error(expect_subset(1:2, 1:3),
+               "expect_subset\\(\\) needs the testthat package")
+  expect_error(paste_matrix_from_clipboard(),
+               "paste_matrix_from_clipboard\\(\\) needs the clipr package")
+})

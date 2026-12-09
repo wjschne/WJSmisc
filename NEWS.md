@@ -47,6 +47,11 @@
 
 ## Bug fixes
 
+* `cor_heat()` correlates a matrix of raw data (one that is not symmetric)
+  instead of stopping with "object 'r' not found", and uses a correlation
+  matrix with only column names as given.
+* `expect_subset()` gives a clear error when testthat is not installed.
+
 * `cor_ellipse()` split by `split_y` alone (without `split_x`) no longer
   fails with "undefined columns selected", and places its split by the
   mean of x rather than the mean of y.

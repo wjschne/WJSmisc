@@ -266,8 +266,11 @@ above them saying what they do, instead of a roxygen block.
 
 **DEP-1: Imports holds only packages used unconditionally by exported
 functions.** A package used by one function, or only for an optional
-feature (clipr for `copy`), goes in Suggests and is checked with
-`requireNamespace()` before use, with an error or a quiet fallback.
+feature (clipr for `copy`), goes in Suggests and is checked before use:
+with `check_package("pkg", "fn()")` (in `R/utils-packages.R`) where the
+function cannot work without it, which gives a clear error and can be
+tested by replacing `has_package()`; or with `requireNamespace()` and a
+quiet fallback where the package is optional (clipr in `availability()`).
 
 **DEP-2: No dependencies outside CRAN** for anything in Imports. A package
 from GitHub (`Remotes:`) may be in Suggests only for vignettes, and the
@@ -392,10 +395,15 @@ Resolved on 2026-12-08: 4–10, by renaming and keeping the old names working
 * 10: `heat.lim`, `heat.pal.values` → `heat_lim`, `heat_pal_values` in
   `cor_heat()`.
 
+Resolved on 2026-12-08: 27 (`expect_subset()` checks for testthat with an
+internal `check_package()` in `R/utils-packages.R`, which
+`paste_matrix_from_clipboard()` now uses for clipr too; tests replace
+`has_package()` to check the error) and 28 (`cor_heat()` uses a symmetric
+matrix as a correlation matrix, judging symmetry by its values alone, and
+correlates anything else, including a matrix that is not symmetric).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 14 | DEP-1 | Imports includes packages used by one function each (`superheat`, `rlist`, `shiny`, `rstudioapi`, `corrr`, `forcats`, `GPArotation`, `htmltools`, `vctrs`, `readr`) | Move to Suggests and check with `requireNamespace()` |
 | 15 | DEP-2 | `superheat` (used by `cor_heat()`) is no longer on CRAN (check); `ggarrow` is in Remotes | Replace superheat with ggplot2 code, or move it to Suggests; keep ggarrow in Suggests for vignettes only |
 | 25 | RET-1 | `p_value_apa()` (and `pvalueAPA()`) takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |
-| 27 | DEP-1 | `expect_subset()` calls testthat, which is only in Suggests, without checking that it is installed | Check with `requireNamespace()` and give a clear error, or move testthat to Imports if `expect_subset()` stays exported |
-| 28 | COND-3 | `cor_heat()` given a matrix that is not symmetric stops with "object 'r' not found", because `r` is set only for symmetric matrices | Treat a non-symmetric matrix as data (`stats::cor(d)`) or give a clear error, and test it |

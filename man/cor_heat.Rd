@@ -22,7 +22,9 @@ cor_heat(
 )
 }
 \arguments{
-\item{d}{Data or correlation matrix}
+\item{d}{A correlation matrix (any symmetric matrix), or raw data (a data
+frame, or a matrix that is not symmetric) to correlate with
+\code{\link[stats:cor]{stats::cor()}} using pairwise-complete observations}
 
 \item{variable_names}{Vector of names of variables}
 

@@ -17,6 +17,10 @@ if successful, an empty vector, if not, an failure message
 \description{
 Test if all the elements of one vector are a subset of another
 }
+\details{
+Needs the testthat package, which WJSmisc suggests but does not
+install.
+}
 \examples{
 if (requireNamespace("testthat", quietly = TRUE)) {
   testthat::test_that("is a subset", expect_subset(1:3, 1:10))

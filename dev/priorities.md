@@ -10,14 +10,14 @@ Last reviewed: 2026-12-06
 - [ ] **cli for conditions?** COND-1 records base `stop()`/`warning()` with `call. = FALSE`, because cli is not a dependency. apa7 uses cli; switching would make messages consistent across the two packages at the cost of one Import (rlang, already imported, would also do).
 - [x] **Rename or keep old names?** Decided 2026-12-08: rename, and keep the old names working with a warning once per session (NAME-5, ARG-7; CONVENTIONS rows 4–10). No removal is scheduled.
 - [ ] **Remove the old names someday?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()` (in `R/renamed.R`) and the old argument names. Nothing forces this; decide only if the warnings or the wrappers become a burden.
-- [ ] **Which README is right?** `README.md` and `README.Rmd` have drifted apart: `README.md` has sections that `README.Rmd` no longer has (e.g., "Formatting numeric values", "Correlations"), so rebuilding `README.md` from `README.Rmd` (found 2026-12-08) would delete them. Decide which content to keep, update `README.Rmd`, then rebuild. Until then `README.md` still shows `plotnorm()`, which works. Note that `devtools::build_readme()` currently fails resolving dependencies (ggarrow); `devtools::load_all()` then `rmarkdown::render("README.Rmd", envir = globalenv())` works.
+- [ ] **Which README is right?** `README.md` and `README.Rmd` have drifted apart: `README.md` has sections that `README.Rmd` no longer has (e.g., "Formatting numeric values", "Correlations"), so rebuilding `README.md` from `README.Rmd` (found 2026-12-08) would delete them. Decide which content to keep, update `README.Rmd`, then rebuild. Until then `README.md` still shows `plotnorm()`, which works. Note that `devtools::build_readme()` currently fails resolving dependencies (ggarrow); `devtools::load_all()` then `rmarkdown::render("README.Rmd", envir = globalenv())` works. Careful: while `README.Rmd` has uncommitted changes, `devtools::check()` re-renders it and overwrites `README.md` and `man/figures/README-*`; restore them with `git checkout -- README.md man/figures` (and delete any new `README-*` figures) until this is decided.
 - [ ] **New backend for `eqn2svg()`?** As of 2026-12-06, math.vercel.app answers scripted requests with a Vercel Security Checkpoint (a JavaScript browser challenge, HTTP 429), so `eqn2svg()` cannot get an SVG from R; it now says so in a clear error. Options: render locally with LaTeX and `dvisvgm` (both come with TinyTeX; no network, but needs a TeX installation), use MathJax through Node (`mathjax-full`, a system dependency), or deprecate `eqn2svg()`. Do not try to get past the challenge.
 - [ ] **Split `R/main.R`?** It holds about 50 functions (about 2,200 lines). Candidate files by family: `R/correlations.R` (`cor_*`, `cor2pcor()`, `tri2cor()`, `lm_matrix()`, `cornames<-`), `R/formatting.R` (`prob_label()`, `p_value_apa()`, `remove_leading_zero()`, `signs_centered()`, `proportion*()`, `str_wrap_equal()`, `snake2subscript()`), `R/plots.R`, `R/latex-svg.R`, `R/geometry.R` (angles and rotation). One file per commit that changes nothing else, listed in `.git-blame-ignore-revs`. If done, update CODE-3.
 
 ## Before the next release
 
 - [ ] Review `dev/CONVENTIONS.md` against the code and decide or fix its open inconsistencies (every release)
-- [ ] Merge `feature/availability` into `master` after the fixes below
+- [x] Merge `feature/availability` into the default branch (done in pull request #2; the fixes below were pushed directly. The default branch was renamed from `master` to `main` on 2026-12-08)
 - [x] Fix the duplicated roxygen block above `availability()` (CONVENTIONS open inconsistency 1) and re-document (done 2026-12-06)
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
 - [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
@@ -27,7 +27,7 @@ Last reviewed: 2026-12-06
 - [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. Still to check: the vignettes, which need ggarrow from GitHub
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
 - [ ] Rebuild README (`README.Rmd`, after the README decision above) and the pkgdown site
-- [ ] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28)
+- [x] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28; done 2026-12-08)
 
 ## Documentation
 
@@ -48,7 +48,7 @@ Last reviewed: 2026-12-06
 - [x] `pdf2svg()`: `system2()` + `shQuote()` + `Sys.which()` check (inconsistency 16; done 2026-12-07)
 - [x] `paste_matrix_from_clipboard()`: return the code invisibly; it also uses `utils::readClipboard()`, which is Windows only (use clipr, already in Suggests) (inconsistency 17; done 2026-12-07)
 - [ ] `pvalueAPA()`: vectorize it, and decide how to round values near .05 (inconsistency 25)
-- [ ] `expect_subset()`: check that testthat is installed (inconsistency 27)
+- [x] `expect_subset()`: check that testthat is installed (inconsistency 27; done 2026-12-08)
 
 ## Dependencies
 
