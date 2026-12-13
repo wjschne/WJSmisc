@@ -135,3 +135,6 @@
   once.
 * `signs_centered()`'s help page says which graphics devices can draw its
   labels; `pdf(encoding = "ISOLatin1")`, which `R CMD check` uses, cannot.
+* The examples no longer give deprecation warnings with current ggplot2 and
+  readr (e.g., `angle2vjust()`'s example uses `border.colour` instead of
+  `label.size`).

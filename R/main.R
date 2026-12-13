@@ -23,7 +23,7 @@
 #'      geom_label(aes(label = LETTERS[1:9],
 #'                     vjust = angle2vjust(text_angle, multiplier = 1.5),
 #'                     hjust = angle2hjust(text_angle, multiplier = 1.5)),
-#'                 label.size = NA,
+#'                 border.colour = NA,
 #'                 label.padding = unit(1, "mm")) +
 #'   scale_x_continuous(expression(theta),
 #'                      breaks = seq(0,2*pi, length.out = 9),
