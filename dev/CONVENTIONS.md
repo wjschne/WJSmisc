@@ -284,7 +284,14 @@ vignette must still build without it.
 
 **DEP-3: System programs** (pdf2svg, LaTeX) are found with `Sys.which()`
 and give a clear error if missing. Use `system2()`, not the Windows-only
-`shell()`.
+`shell()`; it quotes the program's path itself, so do not wrap it in
+`shQuote()` (that quotes it twice on Windows). `eqn2svg()` finds programs
+with `check_program()`, which tests can make fail by replacing
+`program_path()`, and runs them in a temporary folder that it deletes.
+Examples that need a program run only when `Sys.which()` finds it, and
+tests that need one skip when it is missing. (`pdf2svg()` still checks
+inline, with its own message; it can move to `check_program()` once that
+message is not specific to TeX.)
 
 ## NEWS
 

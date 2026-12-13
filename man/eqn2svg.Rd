@@ -2,43 +2,45 @@
 % Please edit documentation in R/main.R
 \name{eqn2svg}
 \alias{eqn2svg}
-\title{Convert a LaTeX math formula to an SVG object (adapted from rich-iannone/eqn2svg)}
+\title{Convert a LaTeX math formula to an SVG object}
 \usage{
 eqn2svg(eqn, preview = TRUE)
 }
 \arguments{
-\item{eqn}{The LaTeX equation text.}
+\item{eqn}{The LaTeX math formula, without dollar signs (e.g.,
+\code{"z = \\\\frac{X - \\\\mu}{\\\\sigma}"}).}
 
 \item{preview}{Should a preview of the formula be shown? By default this is
-\code{TRUE}. The preview needs the htmltools package.
-
-The formula is rendered by the web service at \url{https://math.vercel.app}, so
-an internet connection is needed. If the service is offline, rate-limited,
-or blocks the request, \code{eqn2svg()} gives an error.}
+\code{TRUE}. The preview needs the htmltools package.}
 }
 \value{
-A length 1 character vector containing \verb{<SVG>} tag text.
+A length 1 character vector containing the \verb{<svg>} element.
 }
 \description{
-This function converts a LaTeX math formula to an SVG object. All text in the
-resulting SVG is in the form of SVG \verb{<path>}s. The single-length vector
-is a standalone \verb{<svg>} tag with the following attributes in place:
-\itemize{
-\item xmlns:
-\item width and height: automatically set in \code{ex} units
-\item viewBox: automatically set to provide some padding around the formula
-\item stroke and fill: the stroke width is \code{0} and the fill color is set to
-the \code{currentColor}
+Typesets a LaTeX math formula on this computer and converts it to SVG, with
+every character drawn as an SVG \verb{<path>}, so the result looks the same
+without any fonts installed.
 }
+\details{
+The formula is typeset in display style (\verb{\\displaystyle}) with the
+amsmath and amssymb packages, by \code{latex} (in a \code{standalone} document),
+and converted with \code{dvisvgm --no-fonts --exact-bbox}. Both programs come
+with TinyTeX (\code{tinytex::install_tinytex()}), MiKTeX, and TeX Live, and
+must be on the PATH. Nothing is sent over the internet.
+
+The result is a single \verb{<svg>} element (without an XML declaration) with
+\code{xmlns}, \code{width} and \code{height} in points (pt), a \code{viewBox} fitted to the
+formula, and \code{fill='currentColor'}, so the formula takes the color of
+the text around it.
+
+Earlier versions sent the formula to a web service (math.vercel.app),
+which now blocks requests from R.
 }
 \examples{
-\dontrun{
-# Needs an internet connection and the math.vercel.app service
-# z-score formula
-z_score <-
-  eqn2svg(
-    eqn = r"(z=\frac{X-\mu}{\sigma})",
-    preview = FALSE
-  )
+# Needs latex and dvisvgm (e.g., from TinyTeX)
+if (nzchar(Sys.which("latex")) && nzchar(Sys.which("dvisvgm"))) {
+  # z-score formula
+  z_score <- eqn2svg(r"(z=\frac{X-\mu}{\sigma})", preview = FALSE)
+  cat(substr(z_score, 1, 80))
 }
 }

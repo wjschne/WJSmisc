@@ -82,9 +82,14 @@
   `as.POSIXct()`.
 * `cor_ellipse()` with a single `sd` value (e.g., `sd = 2`) no longer fails;
   the value was copied into `mean` instead of `sd`.
-* `eqn2svg()` URL-encodes the equation and gives a clear error when the
-  rendering service fails or blocks the request. (As of December 2026, the
-  service blocks scripted requests, so `eqn2svg()` cannot render.)
+* `eqn2svg()` works again. The web service it used (math.vercel.app) began
+  blocking requests from R in December 2026, so `eqn2svg()` now typesets the
+  formula on your computer with `latex` and `dvisvgm`, which come with
+  TinyTeX, MiKTeX, and TeX Live, and needs no internet connection. The
+  result is still one `<svg>` element with every character drawn as a path,
+  now in display style with amsmath and amssymb, sized in points, and
+  `fill='currentColor'`. LaTeX errors in `eqn` are reported, and a missing
+  `latex` or `dvisvgm` gives a clear error.
 * `get_quote()`:
   * works on files without cross-references (it used to fail);
   * numbers cross-references with the right labels (`@thm-` gave "Lemma",

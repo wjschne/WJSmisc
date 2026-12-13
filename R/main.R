@@ -554,67 +554,122 @@ df2matrix <- function(d, first_col_is_row_names = TRUE) {
 }
 
 
-#' Convert a LaTeX math formula to an SVG object (adapted from rich-iannone/eqn2svg)
+#' Convert a LaTeX math formula to an SVG object
 #'
-#' This function converts a LaTeX math formula to an SVG object. All text in the
-#' resulting SVG is in the form of SVG `<path>`s. The single-length vector
-#' is a standalone `<svg>` tag with the following attributes in place:
-#' \itemize{
-#' \item xmlns:
-#' \item width and height: automatically set in `ex` units
-#' \item viewBox: automatically set to provide some padding around the formula
-#' \item stroke and fill: the stroke width is `0` and the fill color is set to
-#' the `currentColor`
-#' }
+#' Typesets a LaTeX math formula on this computer and converts it to SVG, with
+#' every character drawn as an SVG `<path>`, so the result looks the same
+#' without any fonts installed.
 #'
-#' @param eqn The LaTeX equation text.
+#' The formula is typeset in display style (`\displaystyle`) with the
+#' amsmath and amssymb packages, by `latex` (in a `standalone` document),
+#' and converted with `dvisvgm --no-fonts --exact-bbox`. Both programs come
+#' with TinyTeX (`tinytex::install_tinytex()`), MiKTeX, and TeX Live, and
+#' must be on the PATH. Nothing is sent over the internet.
+#'
+#' The result is a single `<svg>` element (without an XML declaration) with
+#' `xmlns`, `width` and `height` in points (pt), a `viewBox` fitted to the
+#' formula, and `fill='currentColor'`, so the formula takes the color of
+#' the text around it.
+#'
+#' Earlier versions sent the formula to a web service (math.vercel.app),
+#' which now blocks requests from R.
+#'
+#' @param eqn The LaTeX math formula, without dollar signs (e.g.,
+#'   `"z = \\frac{X - \\mu}{\\sigma}"`).
 #' @param preview Should a preview of the formula be shown? By default this is
 #'   `TRUE`. The preview needs the htmltools package.
 #'
-#' The formula is rendered by the web service at <https://math.vercel.app>, so
-#' an internet connection is needed. If the service is offline, rate-limited,
-#' or blocks the request, `eqn2svg()` gives an error.
-#'
 #' @examples
-#' \dontrun{
-#' # Needs an internet connection and the math.vercel.app service
-#' # z-score formula
-#' z_score <-
-#'   eqn2svg(
-#'     eqn = r"(z=\frac{X-\mu}{\sigma})",
-#'     preview = FALSE
-#'   )
+#' # Needs latex and dvisvgm (e.g., from TinyTeX)
+#' if (nzchar(Sys.which("latex")) && nzchar(Sys.which("dvisvgm"))) {
+#'   # z-score formula
+#'   z_score <- eqn2svg(r"(z=\frac{X-\mu}{\sigma})", preview = FALSE)
+#'   cat(substr(z_score, 1, 80))
 #' }
-#' @return A length 1 character vector containing `<SVG>` tag text.
+#' @return A length 1 character vector containing the `<svg>` element.
 #'
 #' @export
 eqn2svg <- function(eqn,
                     preview = TRUE) {
-
-  base_url <- "https://math.vercel.app?from="
-
-  url <- paste0(base_url, utils::URLencode(eqn, reserved = TRUE))
-
-  svg <- tryCatch(fetch_lines(url),
-                  error = function(e) NULL,
-                  warning = function(w) NULL)
-  if (is.null(svg) || !any(grepl("<svg", svg, fixed = TRUE))) {
-    stop("Could not get an SVG for `eqn` from math.vercel.app. The service ",
-         "may be offline, rate-limited, or blocking automated requests; ",
-         "try again later.", call. = FALSE)
+  if (!is.character(eqn) || length(eqn) != 1 || is.na(eqn)) {
+    stop("`eqn` must be a single string of LaTeX math.", call. = FALSE)
   }
-  svg <- svg[-1:-2]
+  if (isTRUE(preview)) check_package("htmltools", "eqn2svg(preview = TRUE)")
+
+  svg <- latex_to_svg(eqn)
 
   if (isTRUE(preview)) {
-    check_package("htmltools", "eqn2svg(preview = TRUE)")
     svg %>% htmltools::HTML() %>% htmltools::html_print()
   }
 
   svg
 }
 
-# Read the lines at a URL; a function of its own so tests can replace it
-fetch_lines <- function(url) readLines(url, warn = FALSE)
+# Typesetting formulas with latex and dvisvgm ----
+
+# The full path of a program on the PATH, or "" if it is not there; a
+# function of its own so tests can pretend a program is missing
+program_path <- function(program) unname(Sys.which(program))
+
+# Stop with a clear error if a program that `fn` needs is not on the PATH
+check_program <- function(program, fn) {
+  path <- program_path(program)
+  if (!nzchar(path)) {
+    stop(fn, " needs the ", program, " program, which was not found. ",
+         "It comes with TinyTeX (install with tinytex::install_tinytex()), ",
+         "MiKTeX, and TeX Live; make sure it is on the PATH.", call. = FALSE)
+  }
+  path
+}
+
+# Run a program in a folder and return its output lines (with stderr)
+run_program <- function(path, args, dir) {
+  old <- setwd(dir)
+  on.exit(setwd(old), add = TRUE)
+  # system2() quotes `path` itself, so paths with spaces work
+  suppressWarnings(system2(path, args, stdout = TRUE, stderr = TRUE))
+}
+
+# SVG text of a LaTeX math formula, typeset with latex and converted with
+# dvisvgm in a temporary folder
+latex_to_svg <- function(eqn) {
+  latex <- check_program("latex", "eqn2svg()")
+  dvisvgm <- check_program("dvisvgm", "eqn2svg()")
+
+  dir <- tempfile("eqn2svg")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  writeLines(c("\\documentclass[border=1pt]{standalone}",
+               "\\usepackage{amsmath,amssymb}",
+               "\\begin{document}",
+               paste0("$\\displaystyle ", eqn, "$"),
+               "\\end{document}"),
+             file.path(dir, "eqn.tex"), useBytes = TRUE)
+
+  log <- run_program(latex, c("-interaction=nonstopmode", "-halt-on-error",
+                              "eqn.tex"), dir)
+  if (!file.exists(file.path(dir, "eqn.dvi"))) {
+    problem <- grep("^!", log, value = TRUE)
+    if (length(problem) == 0) problem <- "see the LaTeX log"
+    stop("LaTeX could not typeset `eqn`: ",
+         paste(sub("^! *", "", problem), collapse = " "), call. = FALSE)
+  }
+
+  log <- run_program(dvisvgm, c("--no-fonts", "--exact-bbox",
+                                "--output=eqn.svg", "eqn.dvi"), dir)
+  svg_file <- file.path(dir, "eqn.svg")
+  if (!file.exists(svg_file)) {
+    stop("dvisvgm could not convert the typeset formula: ",
+         paste(utils::tail(log, 3), collapse = " "), call. = FALSE)
+  }
+
+  svg <- readLines(svg_file, warn = FALSE, encoding = "UTF-8")
+  # Drop the XML declaration and comments before the <svg> element
+  svg <- svg[seq(grep("<svg", svg, fixed = TRUE)[1], length(svg))]
+  svg <- paste(svg, collapse = "\n")
+  # Paths without their own fill take the color of the surrounding text
+  sub("<svg ", "<svg fill='currentColor' ", svg, fixed = TRUE)
+}
 
 
 

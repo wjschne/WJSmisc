@@ -13,29 +13,45 @@ test_that("expect_subset", {
 
 })
 
-test_that("eqn2svg encodes the equation and returns the svg lines", {
-  requested <- NULL
-  local_mocked_bindings(fetch_lines = function(url) {
-    requested <<- url
-    c("<?xml version=\"1.0\"?>", "<!-- rendered -->",
-      "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"/></svg>")
-  })
-  svg <- eqn2svg(r"(z = \frac{X}{\sigma})", preview = FALSE)
-  expect_equal(requested,
-               "https://math.vercel.app?from=z%20%3D%20%5Cfrac%7BX%7D%7B%5Csigma%7D")
+skip_without_tex <- function() {
+  skip_if_not(nzchar(Sys.which("latex")) && nzchar(Sys.which("dvisvgm")),
+              "latex and dvisvgm are not both installed")
+}
+
+test_that("eqn2svg typesets a formula as one svg element of paths", {
+  skip_without_tex()
+  svg <- eqn2svg(r"(z = \frac{X - \mu}{\sigma})", preview = FALSE)
   expect_length(svg, 1)
-  expect_match(svg, "^<svg")
+  expect_match(svg, "^<svg fill='currentColor' ")
+  expect_match(svg, "</svg>$")
+  expect_match(svg, "<path ", fixed = TRUE)
+  expect_match(svg, "width='[0-9.]+pt' height='[0-9.]+pt'")
+  expect_no_match(svg, "<?xml", fixed = TRUE)
+  # amssymb is loaded
+  expect_match(eqn2svg(r"(\mathbb{R})", preview = FALSE), "^<svg")
+  # Nothing is left in the temporary folder
+  expect_length(list.files(tempdir(), "^eqn2svg"), 0)
 })
 
-test_that("eqn2svg explains when the service gives no svg", {
-  local_mocked_bindings(fetch_lines = function(url) {
-    c("<!DOCTYPE html>", "<title>Vercel Security Checkpoint</title>")
+test_that("eqn2svg explains LaTeX errors and bad input", {
+  skip_without_tex()
+  expect_error(eqn2svg(r"(\frac{x)", preview = FALSE),
+               "LaTeX could not typeset `eqn`")
+  expect_error(eqn2svg(c("x", "y"), preview = FALSE),
+               "`eqn` must be a single string")
+  expect_error(eqn2svg(NA_character_, preview = FALSE),
+               "`eqn` must be a single string")
+})
+
+test_that("eqn2svg explains when latex or dvisvgm is missing", {
+  local_mocked_bindings(program_path = function(program) "")
+  expect_error(eqn2svg("x", preview = FALSE),
+               "eqn2svg\\(\\) needs the latex program")
+  local_mocked_bindings(program_path = function(program) {
+    if (program == "dvisvgm") "" else "latex"
   })
-  expect_error(eqn2svg("x^2", preview = FALSE), "Could not get an SVG")
-  local_mocked_bindings(fetch_lines = function(url) {
-    stop("cannot open the connection")
-  })
-  expect_error(eqn2svg("x^2", preview = FALSE), "Could not get an SVG")
+  expect_error(eqn2svg("x", preview = FALSE),
+               "eqn2svg\\(\\) needs the dvisvgm program")
 })
 
 
@@ -618,7 +634,7 @@ test_that("each package a function needs is checked", {
 
 test_that("eqn2svg's preview needs htmltools; the svg itself does not", {
   local_mocked_bindings(
-    fetch_lines = function(url) c("<?xml?>", "<!-- -->", "<svg></svg>"),
+    latex_to_svg = function(eqn) "<svg></svg>",
     has_package = function(pkg) FALSE)
   expect_error(eqn2svg("x", preview = TRUE),
                "eqn2svg\\(preview = TRUE\\) needs the htmltools package")
