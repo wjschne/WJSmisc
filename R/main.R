@@ -1814,37 +1814,67 @@ pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
 
 #' APA p-value rounding
 #'
-#' @param p probability
+#' Formats p-values in APA style: no leading zero, `digits` decimals for
+#' most values, `max_digits` decimals for small ones, and `"<.001"` (for
+#' `max_digits = 3`) for smaller ones still.
+#'
+#' A p-value that would round to `alpha` with `digits` decimals, or to the
+#' other side of `alpha`, gets `max_digits` decimals, so that the reported
+#' value does not hide which side of `alpha` it is on: with the defaults,
+#' .049 is shown as `".049"` rather than `".05"`, and .052 as `".052"`.
+#' Only values from about .045 to .055 are affected.
+#'
+#' @param p numeric vector of probabilities, from 0 to 1 (`NA` gives `NA`)
 #' @param inline to be used in an inline rmarkdown (default is FALSE)
 #' @param digits decimals shown for most p-values
 #' @param max_digits decimals shown for p-values too small to show with
-#'   `digits`; smaller ones are shown as `"<.001"` (for `max_digits = 3`)
+#'   `digits` (and for those near `alpha`); smaller ones are shown as
+#'   `"<.001"` (for `max_digits = 3`)
+#' @param alpha significance level whose side should not be hidden by
+#'   rounding; `NULL` turns this off
 #'
 #' @details `pvalueAPA()` is the old name of `p_value_apa()`, and
 #'   `mindigits` and `maxdigits` are the old names of `digits` and
 #'   `max_digits`. They still work, with a warning once per session.
-#' @return character
+#' @return A character vector the same length as `p`.
 #' @export
 #'
 #' @examples
 #' p_value_apa(0.01111)
-p_value_apa <- function(p, inline = FALSE, digits = 2, max_digits = 3){
-  mindigits <- digits
-  maxdigits <- max_digits
-  p.round <- ifelse(p > 0.5 * 10 ^ (-1 * mindigits),mindigits,maxdigits)
-  if (p > 0.5 * 10 ^ (-1 * p.round)) {
-    paste0(ifelse(inline,"$p=", ""),
-           sub(pattern = "^0\\.",
-               replacement = ".",
-               formatC(p, p.round, format = "f")),
-           ifelse(inline,"$", ""))
-  } else {
-    paste0(ifelse(inline, "$p<","<"),
-           sub(pattern = "^0\\.",
-               replacement =  ".",
-               formatC(10 ^ (-1 * maxdigits), maxdigits, format = "f")),
-           ifelse(inline,"$",""))
+#' p_value_apa(c(.5, .049, .051, .0004))
+#' p_value_apa(.049, inline = TRUE)
+p_value_apa <- function(p, inline = FALSE, digits = 2, max_digits = 3,
+                        alpha = .05) {
+  if (!is.numeric(p)) {
+    stop("`p` must be numeric.", call. = FALSE)
   }
+  if (any(p < 0 | p > 1, na.rm = TRUE)) {
+    stop("`p` must be between 0 and 1.", call. = FALSE)
+  }
+  if (length(p) == 0) return(character())
+
+  # Decimals: digits, or max_digits for values too small to show with digits
+  decimals <- ifelse(p > 0.5 * 10 ^ (-digits), digits, max_digits)
+  decimals[is.na(decimals)] <- digits
+
+  # Values that would round to alpha, or across it, get max_digits
+  if (!is.null(alpha)) {
+    shown <- rep(NA_real_, length(p))
+    known <- !is.na(p)
+    shown[known] <- as.numeric(formatC(p[known], digits, format = "f"))
+    near <- abs(shown - alpha) < 1e-12 | ((p < alpha) != (shown < alpha))
+    decimals[!is.na(near) & near & decimals == digits] <- max_digits
+  }
+
+  small <- !is.na(p) & p <= 0.5 * 10 ^ (-decimals)
+  value <- mapply(\(x, d) formatC(x, d, format = "f"), p, decimals)
+  bound <- formatC(10 ^ (-max_digits), max_digits, format = "f")
+  out <- ifelse(small,
+                paste0(ifelse(inline, "$p<", "<"), sub("^0\\.", ".", bound)),
+                paste0(ifelse(inline, "$p=", ""), sub("^0\\.", ".", value)))
+  if (inline) out <- paste0(out, "$")
+  out[is.na(p)] <- NA_character_
+  unname(out)
 }
 
 #' Random beta distribution with specified mean and sd

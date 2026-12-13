@@ -2,6 +2,15 @@
 
 ## Breaking changes
 
+* `p_value_apa()` (and its old name, `pvalueAPA()`) no longer hides which
+  side of .05 a p-value is on: a value that would round to .05, or across
+  it, gets three decimals. For example, .049 was `".05"` and is now
+  `".049"`; .052 was `".05"` and is now `".052"`. Only p-values from about
+  .045 to .055 change. A new `alpha` argument sets the level (default .05);
+  `alpha = NULL` gives the old rounding. It also now takes a vector of
+  p-values (`NA` gives `NA`), so it works on a column, and gives an error
+  for values that are not numbers from 0 to 1.
+
 * WJSmisc depends on fewer packages (16 instead of 25). rlist, vctrs,
   corrr, and tidyselect are no longer used. These are now suggested rather
   than installed with WJSmisc, and the functions that need them say so with

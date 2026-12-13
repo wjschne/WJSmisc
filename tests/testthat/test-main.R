@@ -341,6 +341,44 @@ test_that("p_value_apa rounds p-values in APA style", {
   expect_equal(p_value_apa(.0001, inline = TRUE), "$p<.001$")
 })
 
+test_that("p_value_apa takes vectors and keeps NA", {
+  expect_equal(p_value_apa(c(.01111, .5, .0004, NA, 1)),
+               c(".01", ".50", "<.001", NA, "1.00"))
+  expect_equal(p_value_apa(c(.5, .0004), inline = TRUE),
+               c("$p=.50$", "$p<.001$"))
+  expect_equal(p_value_apa(numeric()), character())
+  expect_equal(p_value_apa(NA_real_), NA_character_)
+  # Works in a data frame column
+  d <- data.frame(p = c(.2, .049))
+  d$p_text <- p_value_apa(d$p)
+  expect_equal(d$p_text, c(".20", ".049"))
+})
+
+test_that("p_value_apa does not hide which side of .05 a value is on", {
+  # Rounding to two decimals would give .05, so three are shown
+  expect_equal(p_value_apa(c(.0451, .049, .05, .0504, .052, .0549)),
+               c(".045", ".049", ".050", ".050", ".052", ".055"))
+  # Farther away, two decimals as before
+  expect_equal(p_value_apa(c(.0449, .045, .055, .056, .04, .06)),
+               c(".04", ".04", ".06", ".06", ".04", ".06"))
+  expect_equal(p_value_apa(.049, inline = TRUE), "$p=.049$")
+  # Another alpha, or none
+  expect_equal(p_value_apa(c(.0099, .0102, .049), alpha = .01),
+               c(".010", ".010", ".05"))
+  expect_equal(p_value_apa(.049, alpha = NULL), ".05")
+  # With digits = 3, values that round to .050 get max_digits
+  expect_equal(p_value_apa(c(.0497, .0512), digits = 3, max_digits = 4),
+               c(".0497", ".051"))
+  # The old name gets the same rule
+  expect_equal(suppressWarnings(pvalueAPA(.049)), ".049")
+})
+
+test_that("p_value_apa checks its input", {
+  expect_error(p_value_apa("0.05"), "`p` must be numeric")
+  expect_error(p_value_apa(c(.5, 1.2)), "`p` must be between 0 and 1")
+  expect_error(p_value_apa(-.1), "`p` must be between 0 and 1")
+})
+
 test_that("proportions round toward the nearer bound", {
   expect_equal(proportion_round(c(.01111, .5)), c(.01, .5))
   expect_equal(proportion2percentile(c(.011111, .5, .999)),

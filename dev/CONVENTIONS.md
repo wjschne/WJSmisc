@@ -93,6 +93,7 @@ removing an old name is a decision recorded in `dev/priorities.md`.
 | Mean and *SD* of a normal distribution | `mu`, `sigma` | `0`, `1` |
 | Reliability coefficient | `rxx` | none |
 | Confidence level | `ci` | `.95` |
+| Significance level | `alpha` | `.05` |
 | Angles in degrees rather than radians | `degrees` | `FALSE` |
 | Origin of a 2D rotation or angle | `origin` | `c(0, 0)` |
 | Font family | `font_family` | `"sans"` (`NA` in `skewed_axis()`, which adds to a plot and uses its theme's font) |
@@ -439,7 +440,15 @@ Resolved on 2026-12-08: 14. Imports went from 25 packages to 16:
   oblique rotations, so the help page and example say so.
 * signs is kept in Imports as an exception (recorded under DEP-1).
 
+Resolved on 2026-12-13: 25. `p_value_apa()` takes vectors (`NA` gives
+`NA`; an empty vector gives `character()`), checks that `p` is numeric and
+from 0 to 1, and gains `alpha = .05`: a value that would round to `alpha`
+with `digits` decimals, or to its other side, gets `max_digits` decimals
+(.049 → `".049"`, .052 → `".052"`). Compared with the old function on every
+p from 0 to 1 in steps of .0001 (and several `digits`, `max_digits`, and
+`inline` settings), only values from .0451 to .0549 changed. `alpha = NULL`
+gives the old rounding. Recorded under ARG-2.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 15 | DEP-2 | `ggarrow` is in Remotes (GitHub only), and the vignettes use it | Keep ggarrow in Suggests for vignettes only, and make the vignettes build without it (e.g., chunks with `eval = requireNamespace("ggarrow", quietly = TRUE)`) |
-| 25 | RET-1 | `p_value_apa()` (and `pvalueAPA()`) takes one value only (a vector stops with "the condition has length > 1"), and rounds `.049` to `".05"`, which reads as not significant | Decide: vectorize it; and show three decimals when two would round across .05 (or always when *p* < .1), as APA guidance suggests |

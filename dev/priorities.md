@@ -47,7 +47,7 @@ Last reviewed: 2026-12-06
 - [x] Rewrite `R/main.R` error messages to COND-1/COND-2 (inconsistency 12; done 2026-12-07)
 - [x] `pdf2svg()`: `system2()` + `shQuote()` + `Sys.which()` check (inconsistency 16; done 2026-12-07)
 - [x] `paste_matrix_from_clipboard()`: return the code invisibly; it also uses `utils::readClipboard()`, which is Windows only (use clipr, already in Suggests) (inconsistency 17; done 2026-12-07)
-- [ ] `pvalueAPA()`: vectorize it, and decide how to round values near .05 (inconsistency 25)
+- [x] `pvalueAPA()`: vectorize it, and decide how to round values near .05 (inconsistency 25; done 2026-12-13 in `p_value_apa()`: three decimals when two would round to .05 or across it, `alpha` argument)
 - [x] `expect_subset()`: check that testthat is installed (inconsistency 27; done 2026-12-08)
 
 ## Dependencies
