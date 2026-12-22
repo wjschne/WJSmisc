@@ -16,7 +16,8 @@ cor_text(r, digits = 2, remove_leading_zero = TRUE, remove_diagonal = FALSE)
 \item{remove_diagonal}{If TRUE, remove diagonal of ones}
 }
 \value{
-a matrix of correlations as text
+a matrix of correlations as text, with missing correlations kept as
+\code{NA}
 }
 \description{
 Format text of a correlation matrix

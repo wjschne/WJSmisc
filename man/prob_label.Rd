@@ -27,7 +27,7 @@ prob_label(
 \item{round_zero_one}{Apply rounding to 0 and 1}
 }
 \value{
-character vector
+character vector, with missing values kept as \code{NA}
 }
 \description{
 Format numeric probabilities as text labels

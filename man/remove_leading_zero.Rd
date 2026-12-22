@@ -14,7 +14,7 @@ remove_leading_zero(x, digits = 2, ...)
 \item{...}{Arguments passed to formatC}
 }
 \value{
-vector of characters
+vector of characters, with missing values kept as \code{NA}
 }
 \description{
 Remove leading zero from numbers

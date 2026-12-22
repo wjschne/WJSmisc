@@ -27,7 +27,9 @@ snake2subscript(
 \item{recycle0}{parameter passed to paste0}
 }
 \value{
-a character
+a character vector, with missing values kept as \code{NA}. If \code{collapse}
+is supplied, one string, in which they are written as "NA", as in
+\code{\link[=paste0]{paste0()}}.
 }
 \description{
 Convert snake case to subscript

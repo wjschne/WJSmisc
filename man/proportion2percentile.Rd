@@ -21,7 +21,7 @@ proportion2percentile(
 \item{add_percent_character}{If TRUE, add percent character}
 }
 \value{
-character vector
+character vector, with missing values kept as \code{NA}
 }
 \description{
 Rounds proportions to significant digits both near 0 and 1, then converts to percentiles

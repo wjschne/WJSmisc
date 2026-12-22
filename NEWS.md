@@ -87,6 +87,24 @@
 
 ## Bug fixes
 
+* `plot_loading()` puts each loading under its own factor. By default, it
+  sorted the factor names but not the factors, so when psych reorders the
+  factors (e.g., MR2, MR1, MR3, which can vary from run to run), loadings
+  and factor correlations were shown under the wrong names. **Check figures
+  made with the default names.** The factors are now in psych's order.
+  Names given in `factor_names` are used as before: in the order of the
+  columns of `f$loadings`. The wrong number of names now gives a clear
+  error.
+* `plot_loading()` works for orthogonal rotations (e.g., varimax), showing
+  only the loadings. It used to stop with an error.
+* Missing values stay `NA` in `cor_text()`, `prob_label()`,
+  `proportion_round()`, `proportion2percentile()`, `remove_leading_zero()`,
+  `signs_centered()`, and `snake2subscript()`. Depending on the function, they
+  became text such as "NA%" or stopped with an error.
+* `prob_label()` with `digits` works for negative values.
+* `rotate2dmatrix()` keeps the column names of `x`.
+* `str_wrap_equal()` returns empty text as it is instead of stopping with an
+  error.
 * `parallel_analysis()` no longer gives a tidyselect deprecation warning.
 * `parallel_analysis()` labels the marked point "Last suggested factor". It
   said "Last observed eigenvalue above simulated data", which was often not

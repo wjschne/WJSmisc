@@ -421,7 +421,8 @@ dendrogram_segments <- function(hc) {
 #' @param digits Number of digits to round
 #' @param remove_leading_zero If TRUE, remove leading zero from all correlations
 #' @param remove_diagonal If TRUE, remove diagonal of ones
-#' @return a matrix of correlations as text
+#' @return a matrix of correlations as text, with missing correlations kept as
+#'   `NA`
 #'
 #' @examples
 #' tri2cor(.5, LETTERS[1:2]) |>
@@ -431,10 +432,12 @@ cor_text <- function(
     digits = 2,
     remove_leading_zero = TRUE,
     remove_diagonal = FALSE) {
+  # NA alone is logical, which formatC() cannot format as a number
+  if (all(is.na(r))) storage.mode(r) <- "double"
   rho <- formatC(r, digits = digits, format = "f")
 
   if (remove_leading_zero) {
-    space_replace <- ifelse(any(r < 0)," ","")
+    space_replace <- ifelse(any(r < 0, na.rm = TRUE)," ","")
     rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^0", replacement = space_replace)
     rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^-0", replacement = "-")
   }
@@ -444,6 +447,10 @@ cor_text <- function(
   } else {
     diag(rho) <- "1"
   }
+  # formatC() writes missing values as "NA"
+  is_missing <- is.na(r)
+  if (remove_diagonal) diag(is_missing) <- FALSE
+  rho[is_missing] <- NA
   rho
 }
 
@@ -1586,15 +1593,17 @@ plot_norm <- function(x = 0,
 #' @param font_family Name of font
 #' @param text_size Size of font
 #' @param loading_text_size size of loading font,
-#' @param factor_names names of the factors
+#' @param factor_names names of the factors, in the order of the columns of
+#'   `f$loadings` (which psych may reorder, e.g., MR2, MR1, MR3). By default,
+#'   the names of those columns.
 #' @param nudge_loadings nudge loadings on x dimension
 #' @param font_size Old name of `text_size`; still works, with a warning once
 #'   per session.
 #' @details Needs the forcats package. Oblique rotations in [psych::fa()]
 #'   (including its default, oblimin) need the GPArotation package.
-#' @return For a one-factor model, a ggplot object of the loadings. For more
-#'   factors, a patchwork object with the loadings above the factor
-#'   correlations.
+#' @return For a model with one factor or an orthogonal rotation (e.g.,
+#'   varimax), a ggplot object of the loadings. For correlated factors, a
+#'   patchwork object with the loadings above the factor correlations.
 #' @import patchwork
 #' @import ggplot2
 #' @importFrom rlang .data
@@ -1608,7 +1617,7 @@ plot_loading <- function(f,
                          font_family = "sans",
                          text_size = 14,
                          loading_text_size = text_size * .8,
-                         factor_names = sort(colnames(f$loadings)),
+                         factor_names = colnames(f$loadings),
                          nudge_loadings = 0.05,
                          font_size) {
   # Set before loading_text_size's default is used, which depends on it
@@ -1616,12 +1625,16 @@ plot_loading <- function(f,
                            "font_size", "text_size", "plot_loading()")
   font_size <- text_size
   check_package("forcats", "plot_loading()")
-  factor_names <- stringr::str_replace_all(factor_names, "_", "\n")
 
+  # Name the columns before factor_names' default is used, which reads them
   if (is.null(colnames(f$loadings))) {
     colnames(f$loadings) <- paste0("f", seq(1, ncol(f$loadings)))
-    if (is.null(factor_names)) factor_names <- colnames(f$loadings)
   }
+  if (length(factor_names) != ncol(f$loadings)) {
+    stop("`factor_names` must have ", ncol(f$loadings), " names, one for each ",
+         "factor, not ", length(factor_names), ".", call. = FALSE)
+  }
+  factor_names <- stringr::str_replace_all(factor_names, "_", "\n")
 
   d_factor_names <- tibble::tibble(Factor = colnames(f$loadings),
                                    Factor_labels = factor_names) %>%
@@ -1651,7 +1664,8 @@ plot_loading <- function(f,
     theme(legend.position = "none", panel.grid = element_blank(), plot.title = element_text(family = font_family, size = font_size)) +
     ggtitle(paste0("Factor Loadings", ifelse(any(abs(f$loadings) > 1), " (Heywood case detected)","")))
 
-  if (f$factors == 1) p1 else {
+  # Orthogonal rotations have no factor correlations to show
+  if (f$factors == 1 || is.null(f$Phi)) p1 else {
     # Factor correlations, one row per factor
     phi <- f$Phi
     diag(phi) <- 1
@@ -1700,7 +1714,7 @@ plot_loading <- function(f,
 #' @param remove_leading_zero Removes leading zero from probability
 #' @param round_zero_one Apply rounding to 0 and 1
 #'
-#' @return character vector
+#' @return character vector, with missing values kept as `NA`
 #' @export
 #'
 #' @examples
@@ -1711,15 +1725,21 @@ prob_label <- function(p,
                        max_digits = NULL,
                        remove_leading_zero = TRUE,
                        round_zero_one = TRUE) {
+  # NA alone is logical, which cannot be formatted as a number
+  if (all(is.na(p))) storage.mode(p) <- "double"
   if (is.null(digits)) {
     l <- scales::number(p, accuracy = accuracy)
   } else {
-    sig_digits <- abs(ceiling(log10(p + p / 1000000000)) - digits)
-    pgt99 <- p > 0.99
-    sig_digits[pgt99] <- abs(ceiling(log10(1 - p[pgt99])) - digits + 1)
-    sig_digits[ceiling(log10(p)) == log10(p) & (-log10(p) >= digits)] <- sig_digits[ceiling(log10(p)) == log10(p) & (-log10(p) >= digits)] - 1
-    sig_digits[is.infinite(sig_digits)] <- 0
-    sig_digits[is.nan(sig_digits)] <- 0
+    # Negative values get as many digits as positive ones
+    p_abs <- abs(p)
+    sig_digits <- abs(ceiling(log10(p_abs + p_abs / 1000000000)) - digits)
+    # which() leaves out missing values, which cannot be used to assign
+    pgt99 <- which(p_abs > 0.99)
+    sig_digits[pgt99] <- abs(ceiling(log10(1 - p_abs[pgt99])) - digits + 1)
+    power10 <- which(ceiling(log10(p_abs)) == log10(p_abs) &
+                       -log10(p_abs) >= digits)
+    sig_digits[power10] <- sig_digits[power10] - 1
+    sig_digits[!is.finite(sig_digits)] <- 0
     l <- purrr::map2_chr(p,
                          sig_digits,
                          formatC,
@@ -1749,6 +1769,7 @@ prob_label <- function(p,
 
   l <- sub(pattern = "-", replacement = "\u2212", x = l)
   Encoding(l) <- "UTF-8"
+  l[is.na(p)] <- NA
 
   dim(l) <- dim(p)
   l
@@ -1763,7 +1784,7 @@ prob_label <- function(p,
 #' @param remove_leading_zero If TRUE, remove leading zero
 #' @param add_percent_character If TRUE, add percent character
 #'
-#' @return character vector
+#' @return character vector, with missing values kept as `NA`
 #' @export
 #'
 #' @examples
@@ -1781,8 +1802,9 @@ proportion2percentile <- function(p,
     p1 <- paste0(p1,"%")
   }
 
-  stringr::str_remove_all(p1, " ")
-
+  p1 <- stringr::str_remove_all(p1, " ")
+  p1[is.na(p)] <- NA
+  p1
 }
 
 #' Rounds proportions to significant digits both near 0 and 1
@@ -1799,8 +1821,11 @@ proportion_round <- function(p, digits = 2) {
   p1 <- round(p, digits)
   lower_limit <- 0.95 * 10 ^ (-1 * digits)
   upper_limit <- 1 - lower_limit
-  p1[p > upper_limit & p <= 1] <- 1 - signif(1 - p[p > upper_limit & p <= 1], digits - 1)
-  p1[p < lower_limit & p >= 0] <- signif(p[p < lower_limit & p >= 0], digits - 1)
+  # which() leaves out missing values, which cannot be used to assign
+  high <- which(p > upper_limit & p <= 1)
+  low <- which(p < lower_limit & p >= 0)
+  p1[high] <- 1 - signif(1 - p[high], digits - 1)
+  p1[low] <- signif(p[low], digits - 1)
   p1
 }
 
@@ -1934,14 +1959,18 @@ rbeta_ms <- function(n = 1,
 #' @param x vector of  numbers
 #' @param digits rounding digits
 #' @param ... Arguments passed to formatC
-#' @return vector of characters
+#' @return vector of characters, with missing values kept as `NA`
 #' @export
 #'
 #' @examples
 #' remove_leading_zero(c(0.5,-0.2))
 remove_leading_zero <- function(x, digits = 2, ...) {
-  x <- formatC(x, digits, format = "f", ...)
-  sub("^-0","-", sub("^0","",x))
+  # NA alone is logical, which formatC() cannot format as a number
+  if (all(is.na(x))) storage.mode(x) <- "double"
+  l <- formatC(x, digits, format = "f", ...)
+  l <- sub("^-0","-", sub("^0","",l))
+  l[is.na(x)] <- NA
+  l
 }
 
 #' Rotate a 2-column matrix
@@ -1952,7 +1981,7 @@ remove_leading_zero <- function(x, digits = 2, ...) {
 #' @param origin point of rotation
 #'
 #'
-#' @return a rotated 2-column matrix
+#' @return a rotated 2-column matrix, with the row and column names of `x`
 #' @export
 #'
 #' @examples
@@ -2000,11 +2029,13 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 
   # https://www.wikiwand.com/en/Rotation_matrix
 
-  ((x - origin) %*%  matrix(c(cos(theta),
-                              -sin(theta),
-                              sin(theta),
-                              cos(theta)),
-                            nrow = 2, ncol = 2)) + origin
+  rotated <- ((x - origin) %*%  matrix(c(cos(theta),
+                                         -sin(theta),
+                                         sin(theta),
+                                         cos(theta)),
+                                       nrow = 2, ncol = 2)) + origin
+  dimnames(rotated) <- dimnames(x)
+  rotated
 }
 
 
@@ -2023,7 +2054,8 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 #' characters, such as `pdf(encoding = "ISOLatin1")`, cannot draw them. The
 #' default devices, [grDevices::cairo_pdf()], and the ragg devices can.
 #'
-#' @return a vector of numbers converted to characters
+#' @return a vector of numbers converted to characters, with missing values
+#'   kept as `NA`
 #' @export
 #'
 #' @examples
@@ -2039,8 +2071,11 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 #'     scale_x_continuous(labels = signs_centered))
 #' }
 signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
+  # NA alone is logical, which signs() does not accept
+  if (all(is.na(x))) storage.mode(x) <- "double"
   x_new <- paste0(signs::signs(x, ...), ifelse(x < 0, space, ""))
   Encoding(x_new) <- encoding
+  x_new[is.na(x)] <- NA
   x_new
 }
 
@@ -2096,7 +2131,6 @@ skewed_axis <- function(theta,
 
   d_ticks <- cbind(x = ticks, y = mu) %>%
     rotate2dmatrix(theta, origin = c(mu, mu)) %>%
-    `colnames<-`(c("x", "y")) %>%
     tibble::as_tibble()
 
   p <- geom_line(data = d_ticks,
@@ -2105,12 +2139,10 @@ skewed_axis <- function(theta,
                  color = color)
 
   u_ticks <- cbind(x = ticks, y = mu + tick_height * sigma) %>%
-    rotate2dmatrix(theta, origin = c(mu, mu)) %>%
-    `colnames<-`(c("x", "y"))
+    rotate2dmatrix(theta, origin = c(mu, mu))
 
-  l_ticks <- cbind(ticks, mu - tick_height * sigma) %>%
-    rotate2dmatrix(theta, origin = c(mu, mu)) %>%
-    `colnames<-`(c("xend", "yend"))
+  l_ticks <- cbind(xend = ticks, yend = mu - tick_height * sigma) %>%
+    rotate2dmatrix(theta, origin = c(mu, mu))
 
   d_tick_lines <- dplyr::bind_cols(u_ticks, l_ticks)
 
@@ -2145,7 +2177,6 @@ skewed_axis <- function(theta,
 
     d_labels <- cbind(x = tick_labels, y = mu) %>%
       rotate2dmatrix(theta, origin = c(mu, mu)) %>%
-      `colnames<-`(c("x", "y")) %>%
       tibble::as_tibble() |>
       dplyr::mutate(tick_labels = tick_labels)
 
@@ -2182,7 +2213,9 @@ skewed_axis <- function(theta,
 #' @param collapse character parameter passed to paste0
 #' @param recycle0 parameter passed to paste0
 #'
-#' @return a character
+#' @return a character vector, with missing values kept as `NA`. If `collapse`
+#'   is supplied, one string, in which they are written as "NA", as in
+#'   [paste0()].
 #' @export
 #'
 #' @examples
@@ -2199,7 +2232,9 @@ snake2subscript <- function(x,
                 paste0(stringr::str_replace(x, stringr::fixed(sep), prefix),
                        suffix),
                 x)
-  paste0(out, collapse = collapse, recycle0 = recycle0)
+  out <- paste0(out, collapse = collapse, recycle0 = recycle0)
+  if (is.null(collapse)) out[is.na(x)] <- NA
+  out
 }
 
 #' Wrap sentence strings into lines of roughly equal width
@@ -2208,7 +2243,7 @@ snake2subscript <- function(x,
 #' @param max_width the maximum number of characters in a line (unless a word is longer than `max_width`)
 #' @param sep character string that separates text lines
 #'
-#' @return a character vector
+#' @return a character vector, with missing values kept as `NA`
 #' @export
 #'
 #' @examples
@@ -2249,8 +2284,8 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
     # Remove any line breaks and allow lines to break at forward slashes
     xi <- stringr::str_replace(xi, "\n", " ") |>
       stringr::str_replace("/", "/ ")
-    # Number of lines likely needed
-    k <- ceiling(xlen / max_width)
+    # Number of lines likely needed (at least 1, even for empty text)
+    k <- max(1, ceiling(xlen / max_width))
     # Optimal line length
     preferred_width <- xlen / k
     # Split text into words

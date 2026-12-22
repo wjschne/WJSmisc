@@ -9,7 +9,7 @@ plot_loading(
   font_family = "sans",
   text_size = 14,
   loading_text_size = text_size * 0.8,
-  factor_names = sort(colnames(f$loadings)),
+  factor_names = colnames(f$loadings),
   nudge_loadings = 0.05,
   font_size
 )
@@ -23,7 +23,9 @@ plot_loading(
 
 \item{loading_text_size}{size of loading font,}
 
-\item{factor_names}{names of the factors}
+\item{factor_names}{names of the factors, in the order of the columns of
+\code{f$loadings} (which psych may reorder, e.g., MR2, MR1, MR3). By default,
+the names of those columns.}
 
 \item{nudge_loadings}{nudge loadings on x dimension}
 
@@ -31,9 +33,9 @@ plot_loading(
 per session.}
 }
 \value{
-For a one-factor model, a ggplot object of the loadings. For more
-factors, a patchwork object with the loadings above the factor
-correlations.
+For a model with one factor or an orthogonal rotation (e.g.,
+varimax), a ggplot object of the loadings. For correlated factors, a
+patchwork object with the loadings above the factor correlations.
 }
 \description{
 Create a plot of factor loadings

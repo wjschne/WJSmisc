@@ -16,7 +16,7 @@ rotate2dmatrix(x, theta, degrees = FALSE, origin = c(0, 0))
 \item{origin}{point of rotation}
 }
 \value{
-a rotated 2-column matrix
+a rotated 2-column matrix, with the row and column names of \code{x}
 }
 \description{
 Rotate a 2-column matrix

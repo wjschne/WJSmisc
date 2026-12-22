@@ -16,7 +16,8 @@ signs_centered(x, space = " ", encoding = "UTF-8", ...)
 \item{...}{parameters passed to signs:signs}
 }
 \value{
-a vector of numbers converted to characters
+a vector of numbers converted to characters, with missing values
+kept as \code{NA}
 }
 \description{
 A wrapper function for the signs::signs function. It adds a space to the right side of negative numbers so that it appear as if the minus sign does not affect the number's centering.

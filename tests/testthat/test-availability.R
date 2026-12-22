@@ -194,3 +194,89 @@ test_that("defaults come from the WJSmisc.availability.* options", {
   defaults <- lapply(formals(availability_check)[c("calendar", "tz")], eval)
   expect_equal(defaults, settings[c("calendar", "tz")])
 })
+
+test_that("secret links are never shown in full", {
+  secret <- "S3CRET"
+  links <- paste0(c("https://example.com/S3CRET",
+                    "https://example.com/S3CRET.ics",
+                    "https://example.com/feed/calendar.ics?token=S3CRET",
+                    "https://example.com?key=S3CRET/x",
+                    "https://me:S3CRET@example.com/calendar.ics#S3CRET",
+                    "webcal://example.com/private-S3CRET/basic.ics",
+                    "HTTPS://example.com/S3CRET/calendar.ics",
+                    "example.com/private-S3CRET/basic.ics?token=S3CRET"))
+  masked <- vapply(links, mask_link, "", USE.NAMES = FALSE)
+  expect_false(any(grepl(secret, masked)))
+  # The site and common file names are still shown
+  expect_equal(masked[3], "https://example.com/.../calendar.ics")
+  expect_equal(masked[1], "https://example.com/...")
+
+  # Nor in the reason R gives, where webcal links have become https
+  reason <- "cannot open URL 'https://example.com/private-S3CRET/basic.ics'"
+  expect_equal(mask_text(reason, links[6]),
+               "cannot open URL 'https://example.com/.../basic.ics'")
+
+  # Nor in the errors themselves (nothing listens on port 1)
+  link <- "http://127.0.0.1:1/private-S3CRET/basic.ics?token=S3CRET"
+  for (f in list(function() availability(link, copy = FALSE),
+                 function() availability_check(link))) {
+    message <- conditionMessage(expect_error(f(), "Could not read"))
+    expect_no_match(message, secret)
+    expect_match(message, "127.0.0.1:1/.../basic.ics", fixed = TRUE)
+  }
+  folder <- withr::local_tempdir(pattern = "S3CRET")
+  page <- file.path(folder, "page.html")
+  writeLines("<html></html>", page)
+  message <- conditionMessage(expect_error(availability(page, copy = FALSE)))
+  expect_no_match(message, secret)
+  expect_match(message, "page.html", fixed = TRUE)
+})
+
+test_that("availability explains settings it cannot use", {
+  run <- function(...) {
+    availability(ics, start_date = "2026-10-16", copy = FALSE, ...)
+  }
+  # Each of these used to be ignored or misread without a warning
+  for (protect in list("noon", "12-13", "13:00-12:00", "12:00", NA,
+                       c("12:00-13:00", "25:00-26:00"))) {
+    expect_error(run(protect = protect), "`protect` must give a start")
+  }
+  for (hours in list(c("9", "5"), c("17:00", "09:00"), c("9am", "5pm"))) {
+    expect_error(run(work_hours = hours), "`work_hours` must give a start")
+  }
+  expect_error(run(work_hours = "09:00"), "`work_hours` must have 2 times")
+  for (days in list(0, -1, 2.5, NA, "3", 1:2)) {
+    expect_error(run(days = days), "`days` must be one whole number")
+    expect_error(availability_check(ics, days = days),
+                 "`days` must be one whole number")
+  }
+  expect_error(run(round_to = 0), "`round_to` must be one number, 1 or more")
+  expect_error(run(buffer = -5), "`buffer` must be one number, 0 or more")
+
+  # Forms that already worked still do
+  expected <- avail_lines(days = 2, start_date = "2026-10-16",
+                          protect = "12:00-13:00")
+  expect_equal(avail_lines(days = 2, start_date = "2026-10-16",
+                           work_hours = c("9:00", "17:00"),
+                           protect = "12:00 - 13:00"), expected)
+  expect_no_error(avail_lines(work_hours = c("00:00", "24:00"),
+                              protect = character()))
+})
+
+test_that("the time-zone note fits the dates listed, not today", {
+  note <- function(start_date, days = 1, tz = "Europe/London") {
+    text <- NULL
+    utils::capture.output(
+      text <- suppressWarnings(
+        availability(ics, start_date = start_date, days = days, tz = tz,
+                     copy = FALSE)))
+    sub(".*\\(All times (.*)\\)$", "\\1", text)
+  }
+  expect_equal(note("2027-07-05"), "BST")
+  expect_equal(note("2027-01-04"), "GMT")
+  # British clocks change on Sunday, March 28, 2027. From Saturday, the first
+  # day listed is Monday; from Friday, the days are on both sides.
+  expect_equal(note("2027-03-27"), "BST")
+  expect_equal(note("2027-03-26", days = 2), "GMT/BST")
+  expect_equal(note("2027-07-05", tz = "America/New_York"), "Eastern")
+})

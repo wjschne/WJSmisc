@@ -40,18 +40,21 @@ default_calendar <- function() {
 #'
 #' @param calendar Path(s) or URL(s) to .ics files. Several calendars are merged.
 #' @param days Number of workdays to list.
-#' @param work_hours Start and end of the workday, "HH:MM".
+#' @param work_hours Start and end of the workday, as 24-hour "HH:MM" times.
 #' @param min_minutes Shortest open slot worth offering.
 #' @param buffer Minutes of padding to keep before and after each meeting.
 #' @param notice Minimum minutes from now before a slot can start (today only).
 #' @param round_to Snap slot edges to this many minutes (e.g., 15 or 30).
-#' @param protect Daily times never to offer, e.g. `c("12:00-13:00")`.
+#' @param protect Daily times never to offer, as 24-hour times, e.g.
+#'   `c("12:00-13:00", "16:30-17:00")`; `NULL` protects none.
 #' @param skip_dates Dates to leave out entirely (e.g., travel days).
 #' @param weekends Include Saturday and Sunday?
 #' @param start_date First date to consider.
 #' @param tentative_busy Treat "tentative" meetings as busy?
 #' @param tz Time zone in which to report times.
-#' @param tz_label Text for the time-zone note; `NULL` to omit.
+#' @param tz_label Text for the time-zone note; `NULL` to omit. By default, the
+#'   name of the time zone on the dates reported, such as "Eastern" or "BST"
+#'   ("GMT/BST" if the clocks change between them).
 #' @param show_full_days List days with no openings as "No availability"?
 #' @param copy Copy the result to the clipboard (requires the clipr package)?
 #' @return The text, invisibly.
@@ -78,7 +81,7 @@ availability <- function(
     start_date = Sys.Date(),
     tentative_busy = TRUE,
     tz = getOption("WJSmisc.availability.tz", Sys.timezone()),
-    tz_label = default_tz_label(tz),
+    tz_label = default_tz_label(tz, dates),
     show_full_days = FALSE,
     copy = interactive()) {
   if (is.null(calendar)) {
@@ -86,6 +89,21 @@ availability <- function(
          "options(WJSmisc.availability.calendar = ...), or set the ",
          "AVAILABILITY_CALENDAR environment variable.", call. = FALSE)
   }
+  check_number(days, "days", at_least = 1, whole = TRUE)
+  check_number(min_minutes, "min_minutes")
+  check_number(buffer, "buffer")
+  check_number(notice, "notice")
+  check_number(round_to, "round_to", at_least = 1)
+  if (length(work_hours) != 2) {
+    stop("`work_hours` must have 2 times, the start and end of the workday, ",
+         "such as c(\"09:00\", \"17:00\").", call. = FALSE)
+  }
+  check_time_range(work_hours, "work_hours", "c(\"09:00\", \"17:00\")")
+  for (p in protect) {
+    check_time_range(strsplit(as.character(p), "-", fixed = TRUE)[[1]],
+                     "protect", "\"12:00-13:00\"")
+  }
+
   now <- current_time()
   start_date <- as.Date(start_date)
   skip_dates <- as.Date(skip_dates)
@@ -172,6 +190,7 @@ availability_check <- function(
     stop("No calendar found. Set the AVAILABILITY_CALENDAR environment ",
          "variable or options(WJSmisc.availability.calendar = ...).", call. = FALSE)
   }
+  check_number(days, "days", at_least = 1, whole = TRUE)
   start_date <- as.Date(start_date)
   win_start <- as.POSIXct(format(start_date), tz = tz)
   win_end <- as.POSIXct(format(start_date + days), tz = tz)
@@ -255,10 +274,60 @@ availability_check <- function(
   invisible(out)
 }
 
-# Shorten a calendar link so it can be shared without exposing the secret part
+# ---- Checking settings ----
+
+# Stop unless `x`, the argument called `name`, is one number that is large
+# enough
+check_number <- function(x, name, at_least = 0, whole = FALSE) {
+  ok <- is.numeric(x) && length(x) == 1 && is.finite(x) && x >= at_least &&
+    (!whole || x == round(x))
+  if (!ok) {
+    stop("`", name, "` must be one ", if (whole) "whole ", "number, ",
+         at_least, " or more.", call. = FALSE)
+  }
+}
+
+# Stop unless `x`, from the argument called `name`, is a start and a later
+# end, as "HH:MM"
+check_time_range <- function(x, name, example) {
+  x <- trimws(x)
+  ok <- length(x) == 2 &&
+    all(grepl("^(([01]?[0-9]|2[0-3]):[0-5][0-9]|24:00)$", x))
+  if (ok) {
+    minutes <- vapply(strsplit(x, ":", fixed = TRUE),
+                      function(hm) sum(as.numeric(hm) * c(60, 1)), numeric(1))
+    ok <- minutes[1] < minutes[2]
+  }
+  if (!ok) {
+    stop("`", name, "` must give a start and a later end as 24-hour \"HH:MM\" ",
+         "times, such as ", example, ".", call. = FALSE)
+  }
+}
+
+# ---- Hiding secret links ----
+
+# Shorten a calendar link so it can be shared without exposing the secret
+# part. Any part of the path or query can be secret, so only the site and
+# common file names are kept; for a file, only its name.
 mask_link <- function(x) {
-  if (!grepl("^(https?|webcal)://", x)) return(basename(x))
-  sub("^((https?|webcal)://[^/]+/).*?([^/]*)$", "\\1.../\\3", x, perl = TRUE)
+  if (!grepl("^[a-z][a-z0-9+.-]*://", x, ignore.case = TRUE)) {
+    return(basename(sub("[?].*$", "", x)))
+  }
+  site <- sub("^([^:]+://)([^/?#]*@)?([^/?#]*).*$", "\\1\\3", x)
+  file <- basename(sub("[?#].*$", "", x))
+  known <- grepl("^(basic|calendar|reachcalendar)[.](ics|html)$", file,
+                 ignore.case = TRUE)
+  paste0(site, "/...", if (known) paste0("/", file))
+}
+
+# Shorten every link in a message from R, and the path or link `source`
+mask_text <- function(text, source) {
+  text <- gsub(source, mask_link(source), text, fixed = TRUE)
+  links <- gregexpr("[A-Za-z][A-Za-z0-9+.-]*://[^[:space:]'\"]+", text)
+  regmatches(text, links) <- lapply(
+    regmatches(text, links),
+    function(link) vapply(link, mask_link, "", USE.NAMES = FALSE))
+  text
 }
 
 # ---- Free-time computation ---------------------------------------------------
@@ -323,11 +392,15 @@ format_range <- function(a, b) {
   }
 }
 
-default_tz_label <- function(tz) {
+# Name `tz` as it is called on `dates`. A zone without a year-round name can
+# have two, if the clocks change between the dates.
+default_tz_label <- function(tz, dates) {
   labels <- c("America/New_York" = "Eastern", "America/Chicago" = "Central",
               "America/Denver" = "Mountain", "America/Phoenix" = "Mountain (AZ)",
               "America/Los_Angeles" = "Pacific")
-  if (tz %in% names(labels)) labels[[tz]] else format(Sys.time(), "%Z", tz = tz)
+  if (tz %in% names(labels)) return(labels[[tz]])
+  noon <- as.POSIXct(paste(dates, "12:00"), tz = tz)
+  paste(unique(format(noon, "%Z")), collapse = "/")
 }
 
 # ---- ICS parsing -------------------------------------------------------------
@@ -352,7 +425,7 @@ read_ics <- function(source) {
     error = function(e) fail_read(source, reason %||% conditionMessage(e))
   )
   if (!any(raw == "BEGIN:VCALENDAR" | startsWith(raw, "BEGIN:VCALENDAR"))) {
-    stop("This does not look like an .ics calendar:\n  ", source,
+    stop("This does not look like an .ics calendar:\n  ", mask_link(source),
          "\nIf it is a published Outlook link, use the ICS link, not the HTML one.",
          call. = FALSE)
   }
@@ -418,14 +491,15 @@ read_ics <- function(source) {
   events
 }
 
+# Stop because a calendar could not be read, without showing its full link
 fail_read <- function(source, reason) {
   hint <- if (grepl("...", source, fixed = TRUE)) {
     "The link contains '...', so it looks like a placeholder. "
   } else {
     ""
   }
-  stop("Could not read the calendar:\n  ", source,
-       "\nReason: ", reason, "\n", hint,
+  stop("Could not read the calendar:\n  ", mask_link(source),
+       "\nReason: ", mask_text(reason, source), "\n", hint,
        "Check that it is the full .ics link (or an existing file path).",
        call. = FALSE)
 }

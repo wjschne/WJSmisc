@@ -487,6 +487,43 @@ test_that("plot_loading returns a ggplot for one factor and a patchwork for more
   expect_s3_class(plot_loading(f2), "patchwork")
 })
 
+test_that("plot_loading puts each loading under its own factor", {
+  skip_if_not_installed("GPArotation")
+  skip_if_not_installed("forcats")
+  f <- psych::fa(psych::bfi[, 1:25], nfactors = 3)
+  # psych's order of MR1, MR2, and MR3 varies from run to run, so use names
+  # that are never in alphabetical order
+  factors <- c("MR2", "MR3", "MR1")
+  colnames(f$loadings) <- factors
+  dimnames(f$Phi) <- list(factors, factors)
+
+  p <- plot_loading(f)
+  shown <- p[[1]]$data
+  expect_equal(as.character(shown$Factor_labels), shown$Factor)
+  expect_equal(shown$Loadings,
+               unclass(f$loadings)[cbind(as.character(shown$Test),
+                                         as.character(shown$Factor_labels))])
+  phi <- p[[2]]$data
+  expect_equal(phi$r, unname(f$Phi[cbind(as.character(phi$Factor_col),
+                                         as.character(phi$Factor_row))]))
+
+  # New names go with the columns in psych's order
+  named <- plot_loading(f, factor_names = c("one", "two", "three"))[[1]]$data
+  expect_equal(as.character(named$Factor_labels),
+               c("one", "two", "three")[match(named$Factor, factors)])
+  expect_error(plot_loading(f, factor_names = "one"),
+               "`factor_names` must have 3 names")
+})
+
+test_that("plot_loading shows only loadings for an orthogonal rotation", {
+  skip_if_not_installed("forcats")
+  f <- psych::fa(psych::bfi[, 1:10], nfactors = 2, rotate = "varimax")
+  p <- plot_loading(f)
+  expect_s3_class(p, "ggplot")
+  expect_false(inherits(p, "patchwork"))
+  expect_setequal(p$data$Factor, colnames(f$loadings))
+})
+
 test_that("cor_ellipse splits by y alone, and moving the means moves it", {
   # Splitting by y alone used to fail ("undefined columns selected")
   a <- cor_ellipse(.5, split_y = 0, n_points = 101)
@@ -779,4 +816,57 @@ test_that("parallel_analysis uses its colors and font and passes on arguments", 
   R <- stats::cor(d, use = "pairwise")
   x <- both_analyses(R, n.obs = 400)
   expect_equal(eigenvalues(x$plot, "Simulated Data"), x$pa$fa.sim)
+})
+
+test_that("formatters keep NA as NA", {
+  x <- c(-0.5, NA, 0.25, NA)
+  expect_equal(remove_leading_zero(x), c("-.50", NA, ".25", NA))
+  expect_equal(signs_centered(c(-1, NA, 2, NA)), c("\u22121\u2007", NA, "2", NA))
+  expect_equal(prob_label(x), c("\u2212.50", NA, ".25", NA))
+  expect_equal(prob_label(x, digits = 2), c("\u2212.50", NA, ".25", NA))
+  expect_equal(prob_label(x, digits = 2, max_digits = 3),
+               c("\u2212.50", NA, ".25", NA))
+  p <- c(0.001, NA, 0.5, NA, 0.999)
+  expect_equal(proportion_round(p), c(0.001, NA, 0.5, NA, 0.999))
+  expect_equal(proportion2percentile(p, add_percent_character = TRUE),
+               c(".1%", NA, "50%", NA, "99.9%"))
+  expect_equal(snake2subscript(c("x_1", NA, "y")), c("x<sub>1</sub>", NA, "y"))
+  expect_equal(str_wrap_equal(c("a b", NA)), c("a b", NA))
+
+  # A plain NA is logical, not numeric
+  for (f in list(remove_leading_zero, signs_centered, prob_label,
+                 \(x) prob_label(x, digits = 2), proportion2percentile,
+                 snake2subscript, str_wrap_equal)) {
+    expect_identical(f(NA), NA_character_)
+  }
+})
+
+test_that("cor_text keeps missing correlations as NA", {
+  R <- tri2cor(c(.5, NA, -.3), LETTERS[1:3])
+  out <- cor_text(R)
+  expect_equal(is.na(out), is.na(R))
+  expect_equal(out["A", "B"], " .50")
+  expect_equal(unname(diag(out)), rep("1", 3))
+  R["A", "A"] <- NA
+  expect_true(is.na(cor_text(R)["A", "A"]))
+  expect_equal(unname(diag(cor_text(R, remove_diagonal = TRUE))), rep("", 3))
+  expect_true(all(is.na(cor_text(matrix(NA, 2, 2)))))
+})
+
+test_that("prob_label with digits labels negative values like positive ones", {
+  p <- c(.00123, .01, .123, .5, .988, .995, .99986, 1)
+  expect_no_warning(negative <- prob_label(-p, digits = 2))
+  expect_equal(negative, paste0("\u2212", prob_label(p, digits = 2)))
+})
+
+test_that("str_wrap_equal keeps empty text", {
+  expect_equal(str_wrap_equal(c("", "a b")), c("", "a b"))
+})
+
+test_that("rotate2dmatrix keeps the names of x", {
+  x <- matrix(1:4, 2, dimnames = list(c("a", "b"), c("x", "y")))
+  expect_equal(rotate2dmatrix(x, pi), -x)
+  origin <- matrix(0, 1, 2, dimnames = list("o", c("ox", "oy")))
+  expect_equal(dimnames(rotate2dmatrix(x, pi, origin = origin)), dimnames(x))
+  expect_null(dimnames(rotate2dmatrix(unname(x), pi)))
 })

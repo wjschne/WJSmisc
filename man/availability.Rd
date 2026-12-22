@@ -18,7 +18,7 @@ availability(
   start_date = Sys.Date(),
   tentative_busy = TRUE,
   tz = getOption("WJSmisc.availability.tz", Sys.timezone()),
-  tz_label = default_tz_label(tz),
+  tz_label = default_tz_label(tz, dates),
   show_full_days = FALSE,
   copy = interactive()
 )
@@ -28,7 +28,7 @@ availability(
 
 \item{days}{Number of workdays to list.}
 
-\item{work_hours}{Start and end of the workday, "HH:MM".}
+\item{work_hours}{Start and end of the workday, as 24-hour "HH:MM" times.}
 
 \item{min_minutes}{Shortest open slot worth offering.}
 
@@ -38,7 +38,8 @@ availability(
 
 \item{round_to}{Snap slot edges to this many minutes (e.g., 15 or 30).}
 
-\item{protect}{Daily times never to offer, e.g. \code{c("12:00-13:00")}.}
+\item{protect}{Daily times never to offer, as 24-hour times, e.g.
+\code{c("12:00-13:00", "16:30-17:00")}; \code{NULL} protects none.}
 
 \item{skip_dates}{Dates to leave out entirely (e.g., travel days).}
 
@@ -50,7 +51,9 @@ availability(
 
 \item{tz}{Time zone in which to report times.}
 
-\item{tz_label}{Text for the time-zone note; \code{NULL} to omit.}
+\item{tz_label}{Text for the time-zone note; \code{NULL} to omit. By default, the
+name of the time zone on the dates reported, such as "Eastern" or "BST"
+("GMT/BST" if the clocks change between them).}
 
 \item{show_full_days}{List days with no openings as "No availability"?}
 

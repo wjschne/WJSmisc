@@ -188,7 +188,8 @@ names in their summaries and errors, never titles, people, locations, or
 descriptions, so the output can be pasted into an issue or a chat.
 
 **PRIV-2: Secret links are shortened before they are printed** (with
-`mask_link()`), in output and in error messages.
+`mask_link()`, or `mask_text()` for a message from R), in output and in
+error messages.
 
 **PRIV-3: Test fixtures are synthetic.** Example calendars and data in
 `inst/extdata` and `tests/` contain no real names, addresses, or links.
@@ -465,7 +466,24 @@ with 0 errors, 0 warnings, and 0 notes.
 Resolved on 2026-12-22: 29 (the short README showed nothing for some
 families), by changing DOC-7 to ask for a selection.
 
-No rows are open. Add new ones here, numbered from 30:
+Resolved on 2026-12-22: 30 (`mask_link()` keeps only the site and a few
+common file names, such as `calendar.ics`, and is used in every error about a
+calendar, including the reason R gives) and 31 (`availability()` checks its
+settings and `availability_check()` checks `days`, with `check_number()` and
+`check_time_range()`). Also 32 (the time-zone note names the zone on the dates
+listed), 33 (the formatters keep `NA`, tested together in `test-main.R`), and
+35 (`rotate2dmatrix()` keeps the names of `x`).
+
+Rows 34 and 36-42 were found in the review before 0.4.0 (2026-12-22), by
+reading the code and running the cases named. Add new rows below them, from 43:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 34 | COND-3 | Most functions in `R/main.R` do not check input. Some give R's own unclear errors (`cor_heat()` and `multivariate_ci()` with the wrong number of names, `latex_array()` with a vector, `lm_matrix()` without names); others return `NaN` (`pthreshold(rxx = 1.5)`, `plot_norm(sigma = -1)`) | Check the arguments most likely to be wrong, or limit the rule to those |
+| 36 | ARG-1 | `insert_latex_color()` takes `m`, not `M`; `cor_text()` takes a matrix as `r`, not `R`; `angle2vjust()`, `angle2hjust()`, and `skewed_axis()` take an angle as `theta`, not `x` | Rename `m` and `r` (ARG-7); add `theta` for angles to the table |
+| 37 | ARG-2 | `cor_heat()`'s `text_size` is in mm, not points; `make_indicators()`'s `digits` is 3; `variable_names` defaults to the input's names rather than `NULL` in `cor_heat()` and `multivariate_ci()` | Change `cor_heat()` to points; record the others as exceptions |
+| 38 | DOC-2, ARG-4 | Several help pages omit units (`ggsvg()` inches, `skewed_axis()` and `plot_loading()` points) or what `NULL` does (`split_x`, `split_y`, `color_rownames`, `env`), and logical arguments are described as "If TRUE, ..." rather than as questions. `plot_moderation()` describes `criterion_label` as the moderator's label | Fix the units, `NULL`, and the wrong description; accept "If TRUE, ..." |
+| 39 | DOC-3 | The examples of `attach_function()` and `counter()` leave objects in the global environment; `counter()` itself keeps `WJSmisc_counter` there | Keep the counters in an internal environment (like `renamed_warned`); record `attach_function()` as an exception |
+| 40 | DOC-5 | Shared arguments (`digits`, `font_family`, `text_size`, `degrees`, `remove_leading_zero`) are documented separately, in different words | Limit the rule to functions in the same family |
+| 41 | TEST-1, TEST-4 | `ggsvg()` has no test, and `irt_plot_app()` only a test of its missing package. Tests of `R/renamed.R` and `R/utils-packages.R` are in `test-main.R`. Most tests that use withr do not skip when it is missing | Add withr skips; record the two functions as exceptions; move the tests when `R/main.R` is split |
+| 42 | CODE-3, CODE-4, CODE-5 | `R/main.R` is not in alphabetical order, and everything after `eqn2svg()`'s helpers falls under their heading. `R/availability.R` starts with helpers, and 13 of its helpers have no comment | Add the comments now; settle the rest with the decision on splitting `R/main.R` |

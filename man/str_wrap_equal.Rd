@@ -14,7 +14,7 @@ str_wrap_equal(x, max_width = 30L, sep = "\\n")
 \item{sep}{character string that separates text lines}
 }
 \value{
-a character vector
+a character vector, with missing values kept as \code{NA}
 }
 \description{
 Wrap sentence strings into lines of roughly equal width
