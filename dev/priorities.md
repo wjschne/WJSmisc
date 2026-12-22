@@ -20,7 +20,6 @@ Last reviewed: 2026-12-22
 - [x] Fix `plot_loading()` for orthogonal rotations (e.g., varimax), which have no factor correlations: it stops with "only matrix diagonals can be replaced" (found and fixed 2026-12-22)
 - [x] Change "WJSmisc 0.3.0.9000" in `warn_renamed()`'s message to the release number (done 2026-12-22)
 - [ ] Review `dev/CONVENTIONS.md` against the code and decide or fix its open inconsistencies (every release). Reviewed 2026-12-22 for 0.4.0: only row 42 is open, which waits for the decision on splitting `R/main.R`
-- [ ] `skewed_axis()`'s `axis_title` does nothing: draw the title or retire the argument (found 2026-12-22)
 - [x] Fix `str_wrap_equal()` for text with more than one line break or slash: only the first of each is handled (found and fixed 2026-12-22)
 - [x] `proportion2percentile()` writes very small values in scientific notation: `1e-7` gives "1e-05" (found and fixed 2026-12-22)
 - [x] Merge `feature/availability` into the default branch (done in pull request #2; the fixes below were pushed directly. The default branch was renamed from `master` to `main` on 2026-12-08)

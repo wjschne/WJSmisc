@@ -6,14 +6,14 @@
 \usage{
 skewed_axis(
   theta,
-  axis_title = "X",
+  axis_title = NULL,
   draw_ticks = TRUE,
   draw_axis_text = TRUE,
   remove_origin = TRUE,
   tick_height = 0.02,
   lwd = 0.5,
   text_size = 12,
-  color = NA,
+  color = "black",
   font_family = NA,
   mu = 0,
   sigma = 1,
@@ -24,7 +24,8 @@ skewed_axis(
 \arguments{
 \item{theta}{Angle of the axis in radians}
 
-\item{axis_title}{Not used: no title is drawn}
+\item{axis_title}{Title drawn just past the positive end of the axis, at
+\code{text_size}. It can have markdown (e.g., \code{"*X*"}). \code{NULL} draws no title.}
 
 \item{draw_ticks}{Draw the tick marks?}
 
@@ -65,9 +66,9 @@ Draw skewed axes in ggplot2
 \examples{
 library(ggplot2)
 ggplot(data.frame(x = c(0,1), y = c(4,4))) +
-  skewed_axis(pi / 2, color = "black") +
-  skewed_axis(pi / 4, color = "black") +
-  skewed_axis(0, color = "black") +
+  skewed_axis(pi / 2, axis_title = "*Y*") +
+  skewed_axis(pi / 4, axis_title = "*Z*") +
+  skewed_axis(0, axis_title = "*X*") +
   theme_void() +
   coord_equal()
 }

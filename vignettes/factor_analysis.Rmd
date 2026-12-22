@@ -51,7 +51,7 @@ d <- sim_standardized(
 # Display correlations
 
 ```{r, fig.height=6, fig.width=6}
-cor_heat(d, margins = 0.1)
+cor_heat(d)
 
 ```
 

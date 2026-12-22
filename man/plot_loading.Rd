@@ -49,7 +49,7 @@ Needs the forcats package. Oblique rotations in \code{\link[psych:fa]{psych::fa(
 \examples{
 if (requireNamespace("forcats", quietly = TRUE) &&
     requireNamespace("GPArotation", quietly = TRUE)) {
-  fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
+  fit <- psych::fa(psych::bfi[, 1:10], nfactors = 2)
   plot_loading(fit)
 }
 }

@@ -1757,7 +1757,7 @@ plot_norm <- function(x = 0,
 #' @examples
 #' if (requireNamespace("forcats", quietly = TRUE) &&
 #'     requireNamespace("GPArotation", quietly = TRUE)) {
-#'   fit <- psych::fa(psych::bfi[,1:25], nfactors = 5)
+#'   fit <- psych::fa(psych::bfi[, 1:10], nfactors = 2)
 #'   plot_loading(fit)
 #' }
 plot_loading <- function(f,
@@ -2249,7 +2249,8 @@ signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
 #' Draw skewed axes in ggplot2
 #'
 #' @param theta Angle of the axis in radians
-#' @param axis_title Not used: no title is drawn
+#' @param axis_title Title drawn just past the positive end of the axis, at
+#'   `text_size`. It can have markdown (e.g., `"*X*"`). `NULL` draws no title.
 #' @param draw_ticks Draw the tick marks?
 #' @param draw_axis_text Draw the tick labels?
 #' @param remove_origin Leave out the tick mark and label at the mean?
@@ -2276,20 +2277,20 @@ signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
 #' @examples
 #' library(ggplot2)
 #' ggplot(data.frame(x = c(0,1), y = c(4,4))) +
-#'   skewed_axis(pi / 2, color = "black") +
-#'   skewed_axis(pi / 4, color = "black") +
-#'   skewed_axis(0, color = "black") +
+#'   skewed_axis(pi / 2, axis_title = "*Y*") +
+#'   skewed_axis(pi / 4, axis_title = "*Z*") +
+#'   skewed_axis(0, axis_title = "*X*") +
 #'   theme_void() +
 #'   coord_equal()
 skewed_axis <- function(theta,
-                        axis_title = "X",
+                        axis_title = NULL,
                         draw_ticks = TRUE,
                         draw_axis_text = TRUE,
                         remove_origin = TRUE,
                         tick_height = .02,
                         lwd = .5,
                         text_size = 12,
-                        color = NA,
+                        color = "black",
                         font_family = NA,
                         mu = 0,
                         sigma = 1,
@@ -2365,6 +2366,27 @@ skewed_axis <- function(theta,
         vjust = tick_vjust,
         angle = tick_angle,
         size = ggtext_size(text_size),
+        color = color,
+        family = family,
+        label.padding = unit(0, "mm")
+      )
+    )
+  }
+
+  if (!is.null(axis_title)) {
+    d_title <- cbind(x = mu + 4.4 * sigma, y = mu) %>%
+      rotate2dmatrix(theta, origin = c(mu, mu)) %>%
+      tibble::as_tibble() |>
+      dplyr::mutate(axis_title = axis_title)
+
+    p <- list(
+      p,
+      ggtext::geom_richtext(
+        data = d_title,
+        aes(x = .data$x, y = .data$y, label = .data$axis_title),
+        label.color = NA,
+        fill = NA,
+        size = text_size / ggplot2::.pt,
         color = color,
         family = family,
         label.padding = unit(0, "mm")
