@@ -23,23 +23,26 @@ parallel_analysis(
 
 - fm:
 
-  factor method passed to psych::fa.parallel
+  Factoring method passed to
+  [`psych::fa.parallel()`](https://rdrr.io/pkg/psych/man/fa.parallel.html)
 
 - factor_based:
 
-  TRUE is factor-based and FALSE is principal component-based
+  Base the analysis on factors? If `FALSE`, it is based on principal
+  components.
 
 - vcolors:
 
-  vector of 2 colors for lines
+  Vector of 2 colors for the lines
 
 - font_family:
 
-  Name of font
+  Font family
 
 - ...:
 
-  parameters passed to psych::fa.parallel
+  Additional arguments passed to
+  [`psych::fa.parallel()`](https://rdrr.io/pkg/psych/man/fa.parallel.html)
 
 ## Value
 

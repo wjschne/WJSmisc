@@ -28,11 +28,11 @@ Last reviewed: 2026-12-22
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
 - [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
 - [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
-- [x] Bump `Version` to the release number, 0.4.0 (done 2026-12-22) (`Date` removed 2026-12-22)
+- [x] Bump `Version` to the release number (0.4.0 and 0.5.0 done 2026-12-22) (`Date` removed 2026-12-22)
 - [x] Add `Config/testthat/edition: 3` to DESCRIPTION (done 2026-12-22; testthat >= 3.2.0, for `local_mocked_bindings()`)
-- [x] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release Run again on 0.4.0 (2026-12-22): 0 errors, 0 warnings, 0 notes.
+- [x] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release Run again on 0.4.0 and 0.5.0 (2026-12-22): 0 errors, 0 warnings, 0 notes.
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
-- [x] Rebuild the pkgdown site (done 2026-12-22 with pkgdown 2.2.1). pkgdown makes a page from `CLAUDE.md`: before committing, delete `docs/CLAUDE.html` and `docs/CLAUDE.md` and their entries in `docs/search.json` and `docs/sitemap.xml`. Build without a personal `.Rprofile`, so that no calendar settings are used.
+- [x] Rebuild the pkgdown site (done 2026-12-22 with pkgdown 2.2.1, for 0.4.0 and 0.5.0). pkgdown makes a page from `CLAUDE.md`: before committing, delete `docs/CLAUDE.html` and `docs/CLAUDE.md` and their entries in `docs/search.json` and `docs/sitemap.xml`. Build without a personal `.Rprofile`, so that no calendar settings are used.
 - [x] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28; done 2026-12-08)
 
 ## Documentation

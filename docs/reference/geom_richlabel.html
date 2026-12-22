@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,31 +61,33 @@
 
 
 <dl><dt id="arg-mapping">mapping<a class="anchor" aria-label="anchor" href="#arg-mapping"></a></dt>
-<dd><p>aes()</p></dd>
+<dd><p>Aesthetic mapping made with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">ggplot2::aes()</a></code></p></dd>
 
 
 <dt id="arg-label-margin">label.margin<a class="anchor" aria-label="anchor" href="#arg-label-margin"></a></dt>
-<dd><p>grid unit margin</p></dd>
+<dd><p>Space around the label, as a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">ggplot2::unit()</a></code></p></dd>
 
 
 <dt id="arg-label-padding">label.padding<a class="anchor" aria-label="anchor" href="#arg-label-padding"></a></dt>
-<dd><p>grid unit margin</p></dd>
+<dd><p>Space between the text and the edge of the label, as a
+<code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">ggplot2::unit()</a></code></p></dd>
 
 
 <dt id="arg-label-color">label.color<a class="anchor" aria-label="anchor" href="#arg-label-color"></a></dt>
-<dd><p>color</p></dd>
+<dd><p>Color of the label's border. <code>NA</code> draws no border.</p></dd>
 
 
 <dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>
-<dd><p>color</p></dd>
+<dd><p>Color of the label's background</p></dd>
 
 
 <dt id="arg-text-size">text_size<a class="anchor" aria-label="anchor" href="#arg-text-size"></a></dt>
-<dd><p>text size in point units</p></dd>
+<dd><p>Font size of the plot's theme in points. The label is drawn
+at 80% of it, the size of ggplot2's axis labels (see <code><a href="ggtext_size.html">ggtext_size()</a></code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional parameters passed to ggtext::geom_richtext</p></dd>
+<dd><p>Additional arguments passed to <code><a href="https://wilkelab.org/ggtext/reference/geom_richtext.html" class="external-link">ggtext::geom_richtext()</a></code></p></dd>
 
 </dl></div>
     <div class="section level2">

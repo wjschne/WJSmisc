@@ -16,11 +16,11 @@ get_quote(id, file, blockquote = TRUE)
 
 - file:
 
-  file name
+  Name of the file
 
 - blockquote:
 
-  return as block quote (defaults to TRUE)
+  Return the text as a block quote?
 
 ## Value
 

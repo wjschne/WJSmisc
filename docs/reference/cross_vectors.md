@@ -16,7 +16,7 @@ cross_vectors(..., sep = "_")
 
 - sep:
 
-  Separate character
+  Text to put between the values
 
 ## Value
 

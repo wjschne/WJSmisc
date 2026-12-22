@@ -16,11 +16,12 @@ rbeta_ms(n = 1, mu = 0.5, sigma = 0.025)
 
 - mu:
 
-  Mean of random beta distribution
+  Mean of the beta distribution, between 0 and 1
 
 - sigma:
 
-  SD of random beta distribution
+  Standard deviation of the beta distribution, no larger than
+  `sqrt(mu * (1 - mu))`
 
 ## Value
 

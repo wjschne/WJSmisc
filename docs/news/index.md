@@ -1,5 +1,59 @@
 # Changelog
 
+## WJSmisc 0.5.0
+
+### Breaking changes
+
+- [`cor_heat()`](https://wjschne.github.io/WJSmisc/reference/cor_heat.md)’s
+  `text_size` is in points, as in the other functions, not mm. The
+  default plot looks the same, but **calls that set `text_size` need a
+  new value**: multiply the old one by 2.85 (e.g., 4 is now 11.4).
+  Values below 7 give a warning once per session.
+- [`counter()`](https://wjschne.github.io/WJSmisc/reference/counter.md)
+  keeps its counts inside WJSmisc instead of creating `WJSmisc_counter`
+  in the global environment. Clearing the workspace no longer resets the
+  counts (use `reset = TRUE`), and they are not saved with it.
+
+### Bug fixes
+
+- [`lm_matrix()`](https://wjschne.github.io/WJSmisc/reference/lm_matrix.md)
+  gives the right results when variables are given by column number.
+  **Check results from calls like `lm_matrix(R, 1:2, 3)`**: the numbers
+  were applied to a reordered matrix, so predictors and outcomes could
+  be mixed up. Calls with variable names, or with the outcomes in the
+  first columns, were right.
+
+### Improvements
+
+- More functions check their input and say what to fix, instead of
+  giving an unclear error or a wrong result. For example, these gave
+  results without an error and now stop:
+  - [`cor_text()`](https://wjschne.github.io/WJSmisc/reference/cor_text.md)
+    with a matrix that is not square, whose “diagonal” was replaced with
+    ones;
+  - [`tri2cor()`](https://wjschne.github.io/WJSmisc/reference/tri2cor.md)
+    with values that are not from -1 to 1;
+  - [`lm_matrix()`](https://wjschne.github.io/WJSmisc/reference/lm_matrix.md)
+    with a variable that is both a predictor and an outcome;
+  - [`cor_ellipse()`](https://wjschne.github.io/WJSmisc/reference/cor_ellipse.md),
+    [`pthreshold()`](https://wjschne.github.io/WJSmisc/reference/pthreshold.md),
+    [`rbeta_ms()`](https://wjschne.github.io/WJSmisc/reference/rbeta_ms.md),
+    and [`x2z()`](https://wjschne.github.io/WJSmisc/reference/x2z.md)
+    with a negative `sigma`;
+  - [`cor_ellipse()`](https://wjschne.github.io/WJSmisc/reference/cor_ellipse.md)
+    and
+    [`multivariate_ci()`](https://wjschne.github.io/WJSmisc/reference/multivariate_ci.md)
+    with `ci = 95` rather than `.95`;
+  - [`insert_latex_color()`](https://wjschne.github.io/WJSmisc/reference/insert_latex_color.md)
+    with the wrong number of colors;
+  - [`plot_norm()`](https://wjschne.github.io/WJSmisc/reference/plot_norm.md)
+    with more than one `x`.
+- [`latex_array()`](https://wjschne.github.io/WJSmisc/reference/latex_array.md)
+  accepts `NULL` for `left` and `right`, for no delimiter.
+- Help pages give the units of arguments and say what `NULL` does, and
+  [`plot_moderation()`](https://wjschne.github.io/WJSmisc/reference/plot_moderation.md)’s
+  describes `criterion_label` correctly.
+
 ## WJSmisc 0.4.0
 
 ### Breaking changes

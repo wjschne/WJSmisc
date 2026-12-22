@@ -16,11 +16,11 @@ x2z(x, mu = mean(x, na.rm = TRUE), sigma = stats::sd(x, na.rm = TRUE))
 
 - mu:
 
-  mean
+  Mean. By default, the mean of `x`.
 
 - sigma:
 
-  standard deviation
+  Standard deviation. By default, the standard deviation of `x`.
 
 ## Value
 

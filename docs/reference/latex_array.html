@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,31 +71,34 @@
 
 
 <dl><dt id="arg-m">M<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>A matrix</p></dd>
+<dd><p>A matrix or data frame</p></dd>
 
 
 <dt id="arg-left">left<a class="anchor" aria-label="anchor" href="#arg-left"></a></dt>
-<dd><p>left delimiter options: [(|</p></dd>
+<dd><p>Left delimiter: "(", "[", "|", or "" or <code>NULL</code> for none</p></dd>
 
 
 <dt id="arg-right">right<a class="anchor" aria-label="anchor" href="#arg-right"></a></dt>
-<dd><p>right delimiter options: ])|</p></dd>
+<dd><p>Right delimiter: ")", "]", "|", or "" or <code>NULL</code> for none</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
-<dd><p>Array environment</p></dd>
+<dd><p>LaTeX environment. <code>NULL</code> leaves out the environment and the
+delimiters, giving only the rows.</p></dd>
 
 
 <dt id="arg-include-names">include_names<a class="anchor" aria-label="anchor" href="#arg-include-names"></a></dt>
-<dd><p>Include column and row names</p></dd>
+<dd><p>Include column and row names?</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.</p></dd>
+<dd><p>Column alignment, such as "r|cc". <code>NULL</code> works it out: columns
+are centered ("ccc" for three columns), and if there are row names, they
+are right-aligned and separated by a vertical line ("r|ccc").</p></dd>
 
 
 <dt id="arg-lines">lines<a class="anchor" aria-label="anchor" href="#arg-lines"></a></dt>
-<dd><p>Include lines separating column and row names</p></dd>
+<dd><p>Include lines separating the column and row names?</p></dd>
 
 
 <dt id="arg-includenames">includenames<a class="anchor" aria-label="anchor" href="#arg-includenames"></a></dt>

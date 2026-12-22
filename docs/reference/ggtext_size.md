@@ -12,12 +12,12 @@ ggtext_size(base_size, ratio = 0.8)
 
 - base_size:
 
-  theme font size
+  Font size of the theme in points
 
 - ratio:
 
-  ratio of text size to theme font size. Defaults to .8 so that geom
-  text will be the same size as default sized axis labels.
+  Ratio of the text size to the theme's font size. By default .8, so
+  that the text is the same size as ggplot2's axis labels.
 
 ## Value
 

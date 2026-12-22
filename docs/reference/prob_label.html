@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,27 +60,31 @@
 
 
 <dl><dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
-<dd><p>numeric vector of probabilities</p></dd>
+<dd><p>Numeric vector of probabilities</p></dd>
 
 
 <dt id="arg-accuracy">accuracy<a class="anchor" aria-label="anchor" href="#arg-accuracy"></a></dt>
-<dd><p>accuracy of rounding</p></dd>
+<dd><p>Value to round to (e.g., .01 for two decimals)</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
-<dd><p>Optional. Number of digits to round. Overrides accuracy parameter</p></dd>
+<dd><p>Number of digits to show, with more decimals for values near 0
+or 1 (e.g., .0012 and .9991 when <code>digits = 2</code>). Overrides <code>accuracy</code>.
+<code>NULL</code> uses <code>accuracy</code>.</p></dd>
 
 
 <dt id="arg-max-digits">max_digits<a class="anchor" aria-label="anchor" href="#arg-max-digits"></a></dt>
-<dd><p>Optional. Maximum zeros or nines before rounding to 0 or 1</p></dd>
+<dd><p>Show values as 0 or 1 if they round to 0 or 1 at this many
+decimals. <code>NULL</code> does not do so.</p></dd>
 
 
 <dt id="arg-remove-leading-zero">remove_leading_zero<a class="anchor" aria-label="anchor" href="#arg-remove-leading-zero"></a></dt>
-<dd><p>Removes leading zero from probability</p></dd>
+<dd><p>Remove the leading zero?</p></dd>
 
 
 <dt id="arg-round-zero-one">round_zero_one<a class="anchor" aria-label="anchor" href="#arg-round-zero-one"></a></dt>
-<dd><p>Apply rounding to 0 and 1</p></dd>
+<dd><p>Show values of exactly 0 and 1 as "0" and "1", without
+decimals?</p></dd>
 
 </dl></div>
     <div class="section level2">

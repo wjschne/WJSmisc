@@ -12,11 +12,11 @@ paste_matrix_from_clipboard(digits = 2, as_matrix = TRUE)
 
 - digits:
 
-  Number of digits to round
+  Number of decimals to round to
 
 - as_matrix:
 
-  Convert to matrix. Defaults to `TRUE`
+  Convert to a matrix? If `FALSE`, the code makes a tibble.
 
 ## Value
 

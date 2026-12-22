@@ -15,7 +15,7 @@ right."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@ right.</p>
 <span>  <span class="va">d</span>,</span>
 <span>  variable_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>,</span>
 <span>  margins <span class="op">=</span> <span class="fl">0.55</span>,</span>
-<span>  text_size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  text_size <span class="op">=</span> <span class="fl">11.4</span>,</span>
 <span>  dendrograms <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  palette_col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"firebrick"</span>, <span class="st">"white"</span>, <span class="st">"royalblue"</span><span class="op">)</span>,</span>
 <span>  x_label_angle <span class="op">=</span> <span class="fl">90</span>,</span>
@@ -86,7 +86,8 @@ frame, or a matrix that is not symmetric) to correlate with
 
 
 <dt id="arg-variable-names">variable_names<a class="anchor" aria-label="anchor" href="#arg-variable-names"></a></dt>
-<dd><p>Vector of names of variables</p></dd>
+<dd><p>Vector of names of variables. By default, the column
+names of <code>d</code>. <code>NULL</code> leaves the names out.</p></dd>
 
 
 <dt id="arg-margins">margins<a class="anchor" aria-label="anchor" href="#arg-margins"></a></dt>
@@ -95,8 +96,8 @@ that existing calls still work.</p></dd>
 
 
 <dt id="arg-text-size">text_size<a class="anchor" aria-label="anchor" href="#arg-text-size"></a></dt>
-<dd><p>Size of the cell labels in mm (as in
-<code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">ggplot2::geom_text()</a></code>); the variable names are the same size.</p></dd>
+<dd><p>Size of the cell labels and variable names in points. (It
+was in mm in WJSmisc 0.4.0 and earlier; multiply old values by 2.85.)</p></dd>
 
 
 <dt id="arg-dendrograms">dendrograms<a class="anchor" aria-label="anchor" href="#arg-dendrograms"></a></dt>
@@ -109,7 +110,7 @@ TRUE)</p></dd>
 
 
 <dt id="arg-x-label-angle">x_label_angle<a class="anchor" aria-label="anchor" href="#arg-x-label-angle"></a></dt>
-<dd><p>Angle of x-axis label</p></dd>
+<dd><p>Angle of the x-axis labels in degrees</p></dd>
 
 
 <dt id="arg-reorder-vars">reorder_vars<a class="anchor" aria-label="anchor" href="#arg-reorder-vars"></a></dt>
@@ -122,7 +123,8 @@ outside it get the end colors</p></dd>
 
 
 <dt id="arg-heat-pal-values">heat_pal_values<a class="anchor" aria-label="anchor" href="#arg-heat-pal-values"></a></dt>
-<dd><p>Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.</p></dd>
+<dd><p>Vector of values from 0 to 1: where on the scale each
+color in <code>palette_col</code> falls. By default, they are evenly spaced.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

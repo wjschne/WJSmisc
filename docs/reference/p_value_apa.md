@@ -20,7 +20,7 @@ pvalueAPA(p, inline = FALSE, mindigits = 2, maxdigits = 3)
 
 - inline:
 
-  to be used in an inline rmarkdown (default is FALSE)
+  Return LaTeX math for inline R Markdown, such as `"$p=.02$"`?
 
 - digits:
 

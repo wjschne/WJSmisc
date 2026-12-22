@@ -21,15 +21,17 @@ ggsvg(f, width = 6.5, height = 6.5, ...)
 
 - width:
 
-  width passed to ggplot2::ggsave
+  Width of the figure in inches
 
 - height:
 
-  height passed to ggplot2::ggsave
+  Height of the figure in inches
 
 - ...:
 
-  Additional parameters passed to ggplot2::ggsave
+  Additional arguments passed to
+  [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html),
+  such as `units` to give the width and height in other units
 
 ## Value
 

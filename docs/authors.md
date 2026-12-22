@@ -11,13 +11,13 @@ Source:
 [`DESCRIPTION`](https://github.com/wjschne/WJSmisc/blob/HEAD/DESCRIPTION)
 
 Schneider W (2026). *WJSmisc: Format Numbers, Plot Statistics, and Work
-with Correlation Matrices*. R package version 0.4.0,
+with Correlation Matrices*. R package version 0.5.0,
 <https://github.com/wjschne/WJSmisc>.
 
     @Manual{,
       title = {WJSmisc: Format Numbers, Plot Statistics, and Work with Correlation Matrices},
       author = {W. Joel Schneider},
       year = {2026},
-      note = {R package version 0.4.0},
+      note = {R package version 0.5.0},
       url = {https://github.com/wjschne/WJSmisc},
     }

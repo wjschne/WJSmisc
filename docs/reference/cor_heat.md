@@ -14,7 +14,7 @@ cor_heat(
   d,
   variable_names = colnames(d),
   margins = 0.55,
-  text_size = 4,
+  text_size = 11.4,
   dendrograms = TRUE,
   palette_col = c("firebrick", "white", "royalblue"),
   x_label_angle = 90,
@@ -39,7 +39,8 @@ cor_heat(
 
 - variable_names:
 
-  Vector of names of variables
+  Vector of names of variables. By default, the column names of `d`.
+  `NULL` leaves the names out.
 
 - margins:
 
@@ -48,9 +49,8 @@ cor_heat(
 
 - text_size:
 
-  Size of the cell labels in mm (as in
-  [`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html));
-  the variable names are the same size.
+  Size of the cell labels and variable names in points. (It was in mm in
+  WJSmisc 0.4.0 and earlier; multiply old values by 2.85.)
 
 - dendrograms:
 
@@ -62,7 +62,7 @@ cor_heat(
 
 - x_label_angle:
 
-  Angle of x-axis label
+  Angle of the x-axis labels in degrees
 
 - reorder_vars:
 
@@ -75,8 +75,8 @@ cor_heat(
 
 - heat_pal_values:
 
-  Vector of values of where on the scale each color in palette_col
-  falls. Defaults to even spacing.
+  Vector of values from 0 to 1: where on the scale each color in
+  `palette_col` falls. By default, they are evenly spaced.
 
 - ...:
 

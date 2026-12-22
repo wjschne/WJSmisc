@@ -27,39 +27,44 @@ skewed_axis(
 
 - theta:
 
-  angle in radians
+  Angle of the axis in radians
 
 - axis_title:
 
-  character
+  Not used: no title is drawn
 
 - draw_ticks:
 
-  logical
+  Draw the tick marks?
 
 - draw_axis_text:
 
-  logical
+  Draw the tick labels?
 
 - remove_origin:
 
-  logical
+  Leave out the tick mark and label at the mean?
 
 - tick_height:
 
-  height of ticks
+  How far tick marks extend on each side of the axis, as a proportion of
+  `sigma`
 
 - lwd:
 
-  line width
+  Line width in mm, as in
+  [`ggplot2::geom_line()`](https://ggplot2.tidyverse.org/reference/geom_path.html).
+  Tick marks are half as wide.
 
 - text_size:
 
-  size of text
+  Font size of the plot's theme in points. Tick labels are drawn at 80%
+  of it, the size of ggplot2's axis labels (see
+  [`ggtext_size()`](https://wjschne.github.io/WJSmisc/reference/ggtext_size.md)).
 
 - color:
 
-  color of lines
+  Color of the lines and text
 
 - font_family:
 
@@ -67,15 +72,15 @@ skewed_axis(
 
 - mu:
 
-  mean of variable
+  Mean of the variable
 
 - sigma:
 
-  standard deviation of variable
+  Standard deviation of the variable
 
 - tick_label_interval:
 
-  interval of ticks
+  Distance between tick labels, in units of the variable
 
 - family:
 

@@ -12,11 +12,11 @@ proportion_round(p, digits = 2)
 
 - p:
 
-  probabiity
+  Numeric vector of probabilities
 
 - digits:
 
-  rounding digits
+  Number of decimals to round to. Values near 0 or 1 keep more.
 
 ## Value
 

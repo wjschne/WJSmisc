@@ -36,7 +36,7 @@ plotnorm(
 
 - x:
 
-  number to divide normal distribution
+  Number at which to divide the normal distribution
 
 - mu:
 
@@ -64,11 +64,11 @@ plotnorm(
 
 - text_size:
 
-  Base text size
+  Base text size in points
 
 - font_family:
 
-  Name of font
+  Font family
 
 - shade_fill:
 

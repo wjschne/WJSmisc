@@ -12,11 +12,12 @@ tri2cor(x, variable_names = NULL)
 
 - x:
 
-  vector of correlations
+  Vector of correlations: the lower triangle of the matrix, column by
+  column
 
 - variable_names:
 
-  a vector of variable names
+  Vector of variable names. `NULL` leaves the matrix without names.
 
 ## Value
 

@@ -16,7 +16,7 @@ cor_text(R, digits = 2, remove_leading_zero = TRUE, remove_diagonal = FALSE, r)
 
 - digits:
 
-  Number of digits to round
+  Number of decimals to show
 
 - remove_leading_zero:
 

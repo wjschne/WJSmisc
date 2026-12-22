@@ -19,27 +19,30 @@ prob_label(
 
 - p:
 
-  numeric vector of probabilities
+  Numeric vector of probabilities
 
 - accuracy:
 
-  accuracy of rounding
+  Value to round to (e.g., .01 for two decimals)
 
 - digits:
 
-  Optional. Number of digits to round. Overrides accuracy parameter
+  Number of digits to show, with more decimals for values near 0 or 1
+  (e.g., .0012 and .9991 when `digits = 2`). Overrides `accuracy`.
+  `NULL` uses `accuracy`.
 
 - max_digits:
 
-  Optional. Maximum zeros or nines before rounding to 0 or 1
+  Show values as 0 or 1 if they round to 0 or 1 at this many decimals.
+  `NULL` does not do so.
 
 - remove_leading_zero:
 
-  Removes leading zero from probability
+  Remove the leading zero?
 
 - round_zero_one:
 
-  Apply rounding to 0 and 1
+  Show values of exactly 0 and 1 as "0" and "1", without decimals?
 
 ## Value
 

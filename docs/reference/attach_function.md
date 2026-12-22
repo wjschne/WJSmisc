@@ -28,4 +28,7 @@ my_function <- function(x, y = 2) x + y
 attach_function(my_function)
 y
 #> [1] 2
+
+# Remove y from the global environment
+rm(y, envir = globalenv())
 ```

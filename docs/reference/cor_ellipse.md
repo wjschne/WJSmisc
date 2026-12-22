@@ -35,19 +35,21 @@ cor_ellipse(
 
 - ci:
 
-  Proportion of data the ellipse covers
+  Proportion of data the ellipse covers, between 0 and 1
 
 - split_x:
 
-  Split ellipse at x value
+  Value of x at which to split the ellipse into groups. `NULL` does not
+  split it by x.
 
 - split_y:
 
-  Split ellipse at y value
+  Value of y at which to split the ellipse into groups. `NULL` does not
+  split it by y.
 
 - n_points:
 
-  Number of points
+  Number of points to draw the ellipse with
 
 - mean, sd, p:
 

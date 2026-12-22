@@ -20,19 +20,21 @@ plot_loading(
 
 - f:
 
-  output of a factor analysis from the psych::fa function
+  Output of [`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html) or a
+  similar psych function
 
 - font_family:
 
-  Name of font
+  Font family
 
 - text_size:
 
-  Size of font
+  Text size in points
 
 - loading_text_size:
 
-  size of loading font,
+  Size of the loadings and factor correlations in points. By default,
+  80% of `text_size`.
 
 - factor_names:
 
@@ -42,7 +44,8 @@ plot_loading(
 
 - nudge_loadings:
 
-  nudge loadings on x dimension
+  How far to move the numbers to the right, as a proportion of a
+  column's width.
 
 - font_size:
 

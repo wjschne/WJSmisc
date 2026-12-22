@@ -22,7 +22,8 @@ proportion2percentile(
 
 - digits:
 
-  rounding digits
+  Number of digits to show, as in
+  [`proportion_round()`](https://wjschne.github.io/WJSmisc/reference/proportion_round.md)
 
 - remove_leading_zero:
 

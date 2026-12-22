@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,43 @@
       <small>Source: <a href="https://github.com/wjschne/WJSmisc/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="wjsmisc-050">WJSmisc 0.5.0<a class="anchor" aria-label="anchor" href="#wjsmisc-050"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-5-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/cor_heat.html">cor_heat()</a></code>’s <code>text_size</code> is in points, as in the other functions, not mm. The default plot looks the same, but <strong>calls that set <code>text_size</code> need a new value</strong>: multiply the old one by 2.85 (e.g., 4 is now 11.4). Values below 7 give a warning once per session.</li>
+<li>
+<code><a href="../reference/counter.html">counter()</a></code> keeps its counts inside WJSmisc instead of creating <code>WJSmisc_counter</code> in the global environment. Clearing the workspace no longer resets the counts (use <code>reset = TRUE</code>), and they are not saved with it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-5-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/lm_matrix.html">lm_matrix()</a></code> gives the right results when variables are given by column number. <strong>Check results from calls like <code>lm_matrix(R, 1:2, 3)</code></strong>: the numbers were applied to a reordered matrix, so predictors and outcomes could be mixed up. Calls with variable names, or with the outcomes in the first columns, were right.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-0-5-0">Improvements<a class="anchor" aria-label="anchor" href="#improvements-0-5-0"></a></h3>
+<ul><li>More functions check their input and say what to fix, instead of giving an unclear error or a wrong result. For example, these gave results without an error and now stop:
+<ul><li>
+<code><a href="../reference/cor_text.html">cor_text()</a></code> with a matrix that is not square, whose “diagonal” was replaced with ones;</li>
+<li>
+<code><a href="../reference/tri2cor.html">tri2cor()</a></code> with values that are not from -1 to 1;</li>
+<li>
+<code><a href="../reference/lm_matrix.html">lm_matrix()</a></code> with a variable that is both a predictor and an outcome;</li>
+<li>
+<code><a href="../reference/cor_ellipse.html">cor_ellipse()</a></code>, <code><a href="../reference/pthreshold.html">pthreshold()</a></code>, <code><a href="../reference/rbeta_ms.html">rbeta_ms()</a></code>, and <code><a href="../reference/x2z.html">x2z()</a></code> with a negative <code>sigma</code>;</li>
+<li>
+<code><a href="../reference/cor_ellipse.html">cor_ellipse()</a></code> and <code><a href="../reference/multivariate_ci.html">multivariate_ci()</a></code> with <code>ci = 95</code> rather than <code>.95</code>;</li>
+<li>
+<code><a href="../reference/insert_latex_color.html">insert_latex_color()</a></code> with the wrong number of colors;</li>
+<li>
+<code><a href="../reference/plot_norm.html">plot_norm()</a></code> with more than one <code>x</code>.</li>
+</ul></li>
+<li>
+<code><a href="../reference/latex_array.html">latex_array()</a></code> accepts <code>NULL</code> for <code>left</code> and <code>right</code>, for no delimiter.</li>
+<li>Help pages give the units of arguments and say what <code>NULL</code> does, and <code><a href="../reference/plot_moderation.html">plot_moderation()</a></code>’s describes <code>criterion_label</code> correctly.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="wjsmisc-040">WJSmisc 0.4.0<a class="anchor" aria-label="anchor" href="#wjsmisc-040"></a></h2>
 <div class="section level3">

@@ -493,7 +493,7 @@ listed), 33 (the formatters keep `NA`, tested together in `test-main.R`),
 `insert_latex_color()`, `r` → `R` in `cor_text()`; `theta` for angles added
 to ARG-1).
 
-Resolved after 0.4.0, on 2026-12-22: 34, by narrowing COND-3 to the mistakes
+Resolved for 0.5.0, on 2026-12-22: 34, by narrowing COND-3 to the mistakes
 that matter and adding checks for them. Testing likely mistakes also found that
 `lm_matrix()` misread column numbers. Also 37: `cor_heat()`'s `text_size` is in
 points, and the other two defaults are recorded under ARG-2. Also 38: every

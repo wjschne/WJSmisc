@@ -12,23 +12,23 @@ pthreshold(x, threshold, rxx, mu = 0, sigma = 1)
 
 - x:
 
-  observed score
+  Observed score
 
 - threshold:
 
-  threshold
+  Score with which to compare the true score
 
 - rxx:
 
-  reliability coefficient
+  Reliability coefficient from 0 to 1
 
 - mu:
 
-  population mean
+  Population mean
 
 - sigma:
 
-  population standard deviation
+  Population standard deviation
 
 ## Value
 

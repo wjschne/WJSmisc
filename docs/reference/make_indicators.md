@@ -19,27 +19,28 @@ make_indicators(
 
 - latent:
 
-  name of latent variable
+  Name of the latent variable
 
 - indicators:
 
-  vector of indicator names (assigned automatically if left NULL)
+  Vector of indicator names. `NULL` makes `k` names from `latent` (e.g.,
+  g_1, g_2, g_3).
 
 - mu:
 
-  mean of standardized coefficients
+  Mean of the standardized coefficients, between 0 and 1
 
 - sigma:
 
-  sd of standardized coeficients
+  Standard deviation of the standardized coefficients
 
 - k:
 
-  number of indicator variables
+  Number of indicator variables. Not used if `indicators` is given.
 
 - digits:
 
-  number of digits to round coefficients
+  Number of decimals in the coefficients
 
 ## Value
 

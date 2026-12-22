@@ -12,15 +12,16 @@ remove_leading_zero(x, digits = 2, ...)
 
 - x:
 
-  vector of numbers
+  Vector of numbers
 
 - digits:
 
-  rounding digits
+  Number of decimals to show
 
 - ...:
 
-  Arguments passed to formatC
+  Additional arguments passed to
+  [`formatC()`](https://rdrr.io/r/base/formatc.html)
 
 ## Value
 

@@ -1,6 +1,7 @@
 # Create a counter that increments by 1
 
-Create a counter that increments by 1
+Counts last until the R session ends. They are kept inside WJSmisc, so
+clearing the workspace does not reset them; use `reset = TRUE`.
 
 ## Usage
 
@@ -12,19 +13,19 @@ counter(x = "main", reset = FALSE, start = 1L)
 
 - x:
 
-  name of counter
+  Name of the counter
 
 - reset:
 
-  reset counter to start value (defaults to 1)
+  Reset the counter to `start`?
 
 - start:
 
-  starting value
+  Starting value
 
 ## Value
 
-numeric
+The counter's new value: `start` the first time and after a reset
 
 ## Examples
 

@@ -27,7 +27,8 @@ signs_centered(x, space = " ", encoding = "UTF-8", ...)
 
 - ...:
 
-  parameters passed to signs:signs
+  Additional arguments passed to
+  [`signs::signs()`](https://benjaminwolfe.github.io/signs/reference/signs.html)
 
 ## Value
 

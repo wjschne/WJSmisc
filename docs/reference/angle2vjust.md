@@ -14,15 +14,16 @@ angle2hjust(theta, multiplier = 1.5, degrees = FALSE, as_degrees)
 
 - theta:
 
-  angle in radians
+  Angle in radians, or in degrees if `degrees = TRUE`
 
 - multiplier:
 
-  distance from point
+  How far the label is from the point: 1 puts its edge at the point, and
+  larger values move it farther away
 
 - degrees:
 
-  use degrees instead of radians
+  Is `theta` in degrees instead of radians?
 
 - as_degrees:
 

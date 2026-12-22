@@ -22,15 +22,18 @@ insert_latex_color(
 
 - color_cells:
 
-  matrix of latex colors for matrix cells
+  Matrix of LaTeX colors for the cells (`NA` for none), or one color for
+  all
 
 - color_rownames:
 
-  vector of latex colors for row names
+  Vector of LaTeX colors for the row names (`NA` for none), or one color
+  for all. `NULL` does not color them.
 
 - color_colnames:
 
-  vector of latex colors for column names
+  Vector of LaTeX colors for the column names (`NA` for none), or one
+  color for all. `NULL` does not color them.
 
 - m:
 

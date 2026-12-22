@@ -30,34 +30,34 @@ latexarray(
 
 - M:
 
-  A matrix
+  A matrix or data frame
 
 - left:
 
-  left delimiter options: \[(\|
+  Left delimiter: "(", "\[", "\|", or "" or `NULL` for none
 
 - right:
 
-  right delimiter options: \])\|
+  Right delimiter: ")", "\]", "\|", or "" or `NULL` for none
 
 - env:
 
-  Array environment
+  LaTeX environment. `NULL` leaves out the environment and the
+  delimiters, giving only the rows.
 
 - include_names:
 
-  Include column and row names
+  Include column and row names?
 
 - align:
 
-  Column alignment. For a three column matrix, alignment defaults to
-  centering columns("ccc"). If there are row labels, the default would
-  be "r\|ccc" to right-align the row labels and separate them with
-  vertical line.
+  Column alignment, such as "r\|cc". `NULL` works it out: columns are
+  centered ("ccc" for three columns), and if there are row names, they
+  are right-aligned and separated by a vertical line ("r\|ccc").
 
 - lines:
 
-  Include lines separating column and row names
+  Include lines separating the column and row names?
 
 - includenames:
 

@@ -55,7 +55,7 @@ modregplot(
 
 - interaction_coef:
 
-  the interaction term coefficent, Default: 0
+  the interaction term coefficient, Default: 0
 
 - predictor_label:
 
@@ -63,7 +63,7 @@ modregplot(
 
 - criterion_label:
 
-  the label for the moderator variable, Default: 'Y'
+  the label for the criterion (outcome) variable, Default: 'Y'
 
 - moderator_label:
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,27 +60,28 @@
 
 
 <dl><dt id="arg-latent">latent<a class="anchor" aria-label="anchor" href="#arg-latent"></a></dt>
-<dd><p>name of latent variable</p></dd>
+<dd><p>Name of the latent variable</p></dd>
 
 
 <dt id="arg-indicators">indicators<a class="anchor" aria-label="anchor" href="#arg-indicators"></a></dt>
-<dd><p>vector of indicator names (assigned automatically if left NULL)</p></dd>
+<dd><p>Vector of indicator names. <code>NULL</code> makes <code>k</code> names from
+<code>latent</code> (e.g., g_1, g_2, g_3).</p></dd>
 
 
 <dt id="arg-mu">mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
-<dd><p>mean of standardized coefficients</p></dd>
+<dd><p>Mean of the standardized coefficients, between 0 and 1</p></dd>
 
 
 <dt id="arg-sigma">sigma<a class="anchor" aria-label="anchor" href="#arg-sigma"></a></dt>
-<dd><p>sd of standardized coeficients</p></dd>
+<dd><p>Standard deviation of the standardized coefficients</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
-<dd><p>number of indicator variables</p></dd>
+<dd><p>Number of indicator variables. Not used if <code>indicators</code> is given.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
-<dd><p>number of digits to round coefficients</p></dd>
+<dd><p>Number of decimals in the coefficients</p></dd>
 
 </dl></div>
     <div class="section level2">

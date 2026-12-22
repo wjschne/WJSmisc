@@ -20,31 +20,37 @@ geom_richlabel(
 
 - mapping:
 
-  aes()
+  Aesthetic mapping made with
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html)
 
 - label.margin:
 
-  grid unit margin
+  Space around the label, as a
+  [`ggplot2::unit()`](https://rdrr.io/r/grid/unit.html)
 
 - label.padding:
 
-  grid unit margin
+  Space between the text and the edge of the label, as a
+  [`ggplot2::unit()`](https://rdrr.io/r/grid/unit.html)
 
 - label.color:
 
-  color
+  Color of the label's border. `NA` draws no border.
 
 - fill:
 
-  color
+  Color of the label's background
 
 - text_size:
 
-  text size in point units
+  Font size of the plot's theme in points. The label is drawn at 80% of
+  it, the size of ggplot2's axis labels (see
+  [`ggtext_size()`](https://wjschne.github.io/WJSmisc/reference/ggtext_size.md)).
 
 - ...:
 
-  additional parameters passed to ggtext::geom_richtext
+  Additional arguments passed to
+  [`ggtext::geom_richtext()`](https://wilkelab.org/ggtext/reference/geom_richtext.html)
 
 ## Value
 

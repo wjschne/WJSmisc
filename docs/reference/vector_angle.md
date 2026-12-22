@@ -12,20 +12,20 @@ vector_angle(x, origin = c(0, 0), degrees = FALSE, allow_negative = FALSE)
 
 - x:
 
-  A length-2 vector
+  A length-2 vector: the point whose angle is wanted
 
 - origin:
 
-  A length-2 vector
+  A length-2 vector: the point from which the angle is measured
 
 - degrees:
 
-  If TRUE, returns angles in degrees instead of radians
+  Return the angle in degrees instead of radians?
 
 - allow_negative:
 
-  If TRUE, returns angles between -pi and pi (-180 and +180. If FALSE,
-  returns angles between 0 and 2 \* pi (0 and 360)
+  Return an angle between -pi and pi (-180 and 180 degrees)? If `FALSE`,
+  it is between 0 and 2 \* pi (0 and 360 degrees).
 
 ## Value
 

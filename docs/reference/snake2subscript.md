@@ -19,27 +19,29 @@ snake2subscript(
 
 - x:
 
-  character
+  Character vector
 
 - sep:
 
-  separator defaults to "\_"
+  Separator between the name and its subscript
 
 - prefix:
 
-  character prefix
+  Text to put before the subscript
 
 - suffix:
 
-  character suffix
+  Text to put after the subscript
 
 - collapse:
 
-  character parameter passed to paste0
+  Text with which to join the results into one string, as in
+  [`paste0()`](https://rdrr.io/r/base/paste.html). `NULL` keeps them
+  separate.
 
 - recycle0:
 
-  parameter passed to paste0
+  Passed to [`paste0()`](https://rdrr.io/r/base/paste.html)
 
 ## Value
 

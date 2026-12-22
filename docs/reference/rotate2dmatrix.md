@@ -12,19 +12,20 @@ rotate2dmatrix(x, theta, degrees = FALSE, origin = c(0, 0))
 
 - x:
 
-  a 2-column matrix
+  A 2-column matrix, or a length-2 vector for one point
 
 - theta:
 
-  angle
+  Angle in radians, or in degrees if `degrees = TRUE`
 
 - degrees:
 
-  if TRUE, theta is in degrees instead of radians
+  Is `theta` in degrees instead of radians?
 
 - origin:
 
-  point of rotation
+  Point to rotate around: a length-2 vector, or a 2-column matrix with a
+  row for each row of `x`
 
 ## Value
 

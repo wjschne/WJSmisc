@@ -20,27 +20,28 @@ multivariate_ci(
 
 - x:
 
-  a vector of scores
+  Vector of scores
 
 - rxx:
 
-  a vector reliability coefficients
+  Vector of reliability coefficients from 0 to 1 (or 1, used for all
+  scores)
 
 - mu:
 
-  a vector means
+  Vector of means (or 1, used for all scores)
 
 - sigma:
 
-  a covariance matrix
+  Covariance matrix of the scores
 
 - ci:
 
-  confidence level
+  Confidence level, between 0 and 1
 
 - variable_names:
 
-  a vector of names
+  Vector of names of the scores. By default, the names of `x`.
 
 - v_names:
 

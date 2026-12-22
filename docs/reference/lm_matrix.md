@@ -16,11 +16,11 @@ lm_matrix(R, ind, dep)
 
 - ind:
 
-  independent variables
+  Independent variables: names or column numbers
 
 - dep:
 
-  dependent variable
+  Dependent variable: a name or column number
 
 ## Value
 
