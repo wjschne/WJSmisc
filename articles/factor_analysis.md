@@ -30,7 +30,7 @@ d <- sim_standardized(
 
 ``` r
 
-cor_heat(d, margins = 0.1)
+cor_heat(d)
 ```
 
 ![](factor_analysis_files/figure-html/unnamed-chunk-3-1.png)

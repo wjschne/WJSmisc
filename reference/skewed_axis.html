@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">WJSmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,14 +47,14 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">skewed_axis</span><span class="op">(</span></span>
 <span>  <span class="va">theta</span>,</span>
-<span>  axis_title <span class="op">=</span> <span class="st">"X"</span>,</span>
+<span>  axis_title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  draw_ticks <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  draw_axis_text <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  remove_origin <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  tick_height <span class="op">=</span> <span class="fl">0.02</span>,</span>
 <span>  lwd <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  text_size <span class="op">=</span> <span class="fl">12</span>,</span>
-<span>  color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  color <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>  font_family <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  mu <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  sigma <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -72,7 +72,8 @@
 
 
 <dt id="arg-axis-title">axis_title<a class="anchor" aria-label="anchor" href="#arg-axis-title"></a></dt>
-<dd><p>Not used: no title is drawn</p></dd>
+<dd><p>Title drawn just past the positive end of the axis, at
+<code>text_size</code>. It can have markdown (e.g., <code>"*X*"</code>). <code>NULL</code> draws no title.</p></dd>
 
 
 <dt id="arg-draw-ticks">draw_ticks<a class="anchor" aria-label="anchor" href="#arg-draw-ticks"></a></dt>
@@ -138,9 +139,9 @@ per session.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>,<span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="fl">0</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>, axis_title <span class="op">=</span> <span class="st">"*Y*"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, axis_title <span class="op">=</span> <span class="st">"*Z*"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">skewed_axis</span><span class="op">(</span><span class="fl">0</span>, axis_title <span class="op">=</span> <span class="st">"*X*"</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="skewed_axis-1.png" alt="" width="700" height="433"></span>

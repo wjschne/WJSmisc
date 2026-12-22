@@ -106,7 +106,7 @@ d <- sim_standardized(
   latent = FALSE, 
   error = FALSE)
 
-cor_heat(d, margins = 0.1)
+cor_heat(d)
 ```
 
 ![](Correlations_files/figure-html/unnamed-chunk-6-1.png)

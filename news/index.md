@@ -1,5 +1,15 @@
 # Changelog
 
+## WJSmisc 0.5.0.9000
+
+- [`skewed_axis()`](https://wjschne.github.io/WJSmisc/reference/skewed_axis.md)
+  draws `axis_title` just past the positive end of the axis. Before, it
+  was ignored. The default is now `NULL`, for no title, so plots that do
+  not set it look the same.
+- [`skewed_axis()`](https://wjschne.github.io/WJSmisc/reference/skewed_axis.md)
+  is black by default. Before, its default `color` was `NA`, which drew
+  nothing visible.
+
 ## WJSmisc 0.5.0
 
 ### Breaking changes
