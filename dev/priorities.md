@@ -67,7 +67,7 @@ Last reviewed: 2026-12-06
 
 ## Availability
 
-- [ ] Options are named `availability.*` rather than `WJSmisc.availability.*`; decide whether to prefix with the package name before the names are in wide use (ARG-6)
+- [x] Options are named `WJSmisc.availability.*`, with the package name first (ARG-6; decided and done 2026-12-22, before the first release with `availability()`, so the old names are not read)
 - [ ] Ideas: exclude holidays from a calendar of holidays; output formats other than plain text (e.g., a Markdown list); an `exclude_titles` pattern for events to treat as free
 
 ## Ideas / backlog

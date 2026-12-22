@@ -120,9 +120,11 @@ keep ggplot2's own names (e.g., `label.padding` in `geom_richlabel()`).
 *Checkable.*
 
 **ARG-6: Defaults a user would set once come from options.** The option is
-named `<function>.<argument>` and read with
-`getOption("<function>.<argument>", <default>)` in the signature, as in
-`availability()`. List every such option in the help page's Details. A
+named `WJSmisc.<function>.<argument>` and read with
+`getOption("WJSmisc.<function>.<argument>", <default>)` in the signature, as
+in `availability()`. The package name keeps it from clashing with another
+package's options (decided 2026-12-22). `availability_check()` shares
+`availability()`'s options. List every such option in the help page's Details. A
 secret or machine-specific value (a calendar link) may also come from an
 environment variable, never from a file in the package.
 
@@ -164,7 +166,7 @@ decision in `dev/priorities.md`.)
 **COND-2: A message names the argument in backticks, says what was
 wrong, and says how to fix it**, in full sentences ending with a period:
 "Supply `calendar` (an .ics file or URL), set
-options(availability.calendar = ...), or set the AVAILABILITY_CALENDAR
+options(WJSmisc.availability.calendar = ...), or set the AVAILABILITY_CALENDAR
 environment variable."
 
 **COND-3: Check input at the top of exported functions.** Internal helpers

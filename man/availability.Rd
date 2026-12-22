@@ -5,19 +5,19 @@
 \title{List open times from a calendar, ready to paste into an email}
 \usage{
 availability(
-  calendar = getOption("availability.calendar", default_calendar()),
-  days = getOption("availability.days", 3),
-  work_hours = getOption("availability.work_hours", c("09:00", "17:00")),
-  min_minutes = getOption("availability.min_minutes", 30),
-  buffer = getOption("availability.buffer", 0),
-  notice = getOption("availability.notice", 60),
-  round_to = getOption("availability.round_to", 15),
-  protect = getOption("availability.protect", NULL),
+  calendar = getOption("WJSmisc.availability.calendar", default_calendar()),
+  days = getOption("WJSmisc.availability.days", 3),
+  work_hours = getOption("WJSmisc.availability.work_hours", c("09:00", "17:00")),
+  min_minutes = getOption("WJSmisc.availability.min_minutes", 30),
+  buffer = getOption("WJSmisc.availability.buffer", 0),
+  notice = getOption("WJSmisc.availability.notice", 60),
+  round_to = getOption("WJSmisc.availability.round_to", 15),
+  protect = getOption("WJSmisc.availability.protect", NULL),
   skip_dates = NULL,
   weekends = FALSE,
   start_date = Sys.Date(),
   tentative_busy = TRUE,
-  tz = getOption("availability.tz", Sys.timezone()),
+  tz = getOption("WJSmisc.availability.tz", Sys.timezone()),
   tz_label = default_tz_label(tz),
   show_full_days = FALSE,
   copy = interactive()
@@ -79,12 +79,14 @@ monthly, yearly), skipped occurrences, and rescheduled single occurrences
 are handled.
 
 Most arguments take their defaults from \code{\link[=options]{options()}}, so they can be set
-once in \code{.Rprofile}: \code{availability.calendar}, \code{availability.days},
-\code{availability.work_hours}, \code{availability.min_minutes},
-\code{availability.buffer}, \code{availability.notice}, \code{availability.round_to},
-\code{availability.protect}, and \code{availability.tz}. If the
-\code{availability.calendar} option is not set, the \code{AVAILABILITY_CALENDAR}
-environment variable is used (several sources may be separated by \verb{;}).
+once in \code{.Rprofile}. Each option is named \code{WJSmisc.availability.} followed by
+the argument: \code{WJSmisc.availability.calendar}, \code{WJSmisc.availability.days},
+\code{WJSmisc.availability.work_hours}, \code{WJSmisc.availability.min_minutes},
+\code{WJSmisc.availability.buffer}, \code{WJSmisc.availability.notice},
+\code{WJSmisc.availability.round_to}, \code{WJSmisc.availability.protect}, and
+\code{WJSmisc.availability.tz}. If the \code{WJSmisc.availability.calendar} option is
+not set, the \code{AVAILABILITY_CALENDAR} environment variable is used (several
+sources may be separated by \verb{;}).
 }
 \examples{
 ics <- system.file("extdata", "sample.ics", package = "WJSmisc")

@@ -5,10 +5,10 @@
 \title{Check what availability() sees in a calendar}
 \usage{
 availability_check(
-  calendar = getOption("availability.calendar", default_calendar()),
+  calendar = getOption("WJSmisc.availability.calendar", default_calendar()),
   start_date = Sys.Date(),
   days = 7,
-  tz = getOption("availability.tz", Sys.timezone())
+  tz = getOption("WJSmisc.availability.tz", Sys.timezone())
 )
 }
 \arguments{

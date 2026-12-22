@@ -48,7 +48,10 @@
   skipped and rescheduled occurrences, time zones, daylight saving time,
   buffers around meetings, and protected times. `availability_check()`
   summarizes what a calendar contains, without meeting details, for
-  troubleshooting.
+  troubleshooting. Defaults can be set once with options named
+  `WJSmisc.availability.*`, e.g.,
+  `options(WJSmisc.availability.days = 5)`. (Development versions before
+  2026-12-22 used `availability.*`, which is no longer read.)
 * `str_wrap_equal()` wraps text into lines of about equal length.
 
 ## Improvements

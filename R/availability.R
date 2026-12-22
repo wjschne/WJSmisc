@@ -29,12 +29,14 @@ default_calendar <- function() {
 #' are handled.
 #'
 #' Most arguments take their defaults from [options()], so they can be set
-#' once in `.Rprofile`: `availability.calendar`, `availability.days`,
-#' `availability.work_hours`, `availability.min_minutes`,
-#' `availability.buffer`, `availability.notice`, `availability.round_to`,
-#' `availability.protect`, and `availability.tz`. If the
-#' `availability.calendar` option is not set, the `AVAILABILITY_CALENDAR`
-#' environment variable is used (several sources may be separated by `;`).
+#' once in `.Rprofile`. Each option is named `WJSmisc.availability.` followed by
+#' the argument: `WJSmisc.availability.calendar`, `WJSmisc.availability.days`,
+#' `WJSmisc.availability.work_hours`, `WJSmisc.availability.min_minutes`,
+#' `WJSmisc.availability.buffer`, `WJSmisc.availability.notice`,
+#' `WJSmisc.availability.round_to`, `WJSmisc.availability.protect`, and
+#' `WJSmisc.availability.tz`. If the `WJSmisc.availability.calendar` option is
+#' not set, the `AVAILABILITY_CALENDAR` environment variable is used (several
+#' sources may be separated by `;`).
 #'
 #' @param calendar Path(s) or URL(s) to .ics files. Several calendars are merged.
 #' @param days Number of workdays to list.
@@ -62,25 +64,26 @@ default_calendar <- function() {
 #' availability(ics, start_date = Sys.Date() + 1, buffer = 15,
 #'              protect = "12:00-13:00", copy = FALSE)
 availability <- function(
-    calendar = getOption("availability.calendar", default_calendar()),
-    days = getOption("availability.days", 3),
-    work_hours = getOption("availability.work_hours", c("09:00", "17:00")),
-    min_minutes = getOption("availability.min_minutes", 30),
-    buffer = getOption("availability.buffer", 0),
-    notice = getOption("availability.notice", 60),
-    round_to = getOption("availability.round_to", 15),
-    protect = getOption("availability.protect", NULL),
+    calendar = getOption("WJSmisc.availability.calendar", default_calendar()),
+    days = getOption("WJSmisc.availability.days", 3),
+    work_hours = getOption("WJSmisc.availability.work_hours",
+                           c("09:00", "17:00")),
+    min_minutes = getOption("WJSmisc.availability.min_minutes", 30),
+    buffer = getOption("WJSmisc.availability.buffer", 0),
+    notice = getOption("WJSmisc.availability.notice", 60),
+    round_to = getOption("WJSmisc.availability.round_to", 15),
+    protect = getOption("WJSmisc.availability.protect", NULL),
     skip_dates = NULL,
     weekends = FALSE,
     start_date = Sys.Date(),
     tentative_busy = TRUE,
-    tz = getOption("availability.tz", Sys.timezone()),
+    tz = getOption("WJSmisc.availability.tz", Sys.timezone()),
     tz_label = default_tz_label(tz),
     show_full_days = FALSE,
     copy = interactive()) {
   if (is.null(calendar)) {
     stop("Supply `calendar` (an .ics file or URL), set ",
-         "options(availability.calendar = ...), or set the ",
+         "options(WJSmisc.availability.calendar = ...), or set the ",
          "AVAILABILITY_CALENDAR environment variable.", call. = FALSE)
   }
   now <- current_time()
@@ -161,13 +164,13 @@ availability <- function(
 #' ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
 #' availability_check(ics, start_date = "2026-10-16")
 availability_check <- function(
-    calendar = getOption("availability.calendar", default_calendar()),
+    calendar = getOption("WJSmisc.availability.calendar", default_calendar()),
     start_date = Sys.Date(),
     days = 7,
-    tz = getOption("availability.tz", Sys.timezone())) {
+    tz = getOption("WJSmisc.availability.tz", Sys.timezone())) {
   if (is.null(calendar)) {
     stop("No calendar found. Set the AVAILABILITY_CALENDAR environment ",
-         "variable or options(availability.calendar = ...).", call. = FALSE)
+         "variable or options(WJSmisc.availability.calendar = ...).", call. = FALSE)
   }
   start_date <- as.Date(start_date)
   win_start <- as.POSIXct(format(start_date), tz = tz)

@@ -1,9 +1,11 @@
 ics <- system.file("extdata", "sample.ics", package = "WJSmisc")
 
 # Fix the clock before every date used below, so the tests do not depend on
-# when they run (TEST-3)
+# when they run (TEST-3). Like Sys.time(), the time has no time zone attached.
 local_mocked_bindings(
-  current_time = function() as.POSIXct("2026-10-01 08:00", tz = "America/New_York")
+  current_time = function() {
+    .POSIXct(as.numeric(as.POSIXct("2026-10-01 08:00", tz = "America/New_York")))
+  }
 )
 
 # Split output into lines, with the en dash shown as "-" for readability
@@ -33,7 +35,7 @@ test_that("availability applies buffers, protected times, and DST", {
 })
 
 test_that("availability errors without a calendar", {
-  withr::local_options(availability.calendar = NULL)
+  withr::local_options(WJSmisc.availability.calendar = NULL)
   withr::local_envvar(AVAILABILITY_CALENDAR = "")
   expect_error(availability(copy = FALSE), "calendar")
 })
@@ -169,4 +171,26 @@ test_that("series limited by COUNT stop at the right occurrence", {
     x <- avail_lines(calendar = series(2), days = 1,
                      start_date = "2026-10-20", tz_label = NULL))
   expect_equal(x, "Tuesday, Oct 20: 9:00 am-5:00 pm")
+})
+
+test_that("defaults come from the WJSmisc.availability.* options", {
+  run <- function(...) {
+    utils::capture.output(
+      availability(..., start_date = "2026-10-16", copy = FALSE))
+  }
+  # Every value differs from its default
+  settings <- list(calendar = ics, days = 2, work_hours = c("08:00", "18:00"),
+                   min_minutes = 45, buffer = 10, notice = 120, round_to = 30,
+                   protect = "12:00-13:00", tz = "UTC")
+  expected <- do.call(run, settings)
+  expect_false(identical(run(ics), expected))
+  withr::local_options(
+    stats::setNames(settings, paste0("WJSmisc.availability.", names(settings))))
+  expect_equal(run(), expected)
+
+  # Each option is read by the argument it is named for
+  defaults <- lapply(formals(availability)[names(settings)], eval)
+  expect_equal(defaults, settings)
+  defaults <- lapply(formals(availability_check)[c("calendar", "tz")], eval)
+  expect_equal(defaults, settings[c("calendar", "tz")])
 })
