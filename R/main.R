@@ -1793,7 +1793,12 @@ proportion2percentile <- function(p,
                                   digits = 2,
                                   remove_leading_zero = TRUE,
                                   add_percent_character = FALSE) {
-  p1 <- as.character(100 * proportion_round(p, digits = digits))
+  percentile <- 100 * proportion_round(p, digits = digits)
+  p1 <- as.character(percentile)
+  # Write very small values in full (0.00001, not 1e-05)
+  scientific <- grepl("e", p1, fixed = TRUE)
+  p1[scientific] <- vapply(percentile[scientific], format, "",
+                           digits = 15, scientific = FALSE)
   if (remove_leading_zero) {
     p1 <- stringr::str_remove(p1, "^0")
   }
@@ -2281,21 +2286,25 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
     if (is.na(xlen)) {
       NA_character_
     } else {
-    # Remove any line breaks and allow lines to break at forward slashes
-    xi <- stringr::str_replace(xi, "\n", " ") |>
-      stringr::str_replace("/", "/ ")
+    # Remove any line breaks
+    xi <- stringr::str_replace_all(xi, "\r?\n", " ")
     # Number of lines likely needed (at least 1, even for empty text)
     k <- max(1, ceiling(xlen / max_width))
     # Optimal line length
     preferred_width <- xlen / k
     # Split text into words
     words <- stringr::str_split(xi, pattern = " ", simplify = FALSE)[[1]]
+    # Allow lines to break after forward slashes
+    parts <- stringr::str_split(words, pattern = "(?<=/)(?=[^/])")
+    words <- unlist(parts)
+    # Text before each word: nothing if it follows a slash, otherwise a space
+    glue <- unlist(lapply(parts, \(p) c(" ", rep("", length(p) - 1))))
     # Number of words in text
     k_words <- length(words)
     # Length of each word in text
     word_len <- stringr::str_length(words)
-    # Create empty text lines with a few extra, if needed
-    textlines <- rep("", k + 10)
+    # Create empty text lines, enough for each word to start a new one
+    textlines <- rep("", k_words + 1)
     # Current text line
     i <- 1
     # Decide whether to add a word to the current line or to start a new line
@@ -2312,9 +2321,8 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
       if (current_difference < proposed_difference | proposed_width > max_width) {
         i <- i + 1
       }
-      # Add word to current line, remove spaces, and rejoin words divided by forward slashes
-      textlines[i] <- stringr::str_trim(paste(textlines[i], words[w])) |>
-        stringr::str_replace("/ ", "/")
+      # Add word to current line and remove extra spaces
+      textlines[i] <- stringr::str_trim(paste0(textlines[i], glue[w], words[w]))
     }
     # Collapse non-empty lines by separation character
     paste0(textlines[stringr::str_length(textlines) > 0], collapse = sep)

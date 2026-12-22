@@ -870,3 +870,29 @@ test_that("rotate2dmatrix keeps the names of x", {
   expect_equal(dimnames(rotate2dmatrix(x, pi, origin = origin)), dimnames(x))
   expect_null(dimnames(rotate2dmatrix(unname(x), pi)))
 })
+
+test_that("str_wrap_equal handles every line break and slash", {
+  expect_equal(str_wrap_equal("a\nb\nc\r\nd"), "a b c d")
+  expect_equal(str_wrap_equal("aa/bb/cc/dd"), "aa/bb/cc/dd")
+  # Lines can break after any slash
+  expect_equal(str_wrap_equal("aaaa/bbbb/cccc", max_width = 6),
+               "aaaa/\nbbbb/\ncccc")
+  # Spaces around a slash are kept, and double slashes are not split
+  expect_equal(str_wrap_equal("and / or"), "and / or")
+  expect_equal(str_wrap_equal("https://a", max_width = 4), "https://\na")
+  # Many long words, each on its own line
+  words <- rep("abcdefghij", 40)
+  expect_equal(str_wrap_equal(paste(words, collapse = " "), max_width = 100,
+                              sep = " "), paste(words, collapse = " "))
+  expect_equal(str_wrap_equal(paste(rep("abcdefghij", 40), collapse = "/"),
+                              max_width = 3, sep = ""),
+               paste(rep("abcdefghij", 40), collapse = "/"))
+})
+
+test_that("proportion2percentile does not use scientific notation", {
+  expect_equal(proportion2percentile(c(1e-7, 2.5e-9, .5), digits = 3),
+               c(".00001", ".00000025", "50"))
+  expect_equal(proportion2percentile(1e-7, remove_leading_zero = FALSE,
+                                     add_percent_character = TRUE),
+               "0.00001%")
+})

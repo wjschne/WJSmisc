@@ -103,8 +103,11 @@
   became text such as "NA%" or stopped with an error.
 * `prob_label()` with `digits` works for negative values.
 * `rotate2dmatrix()` keeps the column names of `x`.
-* `str_wrap_equal()` returns empty text as it is instead of stopping with an
-  error.
+* `str_wrap_equal()` handles every line break and slash in the text, not only
+  the first of each, and keeps the spaces around a slash (e.g., "and / or").
+  Empty text is returned as it is instead of causing an error.
+* `proportion2percentile()` writes very small values in full (".00001") instead
+  of in scientific notation ("1e-05").
 * `parallel_analysis()` no longer gives a tidyselect deprecation warning.
 * `parallel_analysis()` labels the marked point "Last suggested factor". It
   said "Last observed eigenvalue above simulated data", which was often not
