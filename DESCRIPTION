@@ -1,6 +1,5 @@
 Package: WJSmisc
-Title: Miscellaneous functions from W. Joel Schneider
-Date: 2021-03-10
+Title: Format Numbers, Plot Statistics, and Work with Correlation Matrices
 Version: 0.3.0.9000
 Authors@R: 
     person(given = "W. Joel",
@@ -8,10 +7,18 @@ Authors@R:
            role = c("aut", "cre"),
            email = "w.joel.schneider@gmail.com",
            comment = c(ORCID = "0000-0002-8393-5316"))
-Description: Several functions I find useful.
+Description: Helper functions for statistical writing, teaching, and
+    psychometrics. Formats probabilities, p-values, percentiles, and
+    correlations for text and plot labels; converts, summarizes, and plots
+    correlation matrices and factor loadings; plots normal distributions,
+    moderation effects, and item response functions; and writes matrices
+    and equations as LaTeX and SVG. Also finds open times in iCalendar
+    (.ics) calendars.
 License: CC0
 URL: https://github.com/wjschne/WJSmisc
 BugReports: https://github.com/wjschne/WJSmisc/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     dplyr,
     ggplot2,
@@ -42,8 +49,9 @@ Suggests:
     rstudioapi,
     shiny,
     simstandard,
-    testthat (>= 2.1.0),
+    testthat (>= 3.2.0),
     withr
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
+Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2

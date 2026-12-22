@@ -537,13 +537,16 @@ test_that("old argument names still work and warn once per session", {
   expect_warning(angle2hjust(90, as_degrees = TRUE), "angle2hjust")
   expect_equal(angle2hjust(90, 1.5, TRUE), angle2hjust(90, degrees = TRUE))
 
-  expect_warning(d <- cor_ellipse(0, mean = 5, sd = 2, p = .5, n_points = 50))
+  w <- testthat::capture_warnings(
+    d <- cor_ellipse(0, mean = 5, sd = 2, p = .5, n_points = 50))
+  expect_length(grep("was renamed", w), 3)
   expect_equal(d, cor_ellipse(0, mu = 5, sigma = 2, ci = .5, n_points = 50))
 
-  out <- expect_warning(
-    multivariate_ci(x = c(a = 130, b = 70), rxx = c(.92, .9),
-                    mu = c(100, 100), sigma = matrix(c(225, 90, 90, 225), 2),
-                    v_names = c("A", "B")),
+  expect_warning(
+    out <- multivariate_ci(x = c(a = 130, b = 70), rxx = c(.92, .9),
+                           mu = c(100, 100),
+                           sigma = matrix(c(225, 90, 90, 225), 2),
+                           v_names = c("A", "B")),
     "`v_names` was renamed `variable_names`")
   expect_equal(out$score, c("A", "B"))
 

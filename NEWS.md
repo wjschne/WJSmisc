@@ -79,6 +79,9 @@
   installing WJSmisc with its suggested packages no longer needs a package
   from GitHub.
 
+* WJSmisc now states that it needs R 4.1.0 or later. It already did, because
+  it uses the native pipe (`|>`).
+
 ## Bug fixes
 
 * `cor_heat()` correlates a matrix of raw data (one that is not symmetric)

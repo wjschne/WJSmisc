@@ -6,7 +6,7 @@ Last reviewed: 2026-12-06
 
 ## Decisions needed
 
-- [ ] **CRAN or GitHub only?** WJSmisc is installed from GitHub (version 0.3, `Date: 2021-03-10`). CRAN would require the Imports cleanup and documentation items below (CONVENTIONS open inconsistencies 2, 3, 14–16) and a real `Description`. Staying on GitHub makes those good practice rather than blockers. Decide before ordering the rest of this list.
+- [ ] **CRAN or GitHub only?** WJSmisc is installed from GitHub (version 0.3). CRAN would require the Imports cleanup and documentation items below (CONVENTIONS open inconsistencies 2, 3, 14–16) (all done by 2026-12-22, as is the new `Description`). Staying on GitHub makes those good practice rather than blockers. Decide before ordering the rest of this list.
 - [ ] **cli for conditions?** COND-1 records base `stop()`/`warning()` with `call. = FALSE`, because cli is not a dependency. apa7 uses cli; switching would make messages consistent across the two packages at the cost of one Import (rlang, already imported, would also do).
 - [x] **Rename or keep old names?** Decided 2026-12-08: rename, and keep the old names working with a warning once per session (NAME-5, ARG-7; CONVENTIONS rows 4–10). No removal is scheduled.
 - [ ] **Remove the old names someday?** `pvalueAPA()`, `latexarray()`, `modregplot()`, `plotnorm()` (in `R/renamed.R`) and the old argument names. Nothing forces this; decide only if the warnings or the wrappers become a burden.
@@ -22,8 +22,8 @@ Last reviewed: 2026-12-06
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
 - [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
 - [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
-- [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) and update or remove `Date`
-- [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
+- [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) (`Date` removed 2026-12-22)
+- [x] Add `Config/testthat/edition: 3` to DESCRIPTION (done 2026-12-22; testthat >= 3.2.0, for `local_mocked_bindings()`)
 - [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
 - [ ] Rebuild README (`README.Rmd`, after the README decision above) and the pkgdown site
@@ -39,7 +39,7 @@ Last reviewed: 2026-12-06
 - [x] Short titles for `ggsvg()` and `pdf2svg()` (inconsistency 24; done 2026-12-07)
 - [x] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13; done 2026-12-07)
 - [ ] Group the pkgdown reference index by family (`_pkgdown.yml` has no `reference:` section, so pages are listed alphabetically)
-- [ ] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers
+- [x] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers (done 2026-12-22)
 
 ## Code quality
 
