@@ -218,8 +218,11 @@ data shipped with the package or with base R (`system.file("extdata", ...)`).
 (e.g., `" "`, `"−"`); roxygen comments may contain UTF-8.
 *Checkable.*
 
-**DOC-7: The README shows a picture or output for each family**, built from
-`README.Rmd`; edit the `.Rmd`, never `README.md`.
+**DOC-7: The README is short and shows a selection of functions**, each with
+a picture or output. It does not need to cover every family; longer
+treatments go in the vignettes. It is built from `README.Rmd`; edit the
+`.Rmd`, never `README.md`. (Decided 2026-12-22, replacing "for each
+family".)
 
 ## Tests
 
@@ -457,7 +460,10 @@ from Suggests and the `Remotes` field is gone. `R CMD check` with vignettes,
 with only declared packages visible (`_R_CHECK_SUGGESTS_ONLY_=true`), passes
 with 0 errors, 0 warnings, and 0 notes.
 
-No rows are open. Add new ones here, numbered from 29:
+Resolved on 2026-12-22: 29 (the short README showed nothing for some
+families), by changing DOC-7 to ask for a selection.
+
+No rows are open. Add new ones here, numbered from 30:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
