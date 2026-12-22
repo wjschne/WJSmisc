@@ -80,7 +80,8 @@ attach_function <- function(f) {
 #' R <- tri2cor(rep(.6, 3), variable_names = LETTERS[1:3])
 #' cor2pcor(R)
 cor2pcor <- function(R) {
-  K <- solve(R)
+  check_square(R, "R")
+  K <- invert(R, "`R`")
   P <- stats::cov2cor(K) * -1
   diag(P) <- 1
   P
@@ -100,6 +101,12 @@ cor2pcor <- function(R) {
 #' cornames(R) <- c("A", "B")
 #' R
 `cornames<-` <- function(x, value) {
+  # NULL removes the names
+  if (!is.null(value) && !identical(dim(x), rep(length(value), 2))) {
+    stop("`x` must be a square matrix with one name for each of its columns. ",
+         "It has ", NROW(x), " rows and ", NCOL(x), " columns, and there are ",
+         length(value), " names.", call. = FALSE)
+  }
   dimnames(x) <- list(value, value)
   x
 }
@@ -147,6 +154,7 @@ cor_ellipse <- function(r = 0,
   sigma <- renamed_arg(sigma, sd, missing(sd), "sd", "sigma", "cor_ellipse()")
   ci <- renamed_arg(ci, p, missing(p), "p", "ci", "cor_ellipse()")
 
+  check_range(r, "r", lengths = 1)
   if (r > 1 | r < -1)
     stop("`r` must be a correlation between -1 and 1, not ", r, ".",
          call. = FALSE)
@@ -160,6 +168,8 @@ cor_ellipse <- function(r = 0,
   if (length(sigma) != 2)
     stop("`sigma` must have 1 or 2 values, not ", length(sigma), ".",
          call. = FALSE)
+  check_range(sigma, "sigma", low = 0)
+  check_range(ci, "ci", 0, 1, strict = TRUE, lengths = 1)
   # Covariance matrix
   cov_matrix <- diag(sigma) %*% matrix(c(1,r,r,1),2,2) %*% diag(sigma)
   # Eigenvalues
@@ -312,6 +322,21 @@ cor_heat <- function(
                                  missing(heat.pal.values), "heat.pal.values",
                                  "heat_pal_values", "cor_heat()")
 
+  if (!is.matrix(d) && !is.data.frame(d)) {
+    stop("`d` must be a data frame or a matrix.", call. = FALSE)
+  }
+  is_number <- vapply(as.data.frame(d),
+                      function(x) is.numeric(x) || is.logical(x), logical(1))
+  if (!all(is_number)) {
+    stop("`d` must have only numeric columns. Not numeric: ",
+         paste(names(is_number)[!is_number], collapse = ", "), ".",
+         call. = FALSE)
+  }
+  if (!is.null(variable_names) && length(variable_names) != ncol(d)) {
+    stop("`variable_names` must have ", ncol(d), " names, one for each ",
+         "variable, not ", length(variable_names), ".", call. = FALSE)
+  }
+
   # A symmetric matrix is a correlation matrix; anything else (a data frame,
   # or a matrix that is not symmetric) is raw data to correlate. Symmetry is
   # judged by the values alone, so a matrix with only column names counts.
@@ -335,7 +360,16 @@ cor_heat <- function(
   n <- ncol(r)
 
   # Order of the variables: by cluster analysis, or as given
-  hc <- if (reorder_vars && n > 1) stats::hclust(stats::dist(r)) else NULL
+  hc <- NULL
+  if (reorder_vars && n > 1) {
+    distances <- stats::dist(r)
+    if (anyNA(distances)) {
+      stop("The variables cannot be put in order because some correlations are ",
+           "missing. A variable in `d` may have the same value in every row. ",
+           "Remove it, or use `reorder_vars = FALSE`.", call. = FALSE)
+    }
+    hc <- stats::hclust(distances)
+  }
   ord <- if (is.null(hc)) seq_len(n) else hc$order
   vars <- variable_names[ord]
 
@@ -435,6 +469,7 @@ cor_text <- function(
     remove_diagonal = FALSE,
     r) {
   R <- renamed_arg(R, r, missing(r), "r", "R", "cor_text()")
+  check_square(R, "R")
   # NA alone is logical, which formatC() cannot format as a number
   if (all(is.na(R))) storage.mode(R) <- "double"
   rho <- formatC(R, digits = digits, format = "f")
@@ -783,6 +818,15 @@ geom_richlabel <- function(mapping,
 get_quote <- function(id, file, blockquote = TRUE) {
   blocktext <- ifelse(blockquote, "\n> ", "")
 
+  if (length(id) != 1) {
+    stop("`id` must be one id, not ", length(id), ".", call. = FALSE)
+  }
+  # A connection or URL is left to readLines()
+  if (is.character(file) && !any(grepl("^[a-z]+://", file)) &&
+      !all(file.exists(file))) {
+    stop("`file` was not found: ", paste(file, collapse = ", "), ".",
+         call. = FALSE)
+  }
   filetext <- readLines(file) |>
     number_crossrefs()
 
@@ -960,6 +1004,17 @@ insert_latex_color <- function(M,
                                color_colnames = NULL,
                                m) {
   M <- renamed_arg(M, m, missing(m), "m", "M", "insert_latex_color()")
+  # Colors for every cell, row, or column, or one color for all
+  check_colors <- function(colors, name, n) {
+    if (!is.null(colors) && !length(colors) %in% c(1, n)) {
+      stop("`", name, "` must have ", n, " colors (`NA` for none) or 1 color ",
+           "for all, not ", length(colors), ".", call. = FALSE)
+    }
+  }
+  check_colors(color_cells, "color_cells", length(M))
+  check_colors(color_rownames, "color_rownames", NROW(M))
+  check_colors(color_colnames, "color_colnames", NCOL(M))
+
   M[!is.na(color_cells)] <- paste0("\\color{",
                           color_cells[!is.na(color_cells)],
                           "}{",
@@ -1034,6 +1089,19 @@ latex_array <- function(M,
                         include_names = TRUE,
                         align = NULL,
                         lines = TRUE) {
+  if (!is.matrix(M) && !is.data.frame(M)) {
+    stop("`M` must be a matrix or data frame. For a vector, use t() for a row ",
+         "or as.matrix() for a column.", call. = FALSE)
+  }
+  # NULL is no delimiter, like ""
+  if (is.null(left)) left <- ""
+  if (is.null(right)) right <- ""
+  for (delimiter in list(left, right)) {
+    if (length(delimiter) != 1 || is.na(delimiter)) {
+      stop("`left` and `right` must each be one delimiter, such as \"(\", or ",
+           "\"\" for none.", call. = FALSE)
+    }
+  }
 
   if (is.null(align)) newalign <- paste0(rep("c", ncol(M)), collapse = "") else newalign = align
 
@@ -1065,10 +1133,10 @@ latex_array <- function(M,
   #   strM <- paste0(strM, "\\\\\n\\hline")
   # }
 
-  if (nchar(left) > 0 | is.na(left) | is.null(left)) {
+  if (nchar(left) > 0) {
     left <- paste0("\\left", left)
   }
-  if (nchar(right) > 0 | is.na(right) | is.null(right)) {
+  if (nchar(right) > 0) {
     right <- paste0("\\right", right)
   }
 
@@ -1111,12 +1179,30 @@ latex_array <- function(M,
 #'                             c("achievement", "iq", "motivation")))
 #' lm_matrix(R, ind = c("iq", "motivation"), dep = "achievement")
 lm_matrix <- function(R, ind, dep) {
-  R <- R[c(dep, ind), c(dep, ind), drop = FALSE]
+  check_square(R, "R")
+  # Variables are names or column numbers; use numbers from here on, so that
+  # they keep their meaning when variables are selected
+  position <- function(v, name) {
+    i <- if (is.character(v)) match(v, colnames(R)) else match(v, seq_len(ncol(R)))
+    if (length(v) == 0 || anyNA(i)) {
+      stop("`", name, "` must name variables in `R`",
+           if (anyNA(i)) paste0(". Not found: ",
+                                paste(v[is.na(i)], collapse = ", ")),
+           ".", call. = FALSE)
+    }
+    i
+  }
+  ind <- position(ind, "ind")
+  dep <- position(dep, "dep")
+  if (any(dep %in% ind)) {
+    stop("`ind` and `dep` must not have variables in common.", call. = FALSE)
+  }
+  all_variables <- c(dep, ind)
   Rxx <- R[ind, ind, drop = FALSE]
-  iR <- solve(Rxx)
+  iR <- invert(Rxx, "The matrix of the `ind` variables")
   Rxy <- R[ind, dep, drop = FALSE]
   b <- iR %*% Rxy
-  R2 <- 1 - det(R) / det(Rxx)
+  R2 <- 1 - det(R[all_variables, all_variables, drop = FALSE]) / det(Rxx)
   sr2 <- (b ^ 2) / diag(iR)
   list(b = b, R2 = R2, sr2 = sr2)
 }
@@ -1136,7 +1222,13 @@ lm_matrix <- function(R, ind, dep) {
 #' @examples
 #' make_indicators("depression", mu = 0.8, sigma = 0.05, k = 4)
 make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k = 3, digits = 3) {
+  if (length(latent) != 1) {
+    stop("`latent` must be one name, not ", length(latent), ".", call. = FALSE)
+  }
+  check_number(k, "k", at_least = 1, whole = TRUE)
   if (is.null(indicators)) indicators <- paste0(latent,"_",1:k)
+  check_range(mu, "mu", 0, 1, lengths = c(1, length(indicators)))
+  check_range(sigma, "sigma", low = 0, lengths = c(1, length(indicators)))
   if (length(mu) == 1) mu <- rep(mu, length(indicators))
   if (length(sigma) == 1) sigma <- rep(sigma, length(indicators))
 
@@ -1188,6 +1280,24 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
                             variable_names = names(x), v_names) {
   v_names <- renamed_arg(variable_names, v_names, missing(v_names),
                          "v_names", "variable_names", "multivariate_ci()")
+  k <- length(x)
+  check_range(x, "x", allow_na = TRUE)
+  check_range(rxx, "rxx", 0, 1, lengths = c(1, k))
+  check_range(mu, "mu", lengths = c(1, k))
+  check_range(ci, "ci", 0, 1, strict = TRUE, lengths = 1)
+  check_square(sigma, "sigma")
+  if (ncol(sigma) != k) {
+    stop("`sigma` must be a ", k, " x ", k, " covariance matrix, with a row ",
+         "and column for each score in `x`, not ", nrow(sigma), " x ",
+         ncol(sigma), ".", call. = FALSE)
+  }
+  if (length(v_names) != k) {
+    stop("`variable_names` must have ", k, " names, one for each score in ",
+         "`x`, not ", length(v_names), ". By default, they are the names of ",
+         "`x`.", call. = FALSE)
+  }
+  sigma_inverse <- invert(sigma, "`sigma`")
+
   v_observed <- paste0(v_names, "_observed")
   v_true <- paste0(v_names, "_true")
   v_all <- c(v_true, v_observed)
@@ -1201,9 +1311,9 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
   lower_p <- (1 - ci) / 2
   upper_p <- 1 - lower_p
 
-  mu_conditional <- mu + sigma_true %*% solve(sigma) %*% (x - mu)
+  mu_conditional <- mu + sigma_true %*% sigma_inverse %*% (x - mu)
   sigma_conditional <-
-    sigma_true - sigma_true %*% solve(sigma) %*% t(sigma_true)
+    sigma_true - sigma_true %*% sigma_inverse %*% t(sigma_true)
   see_univariate <- sqrt(diag(sigma) * (rxx - rxx ^ 2))
   see_multivariate <- sqrt(diag(sigma_conditional))
 
@@ -1495,6 +1605,9 @@ plot_norm <- function(x = 0,
                       text_size = 14,
                       font_family = "sans",
                       shade_fill = "royalblue") {
+  check_range(x, "x", lengths = 1)
+  check_range(mu, "mu", lengths = 1)
+  check_range(sigma, "sigma", low = 0, strict = TRUE, lengths = 1)
   dx <- round(x,2)
   p <- ggplot(data.frame(x = c(mu - 4 * sigma, mu + 4 * sigma)), aes(x)) +
     stat_function(fun = stats::dnorm,
@@ -1631,6 +1744,11 @@ plot_loading <- function(f,
                            "font_size", "text_size", "plot_loading()")
   font_size <- text_size
   check_package("forcats", "plot_loading()")
+
+  if (!is.list(f) || is.null(f$loadings) || is.null(f$factors)) {
+    stop("`f` must be the output of psych::fa() or a similar function from ",
+         "the psych package.", call. = FALSE)
+  }
 
   # Name the columns before factor_names' default is used, which reads them
   if (is.null(colnames(f$loadings))) {
@@ -1856,6 +1974,8 @@ proportion_round <- function(p, digits = 2) {
 #' @examples
 #' pthreshold(x = .5, threshold = 1, rxx = 0.9)
 pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
+  check_range(rxx, "rxx", 0, 1, allow_na = TRUE)
+  check_range(sigma, "sigma", low = 0, strict = TRUE, allow_na = TRUE)
   est_true <- (x - mu) * rxx + mu
   see <- sigma * sqrt(rxx - rxx ^ 2)
   z <- (threshold - est_true) / see
@@ -1943,6 +2063,8 @@ p_value_apa <- function(p, inline = FALSE, digits = 2, max_digits = 3,
 rbeta_ms <- function(n = 1,
                      mu = 0.5,
                      sigma = 0.025) {
+  check_range(mu, "mu")
+  check_range(sigma, "sigma", low = 0)
   if (any(sigma == 0))
     return(rep(mu, n))
 
@@ -2136,6 +2258,9 @@ skewed_axis <- function(theta,
                         family) {
   family <- renamed_arg(font_family, family, missing(family),
                         "family", "font_family", "skewed_axis()")
+  check_range(theta, "theta", lengths = 1)
+  check_range(mu, "mu", lengths = 1)
+  check_range(sigma, "sigma", low = 0, strict = TRUE, lengths = 1)
   ticks <- seq(-4 * sigma + mu, 4 * sigma + mu, sigma / 3)
   if (remove_origin)
     ticks <- ticks[ticks != mu]
@@ -2286,6 +2411,7 @@ snake2subscript <- function(x,
 #'   geom_col() +
 #'   scale_y_discrete(NULL, labels = \(x) str_wrap_equal(x, max_width = 25L))
 str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
+  check_range(max_width, "max_width", low = 1, lengths = 1)
   purrr::map_chr(x, \(xi) {
     # Find overall text length
     xlen <- stringr::str_length(xi)
@@ -2347,6 +2473,8 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
 #' @examples
 #' tri2cor(c(.2,.3,.4))
 tri2cor <- function(x, variable_names = NULL) {
+  # Allow for rounding error in calculated correlations
+  check_range(x, "x", -1, 1, allow_na = TRUE, tolerance = 1e-8)
   l <- length(x)
   n <- (1 + sqrt(1 + 8 * l)) / 2
   if (n != round(n)) {
@@ -2412,6 +2540,8 @@ vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = 
 #' x2z(160, mu = 100, sigma = 15)
 #'
 x2z <- function(x, mu = mean(x, na.rm = TRUE), sigma = stats::sd(x, na.rm = TRUE)) {
+  check_range(x, "x", allow_na = TRUE)
+  check_range(sigma, "sigma", low = 0, allow_na = TRUE)
   (x - mu) / sigma
 }
 

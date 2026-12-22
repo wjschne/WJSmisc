@@ -173,8 +173,13 @@ wrong, and says how to fix it**, in full sentences ending with a period:
 options(WJSmisc.availability.calendar = ...), or set the AVAILABILITY_CALENDAR
 environment variable."
 
-**COND-3: Check input at the top of exported functions.** Internal helpers
-may assume valid input.
+**COND-3: Check the input most likely to be wrong, at the top of exported
+functions.** Check an argument when a plausible mistake would give a wrong
+result without an error (a negative `sigma`, `ci = 95`), or an error that does
+not say what to fix. Skip the check when R's own error is already clear. Use
+the helpers in `R/utils-checks.R` (`check_number()`, `check_range()`,
+`check_square()`, `invert()`). Internal helpers may assume valid input.
+(Narrowed 2026-12-22 from "check input".)
 
 **COND-4: Warn instead of stopping when partial output is still useful**
 (e.g., one unreadable event in a calendar), and warn once per problem, not
@@ -479,12 +484,15 @@ listed), 33 (the formatters keep `NA`, tested together in `test-main.R`),
 `insert_latex_color()`, `r` → `R` in `cor_text()`; `theta` for angles added
 to ARG-1).
 
-Rows 34 and 37-42 were found in the review before 0.4.0 (2026-12-22), by
+Resolved after 0.4.0, on 2026-12-22: 34, by narrowing COND-3 to the mistakes
+that matter and adding checks for them. Testing likely mistakes also found that
+`lm_matrix()` misread column numbers.
+
+Rows 37-42 were found in the review before 0.4.0 (2026-12-22), by
 reading the code and running the cases named. Add new rows below them, from 43:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 34 | COND-3 | Most functions in `R/main.R` do not check input. Some give R's own unclear errors (`cor_heat()` and `multivariate_ci()` with the wrong number of names, `latex_array()` with a vector, `lm_matrix()` without names); others return `NaN` (`pthreshold(rxx = 1.5)`, `plot_norm(sigma = -1)`) | Check the arguments most likely to be wrong, or limit the rule to those |
 | 37 | ARG-2 | `cor_heat()`'s `text_size` is in mm, not points; `make_indicators()`'s `digits` is 3; `variable_names` defaults to the input's names rather than `NULL` in `cor_heat()` and `multivariate_ci()` | Change `cor_heat()` to points; record the others as exceptions |
 | 38 | DOC-2, ARG-4 | Several help pages omit units (`ggsvg()` inches, `skewed_axis()` and `plot_loading()` points) or what `NULL` does (`split_x`, `split_y`, `color_rownames`, `env`), and logical arguments are described as "If TRUE, ..." rather than as questions. `plot_moderation()` describes `criterion_label` as the moderator's label | Fix the units, `NULL`, and the wrong description; accept "If TRUE, ..." |
 | 39 | DOC-3 | The examples of `attach_function()` and `counter()` leave objects in the global environment; `counter()` itself keeps `WJSmisc_counter` there | Keep the counters in an internal environment (like `renamed_warned`); record `attach_function()` as an exception |

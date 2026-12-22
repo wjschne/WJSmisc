@@ -1,3 +1,29 @@
+# WJSmisc 0.4.0.9000
+
+## Bug fixes
+
+* `lm_matrix()` gives the right results when variables are given by column
+  number. **Check results from calls like `lm_matrix(R, 1:2, 3)`**: the
+  numbers were applied to a reordered matrix, so predictors and outcomes could
+  be mixed up. Calls with variable names, or with the outcomes in the first
+  columns, were right.
+
+## Improvements
+
+* More functions check their input and say what to fix, instead of giving an
+  unclear error or a wrong result. For example, these gave results without an
+  error and now stop:
+  * `cor_text()` with a matrix that is not square, whose "diagonal" was
+    replaced with ones;
+  * `tri2cor()` with values that are not from -1 to 1;
+  * `lm_matrix()` with a variable that is both a predictor and an outcome;
+  * `cor_ellipse()`, `pthreshold()`, `rbeta_ms()`, and `x2z()` with a negative
+    `sigma`;
+  * `cor_ellipse()` and `multivariate_ci()` with `ci = 95` rather than `.95`;
+  * `insert_latex_color()` with the wrong number of colors;
+  * `plot_norm()` with more than one `x`.
+* `latex_array()` accepts `NULL` for `left` and `right`, for no delimiter.
+
 # WJSmisc 0.4.0
 
 ## Breaking changes

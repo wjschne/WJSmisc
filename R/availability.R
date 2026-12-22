@@ -276,17 +276,6 @@ availability_check <- function(
 
 # ---- Checking settings ----
 
-# Stop unless `x`, the argument called `name`, is one number that is large
-# enough
-check_number <- function(x, name, at_least = 0, whole = FALSE) {
-  ok <- is.numeric(x) && length(x) == 1 && is.finite(x) && x >= at_least &&
-    (!whole || x == round(x))
-  if (!ok) {
-    stop("`", name, "` must be one ", if (whole) "whole ", "number, ",
-         at_least, " or more.", call. = FALSE)
-  }
-}
-
 # Stop unless `x`, from the argument called `name`, is a start and a later
 # end, as "HH:MM"
 check_time_range <- function(x, name, example) {
