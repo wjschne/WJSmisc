@@ -4,16 +4,18 @@
 \alias{cor_text}
 \title{Format text of a correlation matrix}
 \usage{
-cor_text(r, digits = 2, remove_leading_zero = TRUE, remove_diagonal = FALSE)
+cor_text(R, digits = 2, remove_leading_zero = TRUE, remove_diagonal = FALSE, r)
 }
 \arguments{
-\item{r}{a matrix of correlations}
+\item{R}{a matrix of correlations}
 
 \item{digits}{Number of digits to round}
 
 \item{remove_leading_zero}{If TRUE, remove leading zero from all correlations}
 
 \item{remove_diagonal}{If TRUE, remove diagonal of ones}
+
+\item{r}{Old name of \code{R}; still works, with a warning once per session.}
 }
 \value{
 a matrix of correlations as text, with missing correlations kept as

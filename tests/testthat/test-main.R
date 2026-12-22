@@ -896,3 +896,26 @@ test_that("proportion2percentile does not use scientific notation", {
                                      add_percent_character = TRUE),
                "0.00001%")
 })
+
+test_that("cor_text(r) and insert_latex_color(m) still work", {
+  reset_renamed()
+  expect_warning(old <- cor_text(r = R3, digits = 3),
+                 "In cor_text\\(\\), `r` was renamed `R`")
+  expect_equal(old, cor_text(R3, 3))
+  expect_no_warning(cor_text(r = R3))
+
+  M <- matrix(1:4, 2)
+  colors <- matrix(c("red", NA, NA, NA), 2)
+  expect_warning(old <- insert_latex_color(m = M, color_cells = colors),
+                 "`m` was renamed `M`")
+  expect_equal(old, insert_latex_color(M, colors))
+})
+
+test_that("an old argument name with a value in the new one is an error", {
+  # The 3 was meant for digits, but is matched to R
+  expect_error(cor_text(r = R3, 3), "`r` was renamed `R`, and both have")
+  expect_error(insert_latex_color(m = diag(2), diag(2) * NA),
+               "`m` was renamed `M`, and both have")
+  expect_error(angle2vjust(1, degrees = TRUE, as_degrees = TRUE),
+               "`as_degrees` was renamed `degrees`, and both have")
+})

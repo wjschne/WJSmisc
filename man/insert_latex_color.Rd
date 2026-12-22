@@ -5,20 +5,23 @@
 \title{Insert latex colors into a matrix}
 \usage{
 insert_latex_color(
-  m,
+  M,
   color_cells,
   color_rownames = NULL,
-  color_colnames = NULL
+  color_colnames = NULL,
+  m
 )
 }
 \arguments{
-\item{m}{matrix of values}
+\item{M}{matrix of values}
 
 \item{color_cells}{matrix of latex colors for matrix cells}
 
 \item{color_rownames}{vector of latex colors for row names}
 
 \item{color_colnames}{vector of latex colors for column names}
+
+\item{m}{Old name of \code{M}; still works, with a warning once per session.}
 }
 \value{
 matrix
@@ -28,14 +31,14 @@ Insert latex colors into a matrix
 }
 \examples{
 # A matrix of zeros
-m <- matrix(0, nrow = 2, ncol = 2)
+M <- matrix(0, nrow = 2, ncol = 2)
 
-# A matrix of NA values the same size as m
-latex_colors <- m * NA
+# A matrix of NA values the same size as M
+latex_colors <- M * NA
 
 # Make the top row red
 latex_colors[1,] <- "red"
 
-# Insert colors into m
-insert_latex_color(m, latex_colors)
+# Insert colors into M
+insert_latex_color(M, latex_colors)
 }

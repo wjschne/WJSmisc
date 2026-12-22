@@ -88,9 +88,19 @@ warn_renamed <- function(old, new, fn = NULL) {
 }
 
 # The value of a renamed argument: the old one if the caller supplied it
-# (with a warning), otherwise the new one
+# (with a warning), otherwise the new one. If the caller supplied both, stop:
+# when an old name is used, arguments given by position move up by one, so
+# the new name may hold a value meant for the next argument.
 renamed_arg <- function(new_value, old_value, old_missing, old, new, fn) {
   if (old_missing) return(new_value)
+  # Ask in the calling function, where an argument left at its default counts
+  # as missing
+  new_missing <- eval(call("missing", as.name(new)), parent.frame())
+  if (!new_missing) {
+    stop("In ", fn, ", `", old, "` was renamed `", new, "`, and both have a ",
+         "value. Use `", new, "` instead of `", old, "`, or name the other ",
+         "arguments too.", call. = FALSE)
+  }
   warn_renamed(old, new, fn)
   old_value
 }

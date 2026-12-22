@@ -417,10 +417,11 @@ dendrogram_segments <- function(hc) {
 #' Format text of a correlation matrix
 #'
 #' @export
-#' @param r a matrix of correlations
+#' @param R a matrix of correlations
 #' @param digits Number of digits to round
 #' @param remove_leading_zero If TRUE, remove leading zero from all correlations
 #' @param remove_diagonal If TRUE, remove diagonal of ones
+#' @param r Old name of `R`; still works, with a warning once per session.
 #' @return a matrix of correlations as text, with missing correlations kept as
 #'   `NA`
 #'
@@ -428,16 +429,18 @@ dendrogram_segments <- function(hc) {
 #' tri2cor(.5, LETTERS[1:2]) |>
 #'   cor_text()
 cor_text <- function(
-    r,
+    R,
     digits = 2,
     remove_leading_zero = TRUE,
-    remove_diagonal = FALSE) {
+    remove_diagonal = FALSE,
+    r) {
+  R <- renamed_arg(R, r, missing(r), "r", "R", "cor_text()")
   # NA alone is logical, which formatC() cannot format as a number
-  if (all(is.na(r))) storage.mode(r) <- "double"
-  rho <- formatC(r, digits = digits, format = "f")
+  if (all(is.na(R))) storage.mode(R) <- "double"
+  rho <- formatC(R, digits = digits, format = "f")
 
   if (remove_leading_zero) {
-    space_replace <- ifelse(any(r < 0, na.rm = TRUE)," ","")
+    space_replace <- ifelse(any(R < 0, na.rm = TRUE)," ","")
     rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^0", replacement = space_replace)
     rho <- apply(rho, MARGIN = c(1,2), stringr::str_replace, pattern = "^-0", replacement = "-")
   }
@@ -448,7 +451,7 @@ cor_text <- function(
     diag(rho) <- "1"
   }
   # formatC() writes missing values as "NA"
-  is_missing <- is.na(r)
+  is_missing <- is.na(R)
   if (remove_diagonal) diag(is_missing) <- FALSE
   rho[is_missing] <- NA
   rho
@@ -930,56 +933,59 @@ ggtext_size <- function(base_size, ratio = 0.8) {
 
 #' Insert latex colors into a matrix
 #'
-#' @param m matrix of values
+#' @param M matrix of values
 #' @param color_cells matrix of latex colors for matrix cells
 #' @param color_rownames vector of latex colors for row names
 #' @param color_colnames vector of latex colors for column names
+#' @param m Old name of `M`; still works, with a warning once per session.
 #'
 #' @return matrix
 #' @export
 #'
 #' @examples
 #' # A matrix of zeros
-#' m <- matrix(0, nrow = 2, ncol = 2)
+#' M <- matrix(0, nrow = 2, ncol = 2)
 #'
-#' # A matrix of NA values the same size as m
-#' latex_colors <- m * NA
+#' # A matrix of NA values the same size as M
+#' latex_colors <- M * NA
 #'
 #' # Make the top row red
 #' latex_colors[1,] <- "red"
 #'
-#' # Insert colors into m
-#' insert_latex_color(m, latex_colors)
-insert_latex_color <- function(m,
+#' # Insert colors into M
+#' insert_latex_color(M, latex_colors)
+insert_latex_color <- function(M,
                                color_cells,
                                color_rownames = NULL,
-                               color_colnames = NULL) {
-  m[!is.na(color_cells)] <- paste0("\\color{",
+                               color_colnames = NULL,
+                               m) {
+  M <- renamed_arg(M, m, missing(m), "m", "M", "insert_latex_color()")
+  M[!is.na(color_cells)] <- paste0("\\color{",
                           color_cells[!is.na(color_cells)],
                           "}{",
-                          m[!is.na(color_cells)],
+                          M[!is.na(color_cells)],
                           "}")
-  if (is.matrix(m)) {
-    if (!is.null(color_colnames) & !is.null(colnames(m))) {
-      colnames(m)[!is.na(color_colnames)] <- paste0(
+  if (is.matrix(M)) {
+    if (!is.null(color_colnames) & !is.null(colnames(M))) {
+      colnames(M)[!is.na(color_colnames)] <- paste0(
         "\\color{",
         color_colnames[!is.na(color_colnames)],
         "}{",
-        colnames(m)[!is.na(color_colnames)],
+        colnames(M)[!is.na(color_colnames)],
         "}")
     }
 
-    if (!is.null(color_rownames) & !is.null(rownames(m))) {
-      rownames(m)[!is.na(color_rownames)] <- paste0(
+    if (!is.null(color_rownames) & !is.null(rownames(M))) {
+      rownames(M)[!is.na(color_rownames)] <- paste0(
         "\\color{",
         color_rownames[!is.na(color_rownames)],
         "}{",
-        rownames(m)[!is.na(color_rownames)],
+        rownames(M)[!is.na(color_rownames)],
         "}")
     }
   }
 
-  m
+  M
 }
 
 

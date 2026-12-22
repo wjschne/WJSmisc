@@ -72,7 +72,8 @@ removing an old name is a decision recorded in `dev/priorities.md`.
 
 | Input | Name |
 |---|---|
-| A vector (numbers, strings, angles) | `x` |
+| A vector (numbers, strings) | `x` |
+| An angle | `theta` |
 | A probability or proportion | `p` |
 | A data frame of raw data | `d` |
 | A correlation matrix | `R` (a single correlation: `r`) |
@@ -134,7 +135,9 @@ takes the old one's position, so positional calls keep working. The old
 name goes at the end of the arguments (after `...` if there is one, where
 it must be named in full), without a default, and is read with
 `renamed_arg(new, old, missing(old), "old", "new", "fn()")`, which uses
-the old value when it is given and warns once per session. Document the
+the old value when it is given and warns once per session. If the new name
+also has a value, it stops: arguments given by position may have moved up
+by one (`cor_text(r = R, 3)`). Document the
 old name as "Old name of `new`" and record the change in NEWS. No removal
 is scheduled (as for NAME-5). (Decided 2026-12-08, replacing "for one
 release".)
@@ -471,16 +474,17 @@ common file names, such as `calendar.ics`, and is used in every error about a
 calendar, including the reason R gives) and 31 (`availability()` checks its
 settings and `availability_check()` checks `days`, with `check_number()` and
 `check_time_range()`). Also 32 (the time-zone note names the zone on the dates
-listed), 33 (the formatters keep `NA`, tested together in `test-main.R`), and
-35 (`rotate2dmatrix()` keeps the names of `x`).
+listed), 33 (the formatters keep `NA`, tested together in `test-main.R`),
+35 (`rotate2dmatrix()` keeps the names of `x`), and 36 (`m` → `M` in
+`insert_latex_color()`, `r` → `R` in `cor_text()`; `theta` for angles added
+to ARG-1).
 
-Rows 34 and 36-42 were found in the review before 0.4.0 (2026-12-22), by
+Rows 34 and 37-42 were found in the review before 0.4.0 (2026-12-22), by
 reading the code and running the cases named. Add new rows below them, from 43:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 34 | COND-3 | Most functions in `R/main.R` do not check input. Some give R's own unclear errors (`cor_heat()` and `multivariate_ci()` with the wrong number of names, `latex_array()` with a vector, `lm_matrix()` without names); others return `NaN` (`pthreshold(rxx = 1.5)`, `plot_norm(sigma = -1)`) | Check the arguments most likely to be wrong, or limit the rule to those |
-| 36 | ARG-1 | `insert_latex_color()` takes `m`, not `M`; `cor_text()` takes a matrix as `r`, not `R`; `angle2vjust()`, `angle2hjust()`, and `skewed_axis()` take an angle as `theta`, not `x` | Rename `m` and `r` (ARG-7); add `theta` for angles to the table |
 | 37 | ARG-2 | `cor_heat()`'s `text_size` is in mm, not points; `make_indicators()`'s `digits` is 3; `variable_names` defaults to the input's names rather than `NULL` in `cor_heat()` and `multivariate_ci()` | Change `cor_heat()` to points; record the others as exceptions |
 | 38 | DOC-2, ARG-4 | Several help pages omit units (`ggsvg()` inches, `skewed_axis()` and `plot_loading()` points) or what `NULL` does (`split_x`, `split_y`, `color_rownames`, `env`), and logical arguments are described as "If TRUE, ..." rather than as questions. `plot_moderation()` describes `criterion_label` as the moderator's label | Fix the units, `NULL`, and the wrong description; accept "If TRUE, ..." |
 | 39 | DOC-3 | The examples of `attach_function()` and `counter()` leave objects in the global environment; `counter()` itself keeps `WJSmisc_counter` there | Keep the counters in an internal environment (like `renamed_warned`); record `attach_function()` as an exception |

@@ -68,7 +68,9 @@
   | `plotnorm()` | `plot_norm()` |
   | `angle2vjust(as_degrees)`, `angle2hjust(as_degrees)` | `degrees` |
   | `cor_ellipse(mean, sd, p)` | `mu`, `sigma`, `ci` |
+  | `cor_text(r)` | `R` |
   | `cor_heat(test_names, heat.lim, heat.pal.values)` | `variable_names`, `heat_lim`, `heat_pal_values` |
+  | `insert_latex_color(m)` | `M` |
   | `latexarray(includenames)` | `latex_array(include_names)` |
   | `multivariate_ci(v_names)` | `variable_names` |
   | `plot_loading(font_size)` | `text_size` |
@@ -76,7 +78,9 @@
   | `skewed_axis(family)` | `font_family` |
 
   Renamed arguments keep their position, so calls that do not name them
-  are unchanged.
+  are unchanged. A call that uses an old argument name but gives later
+  arguments by position, such as `cor_text(r = R, 3)`, may stop with an error
+  asking for the new name.
 
 * ggarrow, which WJSmisc never used, is no longer a suggested package, so
   installing WJSmisc with its suggested packages no longer needs a package
