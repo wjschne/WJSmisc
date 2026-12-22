@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{plot_loading}
 \alias{plot_loading}
-\title{Creats a plot of factor loadings}
+\title{Create a plot of factor loadings}
 \usage{
 plot_loading(
   f,
@@ -36,7 +36,7 @@ factors, a patchwork object with the loadings above the factor
 correlations.
 }
 \description{
-Creats a plot of factor loadings
+Create a plot of factor loadings
 }
 \details{
 Needs the forcats package. Oblique rotations in \code{\link[psych:fa]{psych::fa()}}

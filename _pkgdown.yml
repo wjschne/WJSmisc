@@ -1,7 +1,89 @@
-url: ~
+url: https://wjschne.github.io/WJSmisc/
 template:
   bootstrap: 5
   theme: arrow-light
   bslib:
     bg: "#e4e9f7"
     fg: "#2b3040"
+
+# Help pages by family. A new function needs a line here;
+# pkgdown::build_reference_index() stops and names any page that is missing.
+reference:
+- title: Calendar availability
+  desc: Find open times in iCalendar (.ics) calendars.
+  contents:
+  - availability
+  - availability_check
+- title: Format numbers
+  desc: Probabilities, p-values, percentiles, and signed numbers as text.
+  contents:
+  - prob_label
+  - p_value_apa
+  - proportion_round
+  - proportion2percentile
+  - remove_leading_zero
+  - signs_centered
+- title: Correlation matrices
+  desc: Make, convert, format, and plot correlation matrices.
+  contents:
+  - tri2cor
+  - cornames<-
+  - cor_text
+  - cor_heat
+  - cor_ellipse
+  - cor2pcor
+  - lm_matrix
+- title: Factor analysis
+  desc: Choose the number of factors, plot loadings, and make indicators.
+  contents:
+  - parallel_analysis
+  - plot_loading
+  - make_indicators
+- title: Scores and distributions
+  desc: Standardize scores, estimate true scores, and generate random data.
+  contents:
+  - x2z
+  - multivariate_ci
+  - pthreshold
+  - rbeta_ms
+- title: Teaching plots
+  desc: Normal curves, moderation effects, and item response functions.
+  contents:
+  - plot_norm
+  - plot_moderation
+  - irt_plot_app
+- title: ggplot2 helpers
+  desc: Place and size labels, and draw skewed axes.
+  contents:
+  - angle2vjust
+  - geom_richlabel
+  - ggtext_size
+  - skewed_axis
+- title: Text
+  desc: Wrap, reformat, and retrieve text.
+  contents:
+  - str_wrap_equal
+  - snake2subscript
+  - get_quote
+- title: LaTeX and SVG
+  desc: Write matrices as LaTeX, and save plots and equations as SVG.
+  contents:
+  - latex_array
+  - insert_latex_color
+  - eqn2svg
+  - ggsvg
+  - pdf2svg
+- title: Vectors, matrices, and angles
+  desc: Combine vectors, convert tables to matrices, and rotate points.
+  contents:
+  - cross_vectors
+  - df2matrix
+  - paste_matrix_from_clipboard
+  - rotate2dmatrix
+  - vector_angle
+- title: Programming tools
+  desc: Help with writing, debugging, and testing functions.
+  contents:
+  - attach_function
+  - counter
+  - expect_subset

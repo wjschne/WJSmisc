@@ -38,7 +38,7 @@ Last reviewed: 2026-12-06
 - [x] `@return` for the ten functions without one (inconsistency 3; done 2026-12-07)
 - [x] Short titles for `ggsvg()` and `pdf2svg()` (inconsistency 24; done 2026-12-07)
 - [x] Replace `library()` calls in examples with `pkg::fun()` (inconsistency 13; done 2026-12-07)
-- [ ] Group the pkgdown reference index by family (`_pkgdown.yml` has no `reference:` section, so pages are listed alphabetically)
+- [x] Group the pkgdown reference index by family (done 2026-12-22 in `_pkgdown.yml`; `pkgdown::build_reference_index()` stops and names any page left out)
 - [x] Rewrite the DESCRIPTION `Title` and `Description` to say what the package covers (done 2026-12-22)
 
 ## Code quality

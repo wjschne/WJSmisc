@@ -1579,7 +1579,7 @@ plot_norm <- function(x = 0,
 
 
 
-#' Creats a plot of factor loadings
+#' Create a plot of factor loadings
 #'
 #' @export
 #' @param f output of a factor analysis from the psych::fa function

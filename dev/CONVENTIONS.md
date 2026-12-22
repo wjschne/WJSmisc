@@ -34,7 +34,7 @@ under [Open inconsistencies](#open-inconsistencies).
 - [ ] Help page: title, description, every argument, `@return`, examples that run ([DOC](#documentation))
 - [ ] Placed in the right file and under a heading ([CODE-3](#code), [CODE-4](#code))
 - [ ] Tests ([TEST](#tests))
-- [ ] Listed in `_pkgdown.yml` (once the reference index is grouped) and in NEWS ([NEWS](#news))
+- [ ] Listed under its family in `_pkgdown.yml` (building the site stops if a page is missing) and in NEWS ([NEWS](#news))
 
 ---
 
