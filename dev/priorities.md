@@ -63,7 +63,7 @@ Last reviewed: 2026-12-06
 - [x] Tests for the matrix helpers: `cor2pcor()`, `df2matrix()`, `lm_matrix()`, `tri2cor()`, `latexarray()`, `insert_latex_color()` (done 2026-12-07)
 - [x] Structural tests for the plot functions (TEST-5) (done 2026-12-07 for `plotnorm()`, `modregplot()`, `geom_richlabel()`, and `plot_loading()`)
 - [x] Tests for `cor_heat()` (done 2026-12-08) and `parallel_analysis()` (done 2026-12-22)
-- [ ] `tests/testthat/test-conventions.R` for the *Checkable* rules (NAME-1, ARG-3, ARG-5, DOC-1, DOC-6)
+- [x] `tests/testthat/test-conventions.R` for the *Checkable* rules (NAME-1, ARG-3, ARG-5, DOC-1, DOC-6) (done 2026-12-22)
 
 ## Availability
 

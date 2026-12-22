@@ -15,9 +15,10 @@ under [Open inconsistencies](#open-inconsistencies).
 
 * A change that sets or changes a convention updates this file in the same
   commit.
-* No rule is checked automatically yet. Rules that could be checked are
-  marked *Checkable*; prefer adding a check (e.g., in
-  `tests/testthat/test-conventions.R`) over adding prose.
+* Rules marked *Checkable* are checked by `tests/testthat/test-conventions.R`
+  (NAME-1, ARG-3 for `T` and `F` only, ARG-5, DOC-1, DOC-6). A failure
+  names the function, argument, or line to fix. Prefer adding a check there
+  over adding prose.
 * Before each release, review this file against the code (see
   `dev/priorities.md`).
 * Known departures from a rule are listed under [Open
