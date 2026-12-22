@@ -1214,6 +1214,13 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
 
 #' ggplot of parallel analysis from the psych package
 #'
+#' @details
+#' The number of factors (or components) comes from [psych::fa.parallel()]. It
+#' counts the observed eigenvalues, from the first, that are above the 95th
+#' percentile of the simulated eigenvalues (set with `quant`). The line for
+#' simulated data shows their mean, which is lower, so observed eigenvalues
+#' after the last suggested factor can still be above the line.
+#'
 #' @param d data to be analyzed
 #' @param fm factor method passed to psych::fa.parallel
 #' @param factor_based TRUE is factor-based and FALSE is principal component-based
@@ -1221,7 +1228,7 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
 #' @param font_family Name of font
 #' @param ... parameters passed to psych::fa.parallel
 #' @return A ggplot object comparing the observed eigenvalues with those from
-#'   simulated data, titled with the suggested number of factors.
+#'   simulated data, titled with the suggested number of factors or components.
 #' @importFrom rlang .data
 #' @import ggplot2
 #' @export
@@ -1237,12 +1244,14 @@ parallel_analysis <- function(d,
                               ...) {
   invisible(utils::capture.output( pa <- psych::fa.parallel(d, fm = fm, plot = FALSE, ...)))
   if (factor_based) {
+    unit_name <- "factor"
     x <- pa$nfact
     y <- pa$fa.values[pa$nfact]
     df <- tibble::tibble(`Observed Data` = pa$fa.values,
                          `Simulated Data` = pa$fa.sim,
                          Factors = seq_along(pa$fa.values))
   } else {
+    unit_name <- "component"
     x <- pa$ncomp
     y <- pa$pc.values[pa$ncomp]
     df <- tibble::tibble(`Observed Data` = pa$pc.values,
@@ -1253,7 +1262,7 @@ parallel_analysis <- function(d,
 
 
   df %>%
-    tidyr::gather("Type", "Eigenvalues",-.data$Factors) %>%
+    tidyr::gather("Type", "Eigenvalues", -"Factors") %>%
     ggplot(aes(.data$Factors,
                .data$Eigenvalues,
                color = .data$Type)) +
@@ -1261,9 +1270,12 @@ parallel_analysis <- function(d,
     geom_point() +
     theme_minimal(base_family = font_family) +
     scale_color_manual(NULL, values = vcolors) +
-    scale_x_continuous("Factors", minor_breaks = NULL, breaks = seq_along(pa$fa.values)) +
+    scale_x_continuous(ifelse(factor_based, "Factors", "Components"),
+                       minor_breaks = NULL,
+                       breaks = seq_along(pa$fa.values)) +
     scale_y_continuous("Eigenvalues") +
     theme(
+      plot.title.position = "plot",
       legend.position = c(1, 1),
       legend.justification = c(1, 1),
       legend.background = element_rect(fill = "white", color = NA)
@@ -1272,7 +1284,7 @@ parallel_analysis <- function(d,
       "text",
       x = x + 0.05,
       y = y,
-      label = "Last observed eigenvalue above simulated data",
+      label = paste("Last suggested", unit_name),
       hjust = 0,
       vjust = -0.5,
       family = font_family
@@ -1281,7 +1293,11 @@ parallel_analysis <- function(d,
              x = x,
              y = y,
              size = 2) +
-    ggtitle(paste0("Parallel analysis (based on ",ifelse(factor_based, "factor analysis", "principal component analysis"),") suggests ", x, " factor",ifelse(x == 1, "","s"),"."))
+    ggtitle(paste0("Parallel analysis (based on ",
+                   ifelse(factor_based, "factor analysis",
+                          "principal component analysis"),
+                   ") suggests ", x, " ", unit_name,
+                   ifelse(x == 1, "", "s"), "."))
 }
 
 #' Paste matrix code from clipboard

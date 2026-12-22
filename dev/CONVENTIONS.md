@@ -377,8 +377,9 @@ Resolved on 2026-12-07, the rows that needed no decision:
   `make_indicators()`, `ggtext_size()`, `attach_function()`, and the plot
   functions `plotnorm()`, `modregplot()`, `geom_richlabel()`, and
   `plot_loading()` (whose tidyselect deprecation warnings were fixed).
-  Still untested: `cor_heat()` and `parallel_analysis()`, and
-  `irt_plot_app()` and `ggsvg()`, which need an app or outside program.
+  Since tested: `cor_heat()` (2026-12-08) and `parallel_analysis()`
+  (2026-12-22). Still untested: `irt_plot_app()` and `ggsvg()`, which need
+  an app or outside program.
   `pvalueAPA()` gave `"1.."` for `p = 1`, and `snake2subscript()` added a
   stray `</sub>` to names without the separator and treated `sep` as a
   regular expression (both fixed). The test named "snake2subscript" tested

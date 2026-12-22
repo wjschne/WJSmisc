@@ -28,10 +28,17 @@ parallel_analysis(
 }
 \value{
 A ggplot object comparing the observed eigenvalues with those from
-simulated data, titled with the suggested number of factors.
+simulated data, titled with the suggested number of factors or components.
 }
 \description{
 ggplot of parallel analysis from the psych package
+}
+\details{
+The number of factors (or components) comes from \code{\link[psych:fa.parallel]{psych::fa.parallel()}}. It
+counts the observed eigenvalues, from the first, that are above the 95th
+percentile of the simulated eigenvalues (set with \code{quant}). The line for
+simulated data shows their mean, which is lower, so observed eigenvalues
+after the last suggested factor can still be above the line.
 }
 \examples{
 d <- psych::bfi[,1:25]

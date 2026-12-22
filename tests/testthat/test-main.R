@@ -696,3 +696,87 @@ test_that("expect_subset reports each missing element once, keeping its type", {
   expect_failure(expect_subset(c(1, 4, 4, 5), 1:3), "4, 5")
   expect_success(expect_subset(factor("a"), c("a", "b")))
 })
+
+# parallel_analysis() and psych::fa.parallel() run with the same seed.
+# fa.parallel() can simulate on several cores, where the seed does not make
+# the results repeatable, so it is held to one (TEST-3).
+both_analyses <- function(d, ..., factor_based = TRUE) {
+  withr::local_options(mc.cores = 1)
+  withr::with_seed(1, utils::capture.output(
+    pa <- psych::fa.parallel(d, fm = "pa", plot = FALSE, n.iter = 5, ...)))
+  p <- withr::with_seed(
+    1, parallel_analysis(d, factor_based = factor_based, n.iter = 5, ...))
+  list(pa = pa, plot = p)
+}
+
+# The eigenvalues plotted for one line, in order
+eigenvalues <- function(p, type) {
+  d <- p$data[p$data$Type == type, ]
+  d$Eigenvalues[order(d$Factors)]
+}
+
+test_that("parallel_analysis plots psych's factor eigenvalues", {
+  skip_if_not_installed("withr")
+  x <- both_analyses(psych::bfi[1:400, 1:10])
+  expect_s3_class(x$plot, "ggplot")
+  expect_equal(eigenvalues(x$plot, "Observed Data"), x$pa$fa.values)
+  expect_equal(eigenvalues(x$plot, "Simulated Data"), x$pa$fa.sim)
+
+  # The last factor to keep is marked and named in the title
+  n <- x$pa$nfact
+  expect_gt(n, 1)
+  expect_match(x$plot$labels$title, "based on factor analysis", fixed = TRUE)
+  expect_match(x$plot$labels$title, paste("suggests", n, "factors."),
+               fixed = TRUE)
+  point <- ggplot2::layer_data(x$plot, 4)
+  expect_equal(c(point$x, point$y), c(n, x$pa$fa.values[n]))
+  expect_equal(ggplot2::layer_data(x$plot, 3)$label, "Last suggested factor")
+  expect_equal(x$plot$scales$get_scales("x")$name, "Factors")
+})
+
+test_that("parallel_analysis plots component eigenvalues when not factor based", {
+  skip_if_not_installed("withr")
+  x <- both_analyses(psych::bfi[1:400, 1:10], factor_based = FALSE)
+  expect_equal(eigenvalues(x$plot, "Observed Data"), x$pa$pc.values)
+  expect_equal(eigenvalues(x$plot, "Simulated Data"), x$pa$pc.sim)
+  expect_match(x$plot$labels$title, "based on principal component analysis",
+               fixed = TRUE)
+  n <- x$pa$ncomp
+  expect_equal(ggplot2::layer_data(x$plot, 4)$y, x$pa$pc.values[n])
+  # Named as components, not factors
+  expect_match(x$plot$labels$title, paste("suggests", n, "components."),
+               fixed = TRUE)
+  expect_equal(ggplot2::layer_data(x$plot, 3)$label,
+               "Last suggested component")
+  expect_equal(x$plot$scales$get_scales("x")$name, "Components")
+})
+
+test_that("parallel_analysis marks no point when no components are suggested", {
+  skip_if_not_installed("withr")
+  # Uncorrelated variables
+  noise <- withr::with_seed(
+    2, as.data.frame(matrix(stats::rnorm(1200), ncol = 6)))
+  x <- both_analyses(noise, factor_based = FALSE)
+  expect_equal(x$pa$ncomp, 0)
+  expect_match(x$plot$labels$title, "suggests 0 components.", fixed = TRUE)
+  expect_equal(nrow(ggplot2::layer_data(x$plot, 4)), 0)
+})
+
+test_that("parallel_analysis uses its colors and font and passes on arguments", {
+  skip_if_not_installed("withr")
+  d <- psych::bfi[1:400, 1:10]
+  withr::local_options(mc.cores = 1)
+  p <- withr::with_seed(
+    1, parallel_analysis(d, vcolors = c("black", "orange"),
+                         font_family = "serif", n.iter = 5))
+  lines <- ggplot2::layer_data(p, 1)
+  # Observed first, then simulated
+  expect_equal(unique(lines$colour[order(lines$group)]), c("black", "orange"))
+  expect_equal(p$theme$text$family, "serif")
+  expect_equal(ggplot2::layer_data(p, 3)$family, "serif")
+
+  # A correlation matrix needs n.obs, which reaches psych::fa.parallel()
+  R <- stats::cor(d, use = "pairwise")
+  x <- both_analyses(R, n.obs = 400)
+  expect_equal(eigenvalues(x$plot, "Simulated Data"), x$pa$fa.sim)
+})

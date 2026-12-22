@@ -87,6 +87,12 @@
 
 ## Bug fixes
 
+* `parallel_analysis()` no longer gives a tidyselect deprecation warning.
+* `parallel_analysis()` labels the marked point "Last suggested factor". It
+  said "Last observed eigenvalue above simulated data", which was often not
+  true of the line shown (the mean of the simulated eigenvalues; psych uses
+  their 95th percentile). With `factor_based = FALSE`, the title, axis, and
+  label now say "components" instead of "factors".
 * `cor_heat()` correlates a matrix of raw data (one that is not symmetric)
   instead of stopping with "object 'r' not found", and uses a correlation
   matrix with only column names as given.
