@@ -43,10 +43,7 @@ Suggests:
     shiny,
     simstandard,
     testthat (>= 2.1.0),
-    withr,
-    ggarrow (>= 0.0.0.9000)
+    withr
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
-Remotes: 
-    teunbrand/ggarrow
 Config/roxygen2/version: 8.1.2

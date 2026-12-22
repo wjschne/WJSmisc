@@ -423,7 +423,7 @@ no longer a dependency. The variables are in the same order as before
 what superheat's `pretty.order` used), with dendrograms above and to the
 right. `margins` is kept but no longer used; other arguments in `...` are
 ignored with a warning; it returns a ggplot (or patchwork) object instead of
-superheat's list (RET-2). The ggarrow part of row 15 is still open.
+superheat's list (RET-2). The ggarrow part was resolved on 2026-12-22 (below).
 
 Resolved on 2026-12-08: 14. Imports went from 25 packages to 16:
 
@@ -449,6 +449,13 @@ p from 0 to 1 in steps of .0001 (and several `digits`, `max_digits`, and
 `inline` settings), only values from .0451 to .0549 changed. `alpha = NULL`
 gives the old rounding. Recorded under ARG-2.
 
+Resolved on 2026-12-22: the rest of 15 (ggarrow). No code, test, or vignette
+used ggarrow, although the row said that the vignettes did, so it is removed
+from Suggests and the `Remotes` field is gone. `R CMD check` with vignettes,
+with only declared packages visible (`_R_CHECK_SUGGESTS_ONLY_=true`), passes
+with 0 errors, 0 warnings, and 0 notes.
+
+No rows are open. Add new ones here, numbered from 29:
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 15 | DEP-2 | `ggarrow` is in Remotes (GitHub only), and the vignettes use it | Keep ggarrow in Suggests for vignettes only, and make the vignettes build without it (e.g., chunks with `eval = requireNamespace("ggarrow", quietly = TRUE)`) |

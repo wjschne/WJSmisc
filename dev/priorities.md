@@ -24,7 +24,7 @@ Last reviewed: 2026-12-06
 - [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
 - [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) and update or remove `Date`
 - [ ] Add `Config/testthat/edition: 3` to DESCRIPTION
-- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. Still to check: the vignettes, which need ggarrow from GitHub
+- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
 - [ ] Rebuild README (`README.Rmd`, after the README decision above) and the pkgdown site
 - [x] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28; done 2026-12-08)
@@ -54,7 +54,7 @@ Last reviewed: 2026-12-06
 
 - [x] Move single-use packages from Imports to Suggests with checks, or replace them with base R (inconsistency 14; done 2026-12-08: Imports from 25 packages to 16)
 - [x] `cor_heat()`: rewrite with ggplot2 (`geom_tile()` + dendrograms from `stats::hclust()`) and drop superheat (inconsistency 15; done 2026-12-08)
-- [ ] Keep `ggarrow` (Remotes) to Suggests and vignettes only, and make the vignettes build without it (the rest of inconsistency 15)
+- [x] Remove `ggarrow` and `Remotes`; nothing used it (the rest of inconsistency 15; done 2026-12-22)
 
 ## Tests
 

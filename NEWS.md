@@ -75,6 +75,10 @@
   Renamed arguments keep their position, so calls that do not name them
   are unchanged.
 
+* ggarrow, which WJSmisc never used, is no longer a suggested package, so
+  installing WJSmisc with its suggested packages no longer needs a package
+  from GitHub.
+
 ## Bug fixes
 
 * `cor_heat()` correlates a matrix of raw data (one that is not symmetric)
