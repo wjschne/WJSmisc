@@ -7,3 +7,4 @@
 ^pkgdown$
 ^dev$
 ^CLAUDE\.md$
+^\.github$

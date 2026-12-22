@@ -32,7 +32,7 @@ Last reviewed: 2026-12-22
 - [x] Add `Config/testthat/edition: 3` to DESCRIPTION (done 2026-12-22; testthat >= 3.2.0, for `local_mocked_bindings()`)
 - [x] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release Run again on 0.4.0 and 0.5.0 (2026-12-22): 0 errors, 0 warnings, 0 notes.
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
-- [x] Rebuild the pkgdown site (done 2026-12-22 with pkgdown 2.2.1, for 0.4.0 and 0.5.0). pkgdown makes a page from `CLAUDE.md`: before committing, delete `docs/CLAUDE.html` and `docs/CLAUDE.md` and their entries in `docs/search.json` and `docs/sitemap.xml`. Build without a personal `.Rprofile`, so that no calendar settings are used.
+- [x] Rebuild the pkgdown site. Since 2026-12-22, GitHub builds it from every push to `main` (`.github/workflows/pkgdown.yaml`) and publishes it from the `gh-pages` branch. `docs/` is no longer tracked. The workflow deletes `CLAUDE.md` first, because pkgdown would make a public page from it; keep that step if `usethis::use_pkgdown_github_pages()` is run again (it also replaces `_pkgdown.yml`).
 - [x] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28; done 2026-12-08)
 
 ## Documentation

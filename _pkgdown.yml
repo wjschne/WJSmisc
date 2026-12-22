@@ -6,6 +6,13 @@ template:
     bg: "#e4e9f7"
     fg: "#2b3040"
 
+footer:
+  structure:
+    left: [developed_by, built_with]
+    right: [ai]
+  components:
+    ai: "Originally coded and written the old-fashioned way. Subsequent extensions and documentation drafted with AI assistance (Claude, Anthropic)."
+
 # Help pages by family. A new function needs a line here;
 # pkgdown::build_reference_index() stops and names any page that is missing.
 reference:
