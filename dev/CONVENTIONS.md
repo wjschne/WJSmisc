@@ -57,7 +57,7 @@ follow base R: `r<distribution>_<parameterization>` (`rbeta_ms()`).
 and return the modified object.
 
 **NAME-5: Renaming a function keeps the old name working.** The old name
-stays in `R/renamed.R` as a wrapper with its original arguments that calls
+stays in `R/utils-renamed.R` as a wrapper with its original arguments that calls
 the new function after `warn_renamed()`, which warns once per session. It
 is documented on the new function's help page (`@rdname`), so `?old_name`
 still works, and the change is recorded in NEWS. No removal is scheduled;
@@ -243,7 +243,9 @@ family".)
 ## Tests
 
 **TEST-1: Each exported function has a test**, in `tests/testthat/test-<file>.R`
-matching its file in `R/`. Exceptions: `ggsvg()`, which needs pdf2svg and
+matching its file in `R/`. A test that covers several families goes with the
+helper it exercises (`test-utils-checks.R`) or with the family it mostly
+covers. Objects several test files use are in `helper.R`. Exceptions: `ggsvg()`, which needs pdf2svg and
 opens a viewer, and `irt_plot_app()`, which opens an app (only its error for a
 missing shiny is tested).
 
@@ -273,9 +275,12 @@ data), not only by not erroring.
 patchwork are imported whole, and only `%>%` and the tidy-eval helpers are
 re-exported.
 
-**CODE-3: Files.** A family large enough to have its own internal helpers
-gets its own file (e.g., `R/availability.R`). Everything else goes in
-`R/main.R`, in alphabetical order by function name.
+**CODE-3: Files.** Each family in the website's function index
+(`_pkgdown.yml`) has one file (e.g., `R/correlations.R`), with its exported
+functions in alphabetical order and then the helpers only they use. What
+several families use is in `R/utils-*.R`. `R/utils-renamed.R` must sort after
+every file with a renamed function: otherwise roxygen2 names the help page,
+and its web address, after the old name.
 
 **CODE-4: A file with more than one part is organized under descriptive
 headings** written as RStudio sections (`# ---- Heading ----` or
@@ -488,7 +493,7 @@ common file names, such as `calendar.ics`, and is used in every error about a
 calendar, including the reason R gives) and 31 (`availability()` checks its
 settings and `availability_check()` checks `days`, with `check_number()` and
 `check_time_range()`). Also 32 (the time-zone note names the zone on the dates
-listed), 33 (the formatters keep `NA`, tested together in `test-main.R`),
+listed), 33 (the formatters keep `NA`, tested together in `test-numbers.R`),
 35 (`rotate2dmatrix()` keeps the names of `x`), and 36 (`m` → `M` in
 `insert_latex_color()`, `r` → `R` in `cor_text()`; `theta` for angles added
 to ARG-1).
@@ -502,11 +507,10 @@ argument's description was reviewed, and DOC-2 accepts "If TRUE, ...". And 39:
 `attach_function()`'s example cleans up after itself. 40 (DOC-5 covers functions
 in the same family) and 41 (exceptions recorded in TEST-1; withr exempt in
 TEST-4) by changing the rules, and part of 42 (every helper has a comment, and
-`R/availability.R` starts with its exported functions).
+`R/availability.R` starts with its exported functions). The rest of 42, by
+splitting `R/main.R` and its tests into one file per family (CODE-3).
 
-Row 42 is what is left from the review before 0.4.0 (2026-12-22). Add new
-rows below it, from 43:
+None are open as of 2026-12-22. Add new rows here, from 43:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 42 | CODE-3, CODE-4, TEST-1 | `R/main.R` is not in alphabetical order, and everything after `eqn2svg()`'s helpers falls under their heading. Tests of `R/renamed.R`, `R/utils-checks.R`, and `R/utils-packages.R` are in `test-main.R` | Settle with the decision on splitting `R/main.R` |
