@@ -81,7 +81,7 @@ warn_renamed <- function(old, new, fn = NULL) {
   if (isTRUE(renamed_warned[[key]])) return(invisible(FALSE))
   assign(key, TRUE, envir = renamed_warned)
   where <- if (is.null(fn)) "" else paste0("In ", fn, ", ")
-  warning(where, "`", old, "` was renamed `", new, "` in WJSmisc 0.3.0.9000. ",
+  warning(where, "`", old, "` was renamed `", new, "` in WJSmisc 0.4.0. ",
           "The old name still works; this warning appears once per session.",
           call. = FALSE)
   invisible(TRUE)

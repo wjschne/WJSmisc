@@ -1,4 +1,4 @@
-# WJSmisc 0.3.0.9000
+# WJSmisc 0.4.0
 
 ## Breaking changes
 

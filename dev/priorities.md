@@ -18,7 +18,7 @@ Last reviewed: 2026-12-22
 
 - [x] **Fix `plot_loading()`'s factor names.** By default it puts the sorted names on the columns in their original order, so when psych reorders the factors (common), loadings and factor correlations appear under the wrong names: for `psych::fa(psych::bfi[, 1:25], 5)`, N1 loads .81 on MR2 but is plotted under MR1. In every version since 2019 (found and fixed 2026-12-22)
 - [x] Fix `plot_loading()` for orthogonal rotations (e.g., varimax), which have no factor correlations: it stops with "only matrix diagonals can be replaced" (found and fixed 2026-12-22)
-- [ ] Change "WJSmisc 0.3.0.9000" in `warn_renamed()`'s message to the release number
+- [x] Change "WJSmisc 0.3.0.9000" in `warn_renamed()`'s message to the release number (done 2026-12-22)
 - [ ] Review `dev/CONVENTIONS.md` against the code and decide or fix its open inconsistencies (every release). Reviewed 2026-12-22 for 0.4.0: rows 34 and 37-42 need decisions
 - [x] Fix `str_wrap_equal()` for text with more than one line break or slash: only the first of each is handled (found and fixed 2026-12-22)
 - [x] `proportion2percentile()` writes very small values in scientific notation: `1e-7` gives "1e-05" (found and fixed 2026-12-22)
@@ -27,11 +27,11 @@ Last reviewed: 2026-12-22
 - [x] Fix the availability tests that fail once their fixed dates pass, and the unclear error when no dates are left (CONVENTIONS open inconsistency 20; done 2026-12-06)
 - [x] Make `eqn2svg()`'s example safe offline (CONVENTIONS open inconsistency 21; done 2026-12-06). All 47 example files now run.
 - [x] Create `NEWS.md` (inconsistency 19), with `availability()` and `availability_check()` as the first entries (done 2026-12-07; development version 0.3.0.9000)
-- [ ] Bump `Version` to the release number (0.4.0 planned; now 0.3.0.9000) (`Date` removed 2026-12-22)
+- [x] Bump `Version` to the release number, 0.4.0 (done 2026-12-22) (`Date` removed 2026-12-22)
 - [x] Add `Config/testthat/edition: 3` to DESCRIPTION (done 2026-12-22; testthat >= 3.2.0, for `local_mocked_bindings()`)
-- [ ] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release
+- [x] Run `devtools::check()` with 0 errors, 0 warnings, and 0 notes (`dev/` is in `.Rbuildignore`). On 2026-12-07, without vignettes: 0 errors, 0 warnings, 0 notes. On 2026-12-22, `R CMD check` with vignettes: 0 errors, 0 warnings, 0 notes. Run again just before release Run again on 0.4.0 (2026-12-22): 0 errors, 0 warnings, 0 notes.
 - [x] Fix `signs_centered()`'s example so `R CMD check` passes (inconsistency 26; done 2026-12-07)
-- [ ] Rebuild the pkgdown site (README rebuilt 2026-12-22)
+- [x] Rebuild the pkgdown site (done 2026-12-22 with pkgdown 2.2.1). pkgdown makes a page from `CLAUDE.md`: before committing, delete `docs/CLAUDE.html` and `docs/CLAUDE.md` and their entries in `docs/search.json` and `docs/sitemap.xml`. Build without a personal `.Rprofile`, so that no calendar settings are used.
 - [x] Fix `cor_heat()` for matrices that are not symmetric (inconsistency 28; done 2026-12-08)
 
 ## Documentation
