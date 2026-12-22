@@ -15,17 +15,19 @@ multivariate_ci(
 )
 }
 \arguments{
-\item{x}{a vector of scores}
+\item{x}{Vector of scores}
 
-\item{rxx}{a vector reliability coefficients}
+\item{rxx}{Vector of reliability coefficients from 0 to 1 (or 1, used for
+all scores)}
 
-\item{mu}{a vector means}
+\item{mu}{Vector of means (or 1, used for all scores)}
 
-\item{sigma}{a covariance matrix}
+\item{sigma}{Covariance matrix of the scores}
 
-\item{ci}{confidence level}
+\item{ci}{Confidence level, between 0 and 1}
 
-\item{variable_names}{a vector of names}
+\item{variable_names}{Vector of names of the scores. By default, the names
+of \code{x}.}
 
 \item{v_names}{Old name of \code{variable_names}; still works, with a warning
 once per session.}

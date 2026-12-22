@@ -15,11 +15,14 @@ insert_latex_color(
 \arguments{
 \item{M}{matrix of values}
 
-\item{color_cells}{matrix of latex colors for matrix cells}
+\item{color_cells}{Matrix of LaTeX colors for the cells (\code{NA} for none), or
+one color for all}
 
-\item{color_rownames}{vector of latex colors for row names}
+\item{color_rownames}{Vector of LaTeX colors for the row names (\code{NA} for
+none), or one color for all. \code{NULL} does not color them.}
 
-\item{color_colnames}{vector of latex colors for column names}
+\item{color_colnames}{Vector of LaTeX colors for the column names (\code{NA} for
+none), or one color for all. \code{NULL} does not color them.}
 
 \item{m}{Old name of \code{M}; still works, with a warning once per session.}
 }

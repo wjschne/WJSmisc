@@ -15,19 +15,21 @@ plot_loading(
 )
 }
 \arguments{
-\item{f}{output of a factor analysis from the psych::fa function}
+\item{f}{Output of \code{\link[psych:fa]{psych::fa()}} or a similar psych function}
 
-\item{font_family}{Name of font}
+\item{font_family}{Font family}
 
-\item{text_size}{Size of font}
+\item{text_size}{Text size in points}
 
-\item{loading_text_size}{size of loading font,}
+\item{loading_text_size}{Size of the loadings and factor correlations in
+points. By default, 80\% of \code{text_size}.}
 
 \item{factor_names}{names of the factors, in the order of the columns of
 \code{f$loadings} (which psych may reorder, e.g., MR2, MR1, MR3). By default,
 the names of those columns.}
 
-\item{nudge_loadings}{nudge loadings on x dimension}
+\item{nudge_loadings}{How far to move the numbers to the right, as a
+proportion of a column's width.}
 
 \item{font_size}{Old name of \code{text_size}; still works, with a warning once
 per session.}

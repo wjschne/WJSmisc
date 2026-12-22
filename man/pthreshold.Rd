@@ -7,15 +7,15 @@
 pthreshold(x, threshold, rxx, mu = 0, sigma = 1)
 }
 \arguments{
-\item{x}{observed score}
+\item{x}{Observed score}
 
-\item{threshold}{threshold}
+\item{threshold}{Score with which to compare the true score}
 
-\item{rxx}{reliability coefficient}
+\item{rxx}{Reliability coefficient from 0 to 1}
 
-\item{mu}{population mean}
+\item{mu}{Population mean}
 
-\item{sigma}{population standard deviation}
+\item{sigma}{Population standard deviation}
 }
 \value{
 probability

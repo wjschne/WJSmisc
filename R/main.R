@@ -1,9 +1,10 @@
 
 #' Convert angles to ggplot2 hjust and vjust
 #'
-#' @param theta angle in radians
-#' @param multiplier distance from point
-#' @param degrees use degrees instead of radians
+#' @param theta Angle in radians, or in degrees if `degrees = TRUE`
+#' @param multiplier How far the label is from the point: 1 puts its edge at
+#'   the point, and larger values move it farther away
+#' @param degrees Is `theta` in degrees instead of radians?
 #' @param as_degrees Old name of `degrees`; still works, with a warning once
 #'   per session.
 #'
@@ -63,6 +64,9 @@ angle2hjust <- function(theta, multiplier = 1.5, degrees = FALSE, as_degrees) {
 #' # Sets y to 2
 #' attach_function(my_function)
 #' y
+#'
+#' # Remove y from the global environment
+#' rm(y, envir = globalenv())
 attach_function <- function(f) {
   # Arguments with a default (those without one have an empty name)
   args <- Filter(function(a) !is.name(a), as.list(formals(f)))
@@ -116,10 +120,12 @@ cor2pcor <- function(R) {
 #' @param r Correlation coefficient
 #' @param mu Vector of 2 means (or 1, used for both)
 #' @param sigma Vector of 2 standard deviations (or 1, used for both)
-#' @param ci Proportion of data the ellipse covers
-#' @param split_x Split ellipse at x value
-#' @param split_y Split ellipse at y value
-#' @param n_points Number of points
+#' @param ci Proportion of data the ellipse covers, between 0 and 1
+#' @param split_x Value of x at which to split the ellipse into groups. `NULL`
+#'   does not split it by x.
+#' @param split_y Value of y at which to split the ellipse into groups. `NULL`
+#'   does not split it by y.
+#' @param n_points Number of points to draw the ellipse with
 #' @param mean,sd,p Old names of `mu`, `sigma`, and `ci`; still work, with
 #'   a warning once per session.
 #'
@@ -270,19 +276,21 @@ cor_ellipse <- function(r = 0,
 #' @param d A correlation matrix (any symmetric matrix), or raw data (a data
 #'   frame, or a matrix that is not symmetric) to correlate with
 #'   [stats::cor()] using pairwise-complete observations
-#' @param variable_names Vector of names of variables
+#' @param variable_names Vector of names of variables. By default, the column
+#'   names of `d`. `NULL` leaves the names out.
 #' @param margins No longer used: ggplot2 makes room for the labels. Kept so
 #'   that existing calls still work.
-#' @param text_size Size of the cell labels in mm (as in
-#'   [ggplot2::geom_text()]); the variable names are the same size.
+#' @param text_size Size of the cell labels and variable names in points. (It
+#'   was in mm in WJSmisc 0.4.0 and earlier; multiply old values by 2.85.)
 #' @param dendrograms If TRUE, add dendrograms (only when `reorder_vars` is
 #'   TRUE)
 #' @param palette_col A vector of colors for the heat map, from low to high
-#' @param x_label_angle Angle of x-axis label
+#' @param x_label_angle Angle of the x-axis labels in degrees
 #' @param reorder_vars If TRUE, reorder variables based on cluster analysis
 #' @param heat_lim Vector of the lower and upper bounds on heat map; values
 #'   outside it get the end colors
-#' @param heat_pal_values Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.
+#' @param heat_pal_values Vector of values from 0 to 1: where on the scale each
+#'   color in `palette_col` falls. By default, they are evenly spaced.
 #' @param ... Not used. (These were passed to `superheat::superheat()`,
 #'   which `cor_heat()` no longer uses; they are ignored with a warning.)
 #' @param test_names,heat.lim,heat.pal.values Old names of
@@ -302,7 +310,7 @@ cor_heat <- function(
     d,
     variable_names = colnames(d),
     margins = 0.55,
-    text_size = 4,
+    text_size = 11.4,
     dendrograms = TRUE,
     palette_col = c("firebrick", "white", "royalblue"),
     x_label_angle = 90,
@@ -322,6 +330,14 @@ cor_heat <- function(
                                  missing(heat.pal.values), "heat.pal.values",
                                  "heat_pal_values", "cor_heat()")
 
+  check_range(text_size, "text_size", low = 0, strict = TRUE, lengths = 1)
+  if (text_size < 7 && !isTRUE(renamed_warned[["cor_heat(text_size)"]])) {
+    assign("cor_heat(text_size)", TRUE, envir = renamed_warned)
+    warning("In cor_heat(), `text_size` is now in points, not mm, so ",
+            text_size, " is very small. For the size it used to be, use ",
+            "`text_size = ", round(text_size * ggplot2::.pt, 1), "`. This ",
+            "warning appears once per session.", call. = FALSE)
+  }
   if (!is.matrix(d) && !is.data.frame(d)) {
     stop("`d` must be a data frame or a matrix.", call. = FALSE)
   }
@@ -386,16 +402,16 @@ cor_heat <- function(
 
   heat <- ggplot(cells, aes(.data$col, .data$row)) +
     geom_tile(aes(fill = .data$r), color = "grey50", linewidth = 0.25) +
-    geom_text(aes(label = .data$label), size = text_size) +
+    geom_text(aes(label = .data$label), size = text_size / ggplot2::.pt) +
     scale_fill_gradientn(colours = palette_col, values = heat_pal_values,
                          limits = heat_lim, na.value = "white",
                          oob = scales::squish) +
     position_scale(scale_x_continuous, vars) +
     position_scale(scale_y_continuous, vars) +
-    theme_minimal(base_size = text_size * ggplot2::.pt) +
+    theme_minimal(base_size = text_size) +
     theme(legend.position = "none",
           panel.grid = element_blank(),
-          axis.text = element_text(size = text_size * ggplot2::.pt,
+          axis.text = element_text(size = text_size,
                                    colour = "black"),
           axis.text.x = element_text(angle = x_label_angle,
                                      hjust = if (x_label_angle == 0) 0.5 else 1,
@@ -452,7 +468,7 @@ dendrogram_segments <- function(hc) {
 #'
 #' @export
 #' @param R a matrix of correlations
-#' @param digits Number of digits to round
+#' @param digits Number of decimals to show
 #' @param remove_leading_zero If TRUE, remove leading zero from all correlations
 #' @param remove_diagonal If TRUE, remove diagonal of ones
 #' @param r Old name of `R`; still works, with a warning once per session.
@@ -497,7 +513,7 @@ cor_text <- function(
 #' Create unique combinations of vectors
 #'
 #' @param ... vectors
-#' @param sep Separate character
+#' @param sep Text to put between the values
 #'
 #' @return A character vector
 #' @export
@@ -516,11 +532,14 @@ cross_vectors <- function(..., sep = "_") {
 
 #' Create a counter that increments by 1
 #'
-#' @param x name of counter
-#' @param reset reset counter to start value (defaults to 1)
-#' @param start starting value
+#' Counts last until the R session ends. They are kept inside WJSmisc, so
+#' clearing the workspace does not reset them; use `reset = TRUE`.
 #'
-#' @return numeric
+#' @param x Name of the counter
+#' @param reset Reset the counter to `start`?
+#' @param start Starting value
+#'
+#' @return The counter's new value: `start` the first time and after a reset
 #' @export
 #'
 #' @examples
@@ -545,27 +564,18 @@ cross_vectors <- function(..., sep = "_") {
 counter <- function(x = "main",
                     reset = FALSE,
                     start = 1L) {
-  # Make environment if it does not exist
-  if (!exists("WJSmisc_counter")) {
-    WJSmisc_counter <<- new.env(parent = globalenv())
+  x <- as.character(x)
+  if (length(x) != 1 || is.na(x) || !nzchar(x)) {
+    stop("`x` must be the name of one counter.", call. = FALSE)
   }
-
-  # Make counter if it does not exist
-  if (is.null(WJSmisc_counter$counter[[x]])) {
-    WJSmisc_counter$counter[[x]] <- start - 1L
-  }
-
-  # Reset counter to starting value
-  if (reset) {
-    WJSmisc_counter$counter[[x]] <- start - 1L
-  }
-
-  # Increment counter
-  WJSmisc_counter$counter[x] <-  WJSmisc_counter$counter[[x]]  + 1L
-  # Print counter
-  WJSmisc_counter$counter[[x]]
-
+  is_new <- !exists(x, envir = counters, inherits = FALSE)
+  value <- if (is_new || reset) start else counters[[x]] + 1L
+  assign(x, value, envir = counters)
+  value
 }
+
+# The current value of each counter(), by name
+counters <- new.env(parent = emptyenv())
 
 
 
@@ -580,7 +590,8 @@ counter <- function(x = "main",
 #' Convert data.frame and tibbles to matrices with named rows and columns
 #'
 #' @param d data.frame or tibble
-#' @param first_col_is_row_names TRUE if first column has row names
+#' @param first_col_is_row_names Does the first column have the row names? If
+#'   `FALSE`, all columns are kept as data.
 #'
 #' @return matrix
 #' @export
@@ -751,13 +762,15 @@ expect_subset <- function(part, whole) {
 
 #' A wrapper for ggtext::geom_richtext
 #'
-#' @param mapping aes()
-#' @param label.margin grid unit margin
-#' @param label.padding grid unit margin
-#' @param label.color color
-#' @param fill color
-#' @param text_size text size in point units
-#' @param ... additional parameters passed to ggtext::geom_richtext
+#' @param mapping Aesthetic mapping made with [ggplot2::aes()]
+#' @param label.margin Space around the label, as a [ggplot2::unit()]
+#' @param label.padding Space between the text and the edge of the label, as a
+#'   [ggplot2::unit()]
+#' @param label.color Color of the label's border. `NA` draws no border.
+#' @param fill Color of the label's background
+#' @param text_size Font size of the plot's theme in points. The label is drawn
+#'   at 80% of it, the size of ggplot2's axis labels (see [ggtext_size()]).
+#' @param ... Additional arguments passed to [ggtext::geom_richtext()]
 #'
 #' @return ggtext::geom_richtext
 #' @export
@@ -794,8 +807,8 @@ geom_richlabel <- function(mapping,
 #' See [here](https://wjschne.github.io/posts/insert-text-from-one-markdown-document-into-another/) for usage help.
 #'
 #' @param id the id string (without #).
-#' @param file file name
-#' @param blockquote return as block quote (defaults to TRUE)
+#' @param file Name of the file
+#' @param blockquote Return the text as a block quote?
 #'
 #' @return a character vector of length 1
 #' @export
@@ -934,9 +947,10 @@ number_crossrefs <- function(x) {
 #' [pdf2svg](https://github.com/dawbarton/pdf2svg) program installed.
 #'
 #' @param f Filename of the svg file. Omit the ".svg" at the end.
-#' @param width width passed to ggplot2::ggsave
-#' @param height height passed to ggplot2::ggsave
-#' @param ... Additional parameters passed to ggplot2::ggsave
+#' @param width Width of the figure in inches
+#' @param height Height of the figure in inches
+#' @param ... Additional arguments passed to [ggplot2::ggsave()], such as
+#'   `units` to give the width and height in other units
 #' @return Called for its side effects: writes `f.pdf` and `f.svg` and opens
 #'   the svg file. Nothing useful is returned.
 #' @export
@@ -962,8 +976,9 @@ ggsvg <- function(f, width = 6.5, height = 6.5, ...) {
 
 #' Convert ggplot theme font size to geom_text size
 #'
-#' @param base_size theme font size
-#' @param ratio ratio of text size to theme font size. Defaults to .8 so that geom text will be the same size as default sized axis labels.
+#' @param base_size Font size of the theme in points
+#' @param ratio Ratio of the text size to the theme's font size. By default .8,
+#'   so that the text is the same size as ggplot2's axis labels.
 #'
 #' @return numeric vector
 #' @export
@@ -978,9 +993,12 @@ ggtext_size <- function(base_size, ratio = 0.8) {
 #' Insert latex colors into a matrix
 #'
 #' @param M matrix of values
-#' @param color_cells matrix of latex colors for matrix cells
-#' @param color_rownames vector of latex colors for row names
-#' @param color_colnames vector of latex colors for column names
+#' @param color_cells Matrix of LaTeX colors for the cells (`NA` for none), or
+#'   one color for all
+#' @param color_rownames Vector of LaTeX colors for the row names (`NA` for
+#'   none), or one color for all. `NULL` does not color them.
+#' @param color_colnames Vector of LaTeX colors for the column names (`NA` for
+#'   none), or one color for all. `NULL` does not color them.
 #' @param m Old name of `M`; still works, with a warning once per session.
 #'
 #' @return matrix
@@ -1066,13 +1084,16 @@ irt_plot_app <- function() {
 
 #' Make latex array
 #'
-#' @param M A matrix
-#' @param left left delimiter options: [(|
-#' @param right right delimiter options: ])|
-#' @param env Array environment
-#' @param include_names Include column and row names
-#' @param align Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.
-#' @param lines Include lines separating column and row names
+#' @param M A matrix or data frame
+#' @param left Left delimiter: "(", "[", "|", or "" or `NULL` for none
+#' @param right Right delimiter: ")", "]", "|", or "" or `NULL` for none
+#' @param env LaTeX environment. `NULL` leaves out the environment and the
+#'   delimiters, giving only the rows.
+#' @param include_names Include column and row names?
+#' @param align Column alignment, such as "r|cc". `NULL` works it out: columns
+#'   are centered ("ccc" for three columns), and if there are row names, they
+#'   are right-aligned and separated by a vertical line ("r|ccc").
+#' @param lines Include lines separating the column and row names?
 #' @details `latexarray()` is the old name of `latex_array()`. It still
 #'   works, with a warning once per session.
 #' @return character string
@@ -1165,8 +1186,8 @@ latex_array <- function(M,
 #' Regression from correlation matrix
 #'
 #' @param R correlation matrix
-#' @param ind independent variables
-#' @param dep dependent variable
+#' @param ind Independent variables: names or column numbers
+#' @param dep Dependent variable: a name or column number
 #'
 #' @return list of coefficients and R2
 #' @export
@@ -1209,12 +1230,13 @@ lm_matrix <- function(R, ind, dep) {
 
 #' Make latent variable indicators with rbeta_ms function
 #'
-#' @param latent name of latent variable
-#' @param indicators vector of indicator names (assigned automatically if left NULL)
-#' @param mu mean of standardized coefficients
-#' @param sigma sd of standardized coeficients
-#' @param k number of indicator variables
-#' @param digits number of digits to round coefficients
+#' @param latent Name of the latent variable
+#' @param indicators Vector of indicator names. `NULL` makes `k` names from
+#'   `latent` (e.g., g_1, g_2, g_3).
+#' @param mu Mean of the standardized coefficients, between 0 and 1
+#' @param sigma Standard deviation of the standardized coefficients
+#' @param k Number of indicator variables. Not used if `indicators` is given.
+#' @param digits Number of decimals in the coefficients
 #'
 #' @return lavaan code for latent variable assignment
 #' @export
@@ -1239,12 +1261,14 @@ make_indicators <- function(latent, indicators = NULL, mu = 0.8, sigma = 0.05, k
 
 #' Generate a multivariate confidence interval for a set of scores
 #'
-#' @param x a vector of scores
-#' @param rxx a vector reliability coefficients
-#' @param mu  a vector means
-#' @param sigma a covariance matrix
-#' @param ci confidence level
-#' @param variable_names a vector of names
+#' @param x Vector of scores
+#' @param rxx Vector of reliability coefficients from 0 to 1 (or 1, used for
+#'   all scores)
+#' @param mu Vector of means (or 1, used for all scores)
+#' @param sigma Covariance matrix of the scores
+#' @param ci Confidence level, between 0 and 1
+#' @param variable_names Vector of names of the scores. By default, the names
+#'   of `x`.
 #' @param v_names Old name of `variable_names`; still works, with a warning
 #'   once per session.
 #'
@@ -1345,11 +1369,12 @@ multivariate_ci <- function(x, rxx, mu, sigma, ci = .95,
 #' after the last suggested factor can still be above the line.
 #'
 #' @param d data to be analyzed
-#' @param fm factor method passed to psych::fa.parallel
-#' @param factor_based TRUE is factor-based and FALSE is principal component-based
-#' @param vcolors vector of 2 colors for lines
-#' @param font_family Name of font
-#' @param ... parameters passed to psych::fa.parallel
+#' @param fm Factoring method passed to [psych::fa.parallel()]
+#' @param factor_based Base the analysis on factors? If `FALSE`, it is based on
+#'   principal components.
+#' @param vcolors Vector of 2 colors for the lines
+#' @param font_family Font family
+#' @param ... Additional arguments passed to [psych::fa.parallel()]
 #' @return A ggplot object comparing the observed eigenvalues with those from
 #'   simulated data, titled with the suggested number of factors or components.
 #' @importFrom rlang .data
@@ -1425,8 +1450,8 @@ parallel_analysis <- function(d,
 
 #' Paste matrix code from clipboard
 #'
-#' @param digits Number of digits to round
-#' @param as_matrix Convert to matrix. Defaults to `TRUE`
+#' @param digits Number of decimals to round to
+#' @param as_matrix Convert to a matrix? If `FALSE`, the code makes a tibble.
 #' @return The inserted code, invisibly. Called for its side effect of
 #'   inserting the code at the cursor in RStudio.
 #' @export
@@ -1512,9 +1537,10 @@ pdf2svg <- function(f) {
 #' @param intercept the intercept of the regression equation, Default: 0
 #' @param predictor_coef the regression coefficient for the predictor variable, Default: 0
 #' @param moderator_coef the regression coefficient for the moderator variable, Default: 0
-#' @param interaction_coef the interaction term coefficent, Default: 0
+#' @param interaction_coef the interaction term coefficient, Default: 0
 #' @param predictor_label the label for the predictor variable, Default: 'X'
-#' @param criterion_label the label for the moderator variable, Default: 'Y'
+#' @param criterion_label the label for the criterion (outcome) variable,
+#'   Default: 'Y'
 #' @param moderator_label the label for the moderator variable, Default: 'Moderator'
 #' @details `modregplot()` is the old name of `plot_moderation()`. It still
 #'   works, with a warning once per session.
@@ -1578,15 +1604,15 @@ plot_moderation <- function(predictor_range = c(-4,4),
 #' Plot a normal distribution shading below x
 #'
 #' @export
-#' @param x number to divide normal distribution
+#' @param x Number at which to divide the normal distribution
 #' @param mu mean of normal distribution
 #' @param sigma standard deviation of normal distribution
 #' @param below If TRUE, shade lower portion of normal distribution
 #' @param show_proportion If TRUE, display proportions
 #' @param show_x If TRUE, display x value
 #' @param show_param If TRUE, display mean and standard deviation
-#' @param text_size Base text size
-#' @param font_family Name of font
+#' @param text_size Base text size in points
+#' @param font_family Font family
 #' @param shade_fill Color of shaded region
 #' @details `plotnorm()` is the old name of `plot_norm()`. It still works,
 #'   with a warning once per session.
@@ -1708,14 +1734,16 @@ plot_norm <- function(x = 0,
 #' Create a plot of factor loadings
 #'
 #' @export
-#' @param f output of a factor analysis from the psych::fa function
-#' @param font_family Name of font
-#' @param text_size Size of font
-#' @param loading_text_size size of loading font,
+#' @param f Output of [psych::fa()] or a similar psych function
+#' @param font_family Font family
+#' @param text_size Text size in points
+#' @param loading_text_size Size of the loadings and factor correlations in
+#'   points. By default, 80% of `text_size`.
 #' @param factor_names names of the factors, in the order of the columns of
 #'   `f$loadings` (which psych may reorder, e.g., MR2, MR1, MR3). By default,
 #'   the names of those columns.
-#' @param nudge_loadings nudge loadings on x dimension
+#' @param nudge_loadings How far to move the numbers to the right, as a
+#'   proportion of a column's width.
 #' @param font_size Old name of `text_size`; still works, with a warning once
 #'   per session.
 #' @details Needs the forcats package. Oblique rotations in [psych::fa()]
@@ -1831,12 +1859,16 @@ plot_loading <- function(f,
 
 #' Format numeric probabilities as text labels
 #'
-#' @param p numeric vector of probabilities
-#' @param accuracy accuracy of rounding
-#' @param digits Optional. Number of digits to round. Overrides accuracy parameter
-#' @param max_digits Optional. Maximum zeros or nines before rounding to 0 or 1
-#' @param remove_leading_zero Removes leading zero from probability
-#' @param round_zero_one Apply rounding to 0 and 1
+#' @param p Numeric vector of probabilities
+#' @param accuracy Value to round to (e.g., .01 for two decimals)
+#' @param digits Number of digits to show, with more decimals for values near 0
+#'   or 1 (e.g., .0012 and .9991 when `digits = 2`). Overrides `accuracy`.
+#'   `NULL` uses `accuracy`.
+#' @param max_digits Show values as 0 or 1 if they round to 0 or 1 at this many
+#'   decimals. `NULL` does not do so.
+#' @param remove_leading_zero Remove the leading zero?
+#' @param round_zero_one Show values of exactly 0 and 1 as "0" and "1", without
+#'   decimals?
 #'
 #' @return character vector, with missing values kept as `NA`
 #' @export
@@ -1904,7 +1936,7 @@ prob_label <- function(p,
 #' Rounds proportions to significant digits both near 0 and 1, then converts to percentiles
 #'
 #' @param p probability
-#' @param digits rounding digits
+#' @param digits Number of digits to show, as in [proportion_round()]
 #' @param remove_leading_zero If TRUE, remove leading zero
 #' @param add_percent_character If TRUE, add percent character
 #'
@@ -1938,8 +1970,8 @@ proportion2percentile <- function(p,
 
 #' Rounds proportions to significant digits both near 0 and 1
 #'
-#' @param p probabiity
-#' @param digits rounding digits
+#' @param p Numeric vector of probabilities
+#' @param digits Number of decimals to round to. Values near 0 or 1 keep more.
 #'
 #' @return numeric vector
 #' @export
@@ -1962,11 +1994,11 @@ proportion_round <- function(p, digits = 2) {
 
 #' Probability a true score will be below a threshold
 #'
-#' @param x observed score
-#' @param threshold threshold
-#' @param rxx reliability coefficient
-#' @param mu population mean
-#' @param sigma population standard deviation
+#' @param x Observed score
+#' @param threshold Score with which to compare the true score
+#' @param rxx Reliability coefficient from 0 to 1
+#' @param mu Population mean
+#' @param sigma Population standard deviation
 #'
 #' @return probability
 #' @export
@@ -1997,7 +2029,7 @@ pthreshold <- function(x, threshold, rxx, mu = 0, sigma = 1) {
 #' Only values from about .045 to .055 are affected.
 #'
 #' @param p numeric vector of probabilities, from 0 to 1 (`NA` gives `NA`)
-#' @param inline to be used in an inline rmarkdown (default is FALSE)
+#' @param inline Return LaTeX math for inline R Markdown, such as `"$p=.02$"`?
 #' @param digits decimals shown for most p-values
 #' @param max_digits decimals shown for p-values too small to show with
 #'   `digits` (and for those near `alpha`); smaller ones are shown as
@@ -2052,8 +2084,9 @@ p_value_apa <- function(p, inline = FALSE, digits = 2, max_digits = 3,
 #' Random beta distribution with specified mean and sd
 #'
 #' @param n Number of data points
-#' @param mu Mean of random beta distribution
-#' @param sigma SD of random beta distribution
+#' @param mu Mean of the beta distribution, between 0 and 1
+#' @param sigma Standard deviation of the beta distribution, no larger than
+#'   `sqrt(mu * (1 - mu))`
 #'
 #' @return a vector of numeric values
 #' @export
@@ -2089,9 +2122,9 @@ rbeta_ms <- function(n = 1,
 
 #' Remove leading zero from numbers
 #'
-#' @param x vector of  numbers
-#' @param digits rounding digits
-#' @param ... Arguments passed to formatC
+#' @param x Vector of numbers
+#' @param digits Number of decimals to show
+#' @param ... Additional arguments passed to [formatC()]
 #' @return vector of characters, with missing values kept as `NA`
 #' @export
 #'
@@ -2108,10 +2141,11 @@ remove_leading_zero <- function(x, digits = 2, ...) {
 
 #' Rotate a 2-column matrix
 #'
-#' @param x a 2-column matrix
-#' @param theta angle
-#' @param degrees if TRUE, theta is in degrees instead of radians
-#' @param origin point of rotation
+#' @param x A 2-column matrix, or a length-2 vector for one point
+#' @param theta Angle in radians, or in degrees if `degrees = TRUE`
+#' @param degrees Is `theta` in degrees instead of radians?
+#' @param origin Point to rotate around: a length-2 vector, or a 2-column
+#'   matrix with a row for each row of `x`
 #'
 #'
 #' @return a rotated 2-column matrix, with the row and column names of `x`
@@ -2179,7 +2213,7 @@ rotate2dmatrix <- function(x, theta, degrees = FALSE, origin = c(0,0)) {
 #' @param x a numeric vector
 #' @param space a character to be added to negative numbers (defaults to a UTF-8 figure space)
 #' @param encoding type of encoding (defaults to UTF-8)
-#' @param ... parameters passed to signs:signs
+#' @param ... Additional arguments passed to [signs::signs()]
 #'
 #' @details
 #' The labels use a true minus sign (U+2212) and, by default, a figure space
@@ -2214,19 +2248,24 @@ signs_centered <- function(x, space = "\u2007", encoding = "UTF-8", ...) {
 
 #' Draw skewed axes in ggplot2
 #'
-#' @param theta angle in radians
-#' @param axis_title character
-#' @param draw_ticks logical
-#' @param draw_axis_text logical
-#' @param remove_origin logical
-#' @param tick_height height of ticks
-#' @param lwd line width
-#' @param text_size size of text
-#' @param color color of lines
+#' @param theta Angle of the axis in radians
+#' @param axis_title Not used: no title is drawn
+#' @param draw_ticks Draw the tick marks?
+#' @param draw_axis_text Draw the tick labels?
+#' @param remove_origin Leave out the tick mark and label at the mean?
+#' @param tick_height How far tick marks extend on each side of the axis, as a
+#'   proportion of `sigma`
+#' @param lwd Line width in mm, as in [ggplot2::geom_line()]. Tick marks are
+#'   half as wide.
+#' @param text_size Font size of the plot's theme in points. Tick labels are
+#'   drawn at 80% of it, the size of ggplot2's axis labels (see
+#'   [ggtext_size()]).
+#' @param color Color of the lines and text
 #' @param font_family font family (`NA` uses the theme's font)
-#' @param mu mean of variable
-#' @param sigma standard deviation of variable
-#' @param tick_label_interval interval of ticks
+#' @param mu Mean of the variable
+#' @param sigma Standard deviation of the variable
+#' @param tick_label_interval Distance between tick labels, in units of the
+#'   variable
 #' @param family Old name of `font_family`; still works, with a warning once
 #'   per session.
 #'
@@ -2342,12 +2381,13 @@ skewed_axis <- function(theta,
 
 #' Convert snake case to subscript
 #'
-#' @param x character
-#' @param sep separator defaults to "_"
-#' @param prefix character prefix
-#' @param suffix character suffix
-#' @param collapse character parameter passed to paste0
-#' @param recycle0 parameter passed to paste0
+#' @param x Character vector
+#' @param sep Separator between the name and its subscript
+#' @param prefix Text to put before the subscript
+#' @param suffix Text to put after the subscript
+#' @param collapse Text with which to join the results into one string, as in
+#'   [paste0()]. `NULL` keeps them separate.
+#' @param recycle0 Passed to [paste0()]
 #'
 #' @return a character vector, with missing values kept as `NA`. If `collapse`
 #'   is supplied, one string, in which they are written as "NA", as in
@@ -2464,8 +2504,10 @@ str_wrap_equal <- function(x, max_width = 30L, sep = "\n") {
 
 #' Create square correlation matrix from lower triangle
 #'
-#' @param x vector of correlations
-#' @param variable_names a vector of variable names
+#' @param x Vector of correlations: the lower triangle of the matrix, column by
+#'   column
+#' @param variable_names Vector of variable names. `NULL` leaves the matrix
+#'   without names.
 #'
 #' @return square matrix
 #' @export
@@ -2498,10 +2540,11 @@ tri2cor <- function(x, variable_names = NULL) {
 
 #' Compute the angle of a vector
 #'
-#' @param x A length-2 vector
-#' @param origin A length-2 vector
-#' @param degrees If TRUE, returns angles in degrees instead of radians
-#' @param allow_negative If TRUE, returns angles between -pi and pi (-180 and +180. If FALSE, returns angles between 0 and 2 * pi (0 and 360)
+#' @param x A length-2 vector: the point whose angle is wanted
+#' @param origin A length-2 vector: the point from which the angle is measured
+#' @param degrees Return the angle in degrees instead of radians?
+#' @param allow_negative Return an angle between -pi and pi (-180 and 180
+#'   degrees)? If `FALSE`, it is between 0 and 2 * pi (0 and 360 degrees).
 #'
 #' @return A length-1 vector
 #' @export
@@ -2531,8 +2574,8 @@ vector_angle <- function(x, origin = c(0, 0), degrees = FALSE, allow_negative = 
 #' Convert x to a z-score
 #'
 #' @param x a numeric vector
-#' @param mu mean
-#' @param sigma standard deviation
+#' @param mu Mean. By default, the mean of `x`.
+#' @param sigma Standard deviation. By default, the standard deviation of `x`.
 #' @return A numeric vector of z-scores, the same length as `x`.
 #' @export
 #'

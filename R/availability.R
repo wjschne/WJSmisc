@@ -1,13 +1,3 @@
-`%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
-
-# The current time; a function of its own so tests can fix the clock
-current_time <- function() Sys.time()
-
-default_calendar <- function() {
-  x <- Sys.getenv("AVAILABILITY_CALENDAR")
-  if (nzchar(x)) trimws(strsplit(x, ";")[[1]]) else NULL
-}
-
 #' List open times from a calendar, ready to paste into an email
 #'
 #' Reads one or more iCalendar (`.ics`) files or links (Outlook, Google,
@@ -274,6 +264,20 @@ availability_check <- function(
   invisible(out)
 }
 
+# ---- The clock and the default calendar ----
+
+# `a`, or `b` if `a` is NULL or empty
+`%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+
+# The current time; a function of its own so tests can fix the clock
+current_time <- function() Sys.time()
+
+# The calendars in the AVAILABILITY_CALENDAR environment variable, or NULL
+default_calendar <- function() {
+  x <- Sys.getenv("AVAILABILITY_CALENDAR")
+  if (nzchar(x)) trimws(strsplit(x, ";")[[1]]) else NULL
+}
+
 # ---- Checking settings ----
 
 # Stop unless `x`, from the argument called `name`, is a start and a later
@@ -321,6 +325,8 @@ mask_text <- function(text, source) {
 
 # ---- Free-time computation ---------------------------------------------------
 
+# The open times on date `d` as a data frame of start and end times, after
+# leaving out busy and protected times and slots that are too short
 free_slots <- function(d, busy, work_hours, tz, min_minutes, buffer, notice,
                        round_to, protect, now) {
   s <- as.POSIXct(paste(d, work_hours[1]), tz = tz)
@@ -359,11 +365,13 @@ free_slots <- function(d, busy, work_hours, tz, min_minutes, buffer, notice,
   data.frame(start = out_s[keep], end = out_e[keep])
 }
 
+# A date as text, such as "Friday, Oct 16"
 format_day <- function(d) {
   lt <- as.POSIXlt(d)
   paste0(weekdays(d), ", ", month.abb[lt$mon + 1], " ", lt$mday)
 }
 
+# A pair of times as text, such as "1:00-2:30 pm" (with an en dash)
 format_range <- function(a, b) {
   clock <- function(x) {
     lt <- as.POSIXlt(x)
@@ -394,6 +402,8 @@ default_tz_label <- function(tz, dates) {
 
 # ---- ICS parsing -------------------------------------------------------------
 
+# Read an .ics file or link into a list of events, each a list of its
+# properties, and register the time zones it defines
 read_ics <- function(source) {
   con <- if (grepl("^(https?|webcal)://", source)) {
     url(sub("^webcal://", "https://", source))
@@ -493,6 +503,7 @@ fail_read <- function(source, reason) {
        call. = FALSE)
 }
 
+# Split a line of an .ics file into its name, parameters, and value
 parse_prop <- function(line) {
   m <- regmatches(line, regexec(
     '^([A-Z-]+)((?:;[A-Za-z-]+=(?:"[^"]*"|[^;:]*))*):(.*)$', line, perl = TRUE))[[1]]
@@ -531,6 +542,7 @@ resolve_tz <- function(tzid, fallback, warn = TRUE) {
 # slow on Windows, so each name's answer is remembered
 tz_name_memo <- new.env(parent = emptyenv())
 
+# Look up a time zone by name, remembering the answer because it is slow
 tz_by_name <- function(tzid) {
   if (!exists(tzid, envir = tz_name_memo, inherits = FALSE)) {
     assign(tzid, list(tz_by_name_lookup(tzid)), envir = tz_name_memo)
@@ -538,6 +550,7 @@ tz_by_name <- function(tzid) {
   get(tzid, envir = tz_name_memo)[[1]]
 }
 
+# The Olson name for an Olson or Windows time-zone name, or NULL
 tz_by_name_lookup <- function(tzid) {
   if (tzid %in% OlsonNames()) return(tzid)
   win <- c(
@@ -612,6 +625,7 @@ parse_ics_time <- function(p, user_tz) {
   list(time = t, tz = if (tz == "UTC") user_tz else tz, allday = FALSE)
 }
 
+# An .ics duration in seconds: "PT1H30M" -> 5400
 parse_duration <- function(x) {
   sign <- if (startsWith(x, "-")) -1 else 1
   grab <- function(unit) {
@@ -637,6 +651,8 @@ event_status <- function(e) {
   "busy"
 }
 
+# The busy times between `win_start` and `win_end` as a data frame of start
+# and end times, one row for each occurrence of each event
 busy_times <- function(events, win_start, win_end, tz, tentative_busy) {
   empty <- data.frame(start = .POSIXct(numeric(), tz = tz),
                       end = .POSIXct(numeric(), tz = tz))
@@ -721,6 +737,7 @@ busy_times <- function(events, win_start, win_end, tz, tentative_busy) {
   out
 }
 
+# The start times of a recurring event, from its first start and its RRULE
 expand_rrule <- function(st, rrule, win_end, user_tz, win_start = NULL) {
   parts <- strsplit(strsplit(rrule, ";")[[1]], "=")
   rr <- stats::setNames(lapply(parts, `[`, 2), vapply(parts, `[`, "", 1))
@@ -753,6 +770,8 @@ expand_rrule <- function(st, rrule, win_end, user_tz, win_start = NULL) {
   starts
 }
 
+# The dates on which a parsed RRULE repeats, from `d0` to `d_end`, without
+# applying COUNT or the time in UNTIL
 rrule_dates <- function(rr, d0, d_end) {
   wday <- function(d) as.POSIXlt(d)$wday            # 0 = Sunday
   codes <- c(SU = 0, MO = 1, TU = 2, WE = 3, TH = 4, FR = 5, SA = 6)

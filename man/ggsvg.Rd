@@ -9,11 +9,12 @@ ggsvg(f, width = 6.5, height = 6.5, ...)
 \arguments{
 \item{f}{Filename of the svg file. Omit the ".svg" at the end.}
 
-\item{width}{width passed to ggplot2::ggsave}
+\item{width}{Width of the figure in inches}
 
-\item{height}{height passed to ggplot2::ggsave}
+\item{height}{Height of the figure in inches}
 
-\item{...}{Additional parameters passed to ggplot2::ggsave}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}, such as
+\code{units} to give the width and height in other units}
 }
 \value{
 Called for its side effects: writes \code{f.pdf} and \code{f.svg} and opens

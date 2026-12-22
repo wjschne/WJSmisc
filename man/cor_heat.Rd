@@ -8,7 +8,7 @@ cor_heat(
   d,
   variable_names = colnames(d),
   margins = 0.55,
-  text_size = 4,
+  text_size = 11.4,
   dendrograms = TRUE,
   palette_col = c("firebrick", "white", "royalblue"),
   x_label_angle = 90,
@@ -26,27 +26,29 @@ cor_heat(
 frame, or a matrix that is not symmetric) to correlate with
 \code{\link[stats:cor]{stats::cor()}} using pairwise-complete observations}
 
-\item{variable_names}{Vector of names of variables}
+\item{variable_names}{Vector of names of variables. By default, the column
+names of \code{d}. \code{NULL} leaves the names out.}
 
 \item{margins}{No longer used: ggplot2 makes room for the labels. Kept so
 that existing calls still work.}
 
-\item{text_size}{Size of the cell labels in mm (as in
-\code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}); the variable names are the same size.}
+\item{text_size}{Size of the cell labels and variable names in points. (It
+was in mm in WJSmisc 0.4.0 and earlier; multiply old values by 2.85.)}
 
 \item{dendrograms}{If TRUE, add dendrograms (only when \code{reorder_vars} is
 TRUE)}
 
 \item{palette_col}{A vector of colors for the heat map, from low to high}
 
-\item{x_label_angle}{Angle of x-axis label}
+\item{x_label_angle}{Angle of the x-axis labels in degrees}
 
 \item{reorder_vars}{If TRUE, reorder variables based on cluster analysis}
 
 \item{heat_lim}{Vector of the lower and upper bounds on heat map; values
 outside it get the end colors}
 
-\item{heat_pal_values}{Vector of values of where on the scale each color in palette_col falls. Defaults to even spacing.}
+\item{heat_pal_values}{Vector of values from 0 to 1: where on the scale each
+color in \code{palette_col} falls. By default, they are evenly spaced.}
 
 \item{...}{Not used. (These were passed to \code{superheat::superheat()},
 which \code{cor_heat()} no longer uses; they are ignored with a warning.)}

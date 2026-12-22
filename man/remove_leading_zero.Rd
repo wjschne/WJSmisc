@@ -7,11 +7,11 @@
 remove_leading_zero(x, digits = 2, ...)
 }
 \arguments{
-\item{x}{vector of  numbers}
+\item{x}{Vector of numbers}
 
-\item{digits}{rounding digits}
+\item{digits}{Number of decimals to show}
 
-\item{...}{Arguments passed to formatC}
+\item{...}{Additional arguments passed to \code{\link[=formatC]{formatC()}}}
 }
 \value{
 vector of characters, with missing values kept as \code{NA}

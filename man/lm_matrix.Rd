@@ -9,9 +9,9 @@ lm_matrix(R, ind, dep)
 \arguments{
 \item{R}{correlation matrix}
 
-\item{ind}{independent variables}
+\item{ind}{Independent variables: names or column numbers}
 
-\item{dep}{dependent variable}
+\item{dep}{Dependent variable: a name or column number}
 }
 \value{
 list of coefficients and R2

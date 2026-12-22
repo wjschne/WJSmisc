@@ -16,15 +16,16 @@ parallel_analysis(
 \arguments{
 \item{d}{data to be analyzed}
 
-\item{fm}{factor method passed to psych::fa.parallel}
+\item{fm}{Factoring method passed to \code{\link[psych:fa.parallel]{psych::fa.parallel()}}}
 
-\item{factor_based}{TRUE is factor-based and FALSE is principal component-based}
+\item{factor_based}{Base the analysis on factors? If \code{FALSE}, it is based on
+principal components.}
 
-\item{vcolors}{vector of 2 colors for lines}
+\item{vcolors}{Vector of 2 colors for the lines}
 
-\item{font_family}{Name of font}
+\item{font_family}{Font family}
 
-\item{...}{parameters passed to psych::fa.parallel}
+\item{...}{Additional arguments passed to \code{\link[psych:fa.parallel]{psych::fa.parallel()}}}
 }
 \value{
 A ggplot object comparing the observed eigenvalues with those from

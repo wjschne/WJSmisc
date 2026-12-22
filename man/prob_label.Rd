@@ -14,17 +14,21 @@ prob_label(
 )
 }
 \arguments{
-\item{p}{numeric vector of probabilities}
+\item{p}{Numeric vector of probabilities}
 
-\item{accuracy}{accuracy of rounding}
+\item{accuracy}{Value to round to (e.g., .01 for two decimals)}
 
-\item{digits}{Optional. Number of digits to round. Overrides accuracy parameter}
+\item{digits}{Number of digits to show, with more decimals for values near 0
+or 1 (e.g., .0012 and .9991 when \code{digits = 2}). Overrides \code{accuracy}.
+\code{NULL} uses \code{accuracy}.}
 
-\item{max_digits}{Optional. Maximum zeros or nines before rounding to 0 or 1}
+\item{max_digits}{Show values as 0 or 1 if they round to 0 or 1 at this many
+decimals. \code{NULL} does not do so.}
 
-\item{remove_leading_zero}{Removes leading zero from probability}
+\item{remove_leading_zero}{Remove the leading zero?}
 
-\item{round_zero_one}{Apply rounding to 0 and 1}
+\item{round_zero_one}{Show values of exactly 0 and 1 as "0" and "1", without
+decimals?}
 }
 \value{
 character vector, with missing values kept as \code{NA}

@@ -7,9 +7,10 @@
 ggtext_size(base_size, ratio = 0.8)
 }
 \arguments{
-\item{base_size}{theme font size}
+\item{base_size}{Font size of the theme in points}
 
-\item{ratio}{ratio of text size to theme font size. Defaults to .8 so that geom text will be the same size as default sized axis labels.}
+\item{ratio}{Ratio of the text size to the theme's font size. By default .8,
+so that the text is the same size as ggplot2's axis labels.}
 }
 \value{
 numeric vector

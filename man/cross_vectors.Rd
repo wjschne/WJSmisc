@@ -9,7 +9,7 @@ cross_vectors(..., sep = "_")
 \arguments{
 \item{...}{vectors}
 
-\item{sep}{Separate character}
+\item{sep}{Text to put between the values}
 }
 \value{
 A character vector

@@ -729,7 +729,6 @@ test_that("attach_function assigns only arguments with defaults", {
 })
 
 test_that("expect_subset reports each missing element once, keeping its type", {
-  skip_if_not_installed("testthat")
   expect_failure(expect_subset(c(1, 4, 4, 5), 1:3), "4, 5")
   expect_success(expect_subset(factor("a"), c("a", "b")))
 })
@@ -753,7 +752,6 @@ eigenvalues <- function(p, type) {
 }
 
 test_that("parallel_analysis plots psych's factor eigenvalues", {
-  skip_if_not_installed("withr")
   x <- both_analyses(psych::bfi[1:400, 1:10])
   expect_s3_class(x$plot, "ggplot")
   expect_equal(eigenvalues(x$plot, "Observed Data"), x$pa$fa.values)
@@ -772,7 +770,6 @@ test_that("parallel_analysis plots psych's factor eigenvalues", {
 })
 
 test_that("parallel_analysis plots component eigenvalues when not factor based", {
-  skip_if_not_installed("withr")
   x <- both_analyses(psych::bfi[1:400, 1:10], factor_based = FALSE)
   expect_equal(eigenvalues(x$plot, "Observed Data"), x$pa$pc.values)
   expect_equal(eigenvalues(x$plot, "Simulated Data"), x$pa$pc.sim)
@@ -789,7 +786,6 @@ test_that("parallel_analysis plots component eigenvalues when not factor based",
 })
 
 test_that("parallel_analysis marks no point when no components are suggested", {
-  skip_if_not_installed("withr")
   # Uncorrelated variables
   noise <- withr::with_seed(
     2, as.data.frame(matrix(stats::rnorm(1200), ncol = 6)))
@@ -800,7 +796,6 @@ test_that("parallel_analysis marks no point when no components are suggested", {
 })
 
 test_that("parallel_analysis uses its colors and font and passes on arguments", {
-  skip_if_not_installed("withr")
   d <- psych::bfi[1:400, 1:10]
   withr::local_options(mc.cores = 1)
   p <- withr::with_seed(
@@ -1010,4 +1005,34 @@ test_that("plots and text functions explain input they cannot use", {
   expect_no_warning(expect_error(get_quote("a", "nofile.md"),
                                  "`file` was not found: nofile.md"))
   expect_error(get_quote(c("a", "b"), "nofile.md"), "`id` must be one id")
+})
+
+test_that("cor_heat takes text_size in points", {
+  sizes <- function(p) {
+    c(labels = ggplot2::layer_data(p, 2)$size[1] * ggplot2::.pt,
+      names = ggplot2::calc_element("axis.text.x", p$theme)$size)
+  }
+  p <- cor_heat(R3, dendrograms = FALSE, text_size = 9)
+  expect_equal(sizes(p), c(labels = 9, names = 9))
+  # The default is the size it was when it was 4 mm
+  expect_equal(sizes(cor_heat(R3, dendrograms = FALSE)),
+               c(labels = 4, names = 4) * ggplot2::.pt, tolerance = .01)
+
+  reset_renamed()
+  expect_warning(cor_heat(R3, text_size = 4), "use `text_size = 11.4`")
+  expect_no_warning(cor_heat(R3, text_size = 4))
+  expect_error(cor_heat(R3, text_size = 0), "`text_size` must be greater than 0")
+})
+
+test_that("counter leaves the global environment alone", {
+  before <- ls(globalenv(), all.names = TRUE)
+  withr::defer(rm("test-global", envir = counters))
+  expect_equal(counter("test-global"), 1)
+  expect_equal(counter("test-global"), 2)
+  # Counters are independent, and a name can be a number
+  expect_equal(counter(12345, reset = TRUE, start = 10), 10)
+  expect_equal(counter("12345"), 11)
+  expect_equal(counter("test-global"), 3)
+  expect_equal(ls(globalenv(), all.names = TRUE), before)
+  expect_error(counter(c("a", "b")), "`x` must be the name of one counter")
 })

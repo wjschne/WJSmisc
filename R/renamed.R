@@ -71,7 +71,8 @@ pvalueAPA <- function(p, inline = FALSE, mindigits = 2, maxdigits = 3) {
 
 # Warnings about old names ----
 
-# Old names that have already warned in this session
+# Old names (and other changes to arguments) that have already warned in this
+# session
 renamed_warned <- new.env(parent = emptyenv())
 
 # Warn, once per session, that a function or argument was renamed. For an

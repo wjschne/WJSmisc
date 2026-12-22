@@ -15,19 +15,21 @@ geom_richlabel(
 )
 }
 \arguments{
-\item{mapping}{aes()}
+\item{mapping}{Aesthetic mapping made with \code{\link[ggplot2:aes]{ggplot2::aes()}}}
 
-\item{label.margin}{grid unit margin}
+\item{label.margin}{Space around the label, as a \code{\link[ggplot2:unit]{ggplot2::unit()}}}
 
-\item{label.padding}{grid unit margin}
+\item{label.padding}{Space between the text and the edge of the label, as a
+\code{\link[ggplot2:unit]{ggplot2::unit()}}}
 
-\item{label.color}{color}
+\item{label.color}{Color of the label's border. \code{NA} draws no border.}
 
-\item{fill}{color}
+\item{fill}{Color of the label's background}
 
-\item{text_size}{text size in point units}
+\item{text_size}{Font size of the plot's theme in points. The label is drawn
+at 80\% of it, the size of ggplot2's axis labels (see \code{\link[=ggtext_size]{ggtext_size()}}).}
 
-\item{...}{additional parameters passed to ggtext::geom_richtext}
+\item{...}{Additional arguments passed to \code{\link[ggtext:geom_richtext]{ggtext::geom_richtext()}}}
 }
 \value{
 ggtext::geom_richtext

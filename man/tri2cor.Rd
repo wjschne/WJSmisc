@@ -7,9 +7,11 @@
 tri2cor(x, variable_names = NULL)
 }
 \arguments{
-\item{x}{vector of correlations}
+\item{x}{Vector of correlations: the lower triangle of the matrix, column by
+column}
 
-\item{variable_names}{a vector of variable names}
+\item{variable_names}{Vector of variable names. \code{NULL} leaves the matrix
+without names.}
 }
 \value{
 square matrix

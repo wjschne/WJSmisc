@@ -14,7 +14,7 @@ proportion2percentile(
 \arguments{
 \item{p}{probability}
 
-\item{digits}{rounding digits}
+\item{digits}{Number of digits to show, as in \code{\link[=proportion_round]{proportion_round()}}}
 
 \item{remove_leading_zero}{If TRUE, remove leading zero}
 

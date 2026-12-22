@@ -12,7 +12,7 @@ pvalueAPA(p, inline = FALSE, mindigits = 2, maxdigits = 3)
 \arguments{
 \item{p}{numeric vector of probabilities, from 0 to 1 (\code{NA} gives \code{NA})}
 
-\item{inline}{to be used in an inline rmarkdown (default is FALSE)}
+\item{inline}{Return LaTeX math for inline R Markdown, such as \code{"$p=.02$"}?}
 
 \item{digits}{decimals shown for most p-values}
 

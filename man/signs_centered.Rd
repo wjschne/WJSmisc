@@ -13,7 +13,7 @@ signs_centered(x, space = " ", encoding = "UTF-8", ...)
 
 \item{encoding}{type of encoding (defaults to UTF-8)}
 
-\item{...}{parameters passed to signs:signs}
+\item{...}{Additional arguments passed to \code{\link[signs:signs]{signs::signs()}}}
 }
 \value{
 a vector of numbers converted to characters, with missing values

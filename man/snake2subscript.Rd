@@ -14,17 +14,18 @@ snake2subscript(
 )
 }
 \arguments{
-\item{x}{character}
+\item{x}{Character vector}
 
-\item{sep}{separator defaults to "_"}
+\item{sep}{Separator between the name and its subscript}
 
-\item{prefix}{character prefix}
+\item{prefix}{Text to put before the subscript}
 
-\item{suffix}{character suffix}
+\item{suffix}{Text to put after the subscript}
 
-\item{collapse}{character parameter passed to paste0}
+\item{collapse}{Text with which to join the results into one string, as in
+\code{\link[=paste0]{paste0()}}. \code{NULL} keeps them separate.}
 
-\item{recycle0}{parameter passed to paste0}
+\item{recycle0}{Passed to \code{\link[=paste0]{paste0()}}}
 }
 \value{
 a character vector, with missing values kept as \code{NA}. If \code{collapse}

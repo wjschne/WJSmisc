@@ -1,5 +1,15 @@
 # WJSmisc 0.4.0.9000
 
+## Breaking changes
+
+* `cor_heat()`'s `text_size` is in points, as in the other functions, not mm.
+  The default plot looks the same, but **calls that set `text_size` need a new
+  value**: multiply the old one by 2.85 (e.g., 4 is now 11.4). Values below 7
+  give a warning once per session.
+* `counter()` keeps its counts inside WJSmisc instead of creating
+  `WJSmisc_counter` in the global environment. Clearing the workspace no longer
+  resets the counts (use `reset = TRUE`), and they are not saved with it.
+
 ## Bug fixes
 
 * `lm_matrix()` gives the right results when variables are given by column
@@ -23,6 +33,8 @@
   * `insert_latex_color()` with the wrong number of colors;
   * `plot_norm()` with more than one `x`.
 * `latex_array()` accepts `NULL` for `left` and `right`, for no delimiter.
+* Help pages give the units of arguments and say what `NULL` does, and
+  `plot_moderation()`'s describes `criterion_label` correctly.
 
 # WJSmisc 0.4.0
 

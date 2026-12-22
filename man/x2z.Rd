@@ -9,9 +9,9 @@ x2z(x, mu = mean(x, na.rm = TRUE), sigma = stats::sd(x, na.rm = TRUE))
 \arguments{
 \item{x}{a numeric vector}
 
-\item{mu}{mean}
+\item{mu}{Mean. By default, the mean of \code{x}.}
 
-\item{sigma}{standard deviation}
+\item{sigma}{Standard deviation. By default, the standard deviation of \code{x}.}
 }
 \value{
 A numeric vector of z-scores, the same length as \code{x}.

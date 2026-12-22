@@ -7,9 +7,9 @@
 paste_matrix_from_clipboard(digits = 2, as_matrix = TRUE)
 }
 \arguments{
-\item{digits}{Number of digits to round}
+\item{digits}{Number of decimals to round to}
 
-\item{as_matrix}{Convert to matrix. Defaults to \code{TRUE}}
+\item{as_matrix}{Convert to a matrix? If \code{FALSE}, the code makes a tibble.}
 }
 \value{
 The inserted code, invisibly. Called for its side effect of

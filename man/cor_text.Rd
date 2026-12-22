@@ -9,7 +9,7 @@ cor_text(R, digits = 2, remove_leading_zero = TRUE, remove_diagonal = FALSE, r)
 \arguments{
 \item{R}{a matrix of correlations}
 
-\item{digits}{Number of digits to round}
+\item{digits}{Number of decimals to show}
 
 \item{remove_leading_zero}{If TRUE, remove leading zero from all correlations}
 

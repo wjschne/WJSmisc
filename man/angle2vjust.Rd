@@ -10,11 +10,12 @@ angle2vjust(theta, multiplier = 1.5, degrees = FALSE, as_degrees)
 angle2hjust(theta, multiplier = 1.5, degrees = FALSE, as_degrees)
 }
 \arguments{
-\item{theta}{angle in radians}
+\item{theta}{Angle in radians, or in degrees if \code{degrees = TRUE}}
 
-\item{multiplier}{distance from point}
+\item{multiplier}{How far the label is from the point: 1 puts its edge at
+the point, and larger values move it farther away}
 
-\item{degrees}{use degrees instead of radians}
+\item{degrees}{Is \code{theta} in degrees instead of radians?}
 
 \item{as_degrees}{Old name of \code{degrees}; still works, with a warning once
 per session.}

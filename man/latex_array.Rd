@@ -26,19 +26,22 @@ latexarray(
 )
 }
 \arguments{
-\item{M}{A matrix}
+\item{M}{A matrix or data frame}
 
-\item{left}{left delimiter options: [(|}
+\item{left}{Left delimiter: "(", "[", "|", or "" or \code{NULL} for none}
 
-\item{right}{right delimiter options: ])|}
+\item{right}{Right delimiter: ")", "]", "|", or "" or \code{NULL} for none}
 
-\item{env}{Array environment}
+\item{env}{LaTeX environment. \code{NULL} leaves out the environment and the
+delimiters, giving only the rows.}
 
-\item{include_names}{Include column and row names}
+\item{include_names}{Include column and row names?}
 
-\item{align}{Column alignment. For a three column matrix, alignment defaults to centering columns("ccc"). If there are row labels, the default would be "r|ccc" to right-align the row labels and separate them with vertical line.}
+\item{align}{Column alignment, such as "r|cc". \code{NULL} works it out: columns
+are centered ("ccc" for three columns), and if there are row names, they
+are right-aligned and separated by a vertical line ("r|ccc").}
 
-\item{lines}{Include lines separating column and row names}
+\item{lines}{Include lines separating the column and row names?}
 
 \item{includenames}{Old name of \code{include_names}.}
 }

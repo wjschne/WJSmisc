@@ -88,7 +88,7 @@ removing an old name is a decision recorded in `dev/priorities.md`.
 
 | Idea | Name | Default |
 |---|---|---|
-| Decimals shown | `digits` | `2` |
+| Decimals shown | `digits` | `2` (`3` in `make_indicators()`, which writes loadings for model syntax, not for display) |
 | Most decimals shown before a value is rounded off or shown as a bound (e.g., `"<.001"`) | `max_digits` | varies |
 | Rounding unit passed to scales (e.g., `.01`) | `accuracy` | `.01` |
 | Drop the leading zero of values that cannot exceed 1 | `remove_leading_zero` | `TRUE` |
@@ -100,7 +100,7 @@ removing an old name is a decision recorded in `dev/priorities.md`.
 | Origin of a 2D rotation or angle | `origin` | `c(0, 0)` |
 | Font family | `font_family` | `"sans"` (`NA` in `skewed_axis()`, which adds to a plot and uses its theme's font) |
 | Text size in points | `text_size` | varies with the plot |
-| Variable names for a matrix | `variable_names` | `NULL` (the matrix's own names) |
+| Variable names for a matrix | `variable_names` | the input's own names (`colnames(d)` in `cor_heat()`, `names(x)` in `multivariate_ci()`), or `NULL` when it has none (`tri2cor()`) |
 | Show row and column names | `include_names` | `TRUE` |
 | Names of factors in a factor analysis (factors, not variables) | `factor_names` | the factors' own names |
 | Separator | `sep` | `"_"` for names, `"\n"` for lines |
@@ -211,18 +211,24 @@ Rd files).
 **DOC-2: An argument's documentation gives its accepted values, units
 (points for text sizes, inches for figure sizes, minutes for durations),
 and what `NULL` does.** A logical argument is described as a question
-("Include Saturday and Sunday?").
+("Include Saturday and Sunday?") or as "If TRUE, ...", never only as
+"logical".
 
 **DOC-3: Examples run without side effects.** They do not write files,
 open apps, or touch the clipboard (pass `copy = FALSE`); functions that
-must do so wrap their examples in `\dontrun{}` and say why. Examples use
+must do so wrap their examples in `\dontrun{}` and say why. An example of a
+function that creates objects in the global environment on purpose
+(`attach_function()`) removes them at the end. Examples use
 data shipped with the package or with base R (`system.file("extdata", ...)`).
 
 **DOC-4: Examples call other packages with `pkg::fun()`**, not
 `library()`, except for ggplot2, whose `+` syntax needs it attached.
 
-**DOC-5: Shared arguments are documented once** and inherited with
-`@inheritParams`.
+**DOC-5: Arguments shared by functions in the same family are documented
+once** and inherited with `@inheritParams` (as `availability_check()` does
+from `availability()`). Functions in different families that share an
+argument (`digits`, `text_size`) each describe it, because what it does
+differs in detail.
 
 **DOC-6: Non-ASCII characters are written as `\u` escapes in R code**
 (e.g., `" "`, `"−"`); roxygen comments may contain UTF-8.
@@ -237,7 +243,9 @@ family".)
 ## Tests
 
 **TEST-1: Each exported function has a test**, in `tests/testthat/test-<file>.R`
-matching its file in `R/`.
+matching its file in `R/`. Exceptions: `ggsvg()`, which needs pdf2svg and
+opens a viewer, and `irt_plot_app()`, which opens an app (only its error for a
+missing shiny is tested).
 
 **TEST-2: Test descriptions say what behavior is checked**
 ("availability applies buffers, protected times, and DST"), not just the
@@ -250,8 +258,9 @@ helper (`current_time()`), which tests replace with
 `local_mocked_bindings()`. Examples, which cannot mock, use dates relative
 to today (`Sys.Date() + 1`).
 
-**TEST-4: Suggested packages are skipped when missing**
-(`skip_if_not_installed()`).
+**TEST-4: Tests that need a suggested package are skipped when it is
+missing** (`skip_if_not_installed()`). withr needs no skip: testthat depends
+on it, so it is always there when tests run.
 
 **TEST-5: Plot functions are tested by their structure** (layers, labels,
 data), not only by not erroring.
@@ -486,16 +495,18 @@ to ARG-1).
 
 Resolved after 0.4.0, on 2026-12-22: 34, by narrowing COND-3 to the mistakes
 that matter and adding checks for them. Testing likely mistakes also found that
-`lm_matrix()` misread column numbers.
+`lm_matrix()` misread column numbers. Also 37: `cor_heat()`'s `text_size` is in
+points, and the other two defaults are recorded under ARG-2. Also 38: every
+argument's description was reviewed, and DOC-2 accepts "If TRUE, ...". And 39:
+`counter()` keeps its counts in an internal environment, and
+`attach_function()`'s example cleans up after itself. 40 (DOC-5 covers functions
+in the same family) and 41 (exceptions recorded in TEST-1; withr exempt in
+TEST-4) by changing the rules, and part of 42 (every helper has a comment, and
+`R/availability.R` starts with its exported functions).
 
-Rows 37-42 were found in the review before 0.4.0 (2026-12-22), by
-reading the code and running the cases named. Add new rows below them, from 43:
+Row 42 is what is left from the review before 0.4.0 (2026-12-22). Add new
+rows below it, from 43:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 37 | ARG-2 | `cor_heat()`'s `text_size` is in mm, not points; `make_indicators()`'s `digits` is 3; `variable_names` defaults to the input's names rather than `NULL` in `cor_heat()` and `multivariate_ci()` | Change `cor_heat()` to points; record the others as exceptions |
-| 38 | DOC-2, ARG-4 | Several help pages omit units (`ggsvg()` inches, `skewed_axis()` and `plot_loading()` points) or what `NULL` does (`split_x`, `split_y`, `color_rownames`, `env`), and logical arguments are described as "If TRUE, ..." rather than as questions. `plot_moderation()` describes `criterion_label` as the moderator's label | Fix the units, `NULL`, and the wrong description; accept "If TRUE, ..." |
-| 39 | DOC-3 | The examples of `attach_function()` and `counter()` leave objects in the global environment; `counter()` itself keeps `WJSmisc_counter` there | Keep the counters in an internal environment (like `renamed_warned`); record `attach_function()` as an exception |
-| 40 | DOC-5 | Shared arguments (`digits`, `font_family`, `text_size`, `degrees`, `remove_leading_zero`) are documented separately, in different words | Limit the rule to functions in the same family |
-| 41 | TEST-1, TEST-4 | `ggsvg()` has no test, and `irt_plot_app()` only a test of its missing package. Tests of `R/renamed.R` and `R/utils-packages.R` are in `test-main.R`. Most tests that use withr do not skip when it is missing | Add withr skips; record the two functions as exceptions; move the tests when `R/main.R` is split |
-| 42 | CODE-3, CODE-4, CODE-5 | `R/main.R` is not in alphabetical order, and everything after `eqn2svg()`'s helpers falls under their heading. `R/availability.R` starts with helpers, and 13 of its helpers have no comment | Add the comments now; settle the rest with the decision on splitting `R/main.R` |
+| 42 | CODE-3, CODE-4, TEST-1 | `R/main.R` is not in alphabetical order, and everything after `eqn2svg()`'s helpers falls under their heading. Tests of `R/renamed.R`, `R/utils-checks.R`, and `R/utils-packages.R` are in `test-main.R` | Settle with the decision on splitting `R/main.R` |

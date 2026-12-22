@@ -24,13 +24,15 @@ cor_ellipse(
 
 \item{sigma}{Vector of 2 standard deviations (or 1, used for both)}
 
-\item{ci}{Proportion of data the ellipse covers}
+\item{ci}{Proportion of data the ellipse covers, between 0 and 1}
 
-\item{split_x}{Split ellipse at x value}
+\item{split_x}{Value of x at which to split the ellipse into groups. \code{NULL}
+does not split it by x.}
 
-\item{split_y}{Split ellipse at y value}
+\item{split_y}{Value of y at which to split the ellipse into groups. \code{NULL}
+does not split it by y.}
 
-\item{n_points}{Number of points}
+\item{n_points}{Number of points to draw the ellipse with}
 
 \item{mean, sd, p}{Old names of \code{mu}, \code{sigma}, and \code{ci}; still work, with
 a warning once per session.}

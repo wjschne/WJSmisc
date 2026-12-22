@@ -14,17 +14,18 @@ make_indicators(
 )
 }
 \arguments{
-\item{latent}{name of latent variable}
+\item{latent}{Name of the latent variable}
 
-\item{indicators}{vector of indicator names (assigned automatically if left NULL)}
+\item{indicators}{Vector of indicator names. \code{NULL} makes \code{k} names from
+\code{latent} (e.g., g_1, g_2, g_3).}
 
-\item{mu}{mean of standardized coefficients}
+\item{mu}{Mean of the standardized coefficients, between 0 and 1}
 
-\item{sigma}{sd of standardized coeficients}
+\item{sigma}{Standard deviation of the standardized coefficients}
 
-\item{k}{number of indicator variables}
+\item{k}{Number of indicator variables. Not used if \code{indicators} is given.}
 
-\item{digits}{number of digits to round coefficients}
+\item{digits}{Number of decimals in the coefficients}
 }
 \value{
 lavaan code for latent variable assignment

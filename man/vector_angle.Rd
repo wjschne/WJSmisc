@@ -7,13 +7,14 @@
 vector_angle(x, origin = c(0, 0), degrees = FALSE, allow_negative = FALSE)
 }
 \arguments{
-\item{x}{A length-2 vector}
+\item{x}{A length-2 vector: the point whose angle is wanted}
 
-\item{origin}{A length-2 vector}
+\item{origin}{A length-2 vector: the point from which the angle is measured}
 
-\item{degrees}{If TRUE, returns angles in degrees instead of radians}
+\item{degrees}{Return the angle in degrees instead of radians?}
 
-\item{allow_negative}{If TRUE, returns angles between -pi and pi (-180 and +180. If FALSE, returns angles between 0 and 2 * pi (0 and 360)}
+\item{allow_negative}{Return an angle between -pi and pi (-180 and 180
+degrees)? If \code{FALSE}, it is between 0 and 2 * pi (0 and 360 degrees).}
 }
 \value{
 A length-1 vector

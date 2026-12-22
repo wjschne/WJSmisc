@@ -9,9 +9,9 @@ get_quote(id, file, blockquote = TRUE)
 \arguments{
 \item{id}{the id string (without #).}
 
-\item{file}{file name}
+\item{file}{Name of the file}
 
-\item{blockquote}{return as block quote (defaults to TRUE)}
+\item{blockquote}{Return the text as a block quote?}
 }
 \value{
 a character vector of length 1

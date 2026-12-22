@@ -22,31 +22,36 @@ skewed_axis(
 )
 }
 \arguments{
-\item{theta}{angle in radians}
+\item{theta}{Angle of the axis in radians}
 
-\item{axis_title}{character}
+\item{axis_title}{Not used: no title is drawn}
 
-\item{draw_ticks}{logical}
+\item{draw_ticks}{Draw the tick marks?}
 
-\item{draw_axis_text}{logical}
+\item{draw_axis_text}{Draw the tick labels?}
 
-\item{remove_origin}{logical}
+\item{remove_origin}{Leave out the tick mark and label at the mean?}
 
-\item{tick_height}{height of ticks}
+\item{tick_height}{How far tick marks extend on each side of the axis, as a
+proportion of \code{sigma}}
 
-\item{lwd}{line width}
+\item{lwd}{Line width in mm, as in \code{\link[ggplot2:geom_line]{ggplot2::geom_line()}}. Tick marks are
+half as wide.}
 
-\item{text_size}{size of text}
+\item{text_size}{Font size of the plot's theme in points. Tick labels are
+drawn at 80\% of it, the size of ggplot2's axis labels (see
+\code{\link[=ggtext_size]{ggtext_size()}}).}
 
-\item{color}{color of lines}
+\item{color}{Color of the lines and text}
 
 \item{font_family}{font family (\code{NA} uses the theme's font)}
 
-\item{mu}{mean of variable}
+\item{mu}{Mean of the variable}
 
-\item{sigma}{standard deviation of variable}
+\item{sigma}{Standard deviation of the variable}
 
-\item{tick_label_interval}{interval of ticks}
+\item{tick_label_interval}{Distance between tick labels, in units of the
+variable}
 
 \item{family}{Old name of \code{font_family}; still works, with a warning once
 per session.}

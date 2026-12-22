@@ -7,17 +7,18 @@
 counter(x = "main", reset = FALSE, start = 1L)
 }
 \arguments{
-\item{x}{name of counter}
+\item{x}{Name of the counter}
 
-\item{reset}{reset counter to start value (defaults to 1)}
+\item{reset}{Reset the counter to \code{start}?}
 
-\item{start}{starting value}
+\item{start}{Starting value}
 }
 \value{
-numeric
+The counter's new value: \code{start} the first time and after a reset
 }
 \description{
-Create a counter that increments by 1
+Counts last until the R session ends. They are kept inside WJSmisc, so
+clearing the workspace does not reset them; use \code{reset = TRUE}.
 }
 \examples{
 # Default counter is called "main"

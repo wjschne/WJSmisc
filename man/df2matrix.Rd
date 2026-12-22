@@ -9,7 +9,8 @@ df2matrix(d, first_col_is_row_names = TRUE)
 \arguments{
 \item{d}{data.frame or tibble}
 
-\item{first_col_is_row_names}{TRUE if first column has row names}
+\item{first_col_is_row_names}{Does the first column have the row names? If
+\code{FALSE}, all columns are kept as data.}
 }
 \value{
 matrix

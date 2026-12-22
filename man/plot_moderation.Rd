@@ -40,11 +40,12 @@ modregplot(
 
 \item{moderator_coef}{the regression coefficient for the moderator variable, Default: 0}
 
-\item{interaction_coef}{the interaction term coefficent, Default: 0}
+\item{interaction_coef}{the interaction term coefficient, Default: 0}
 
 \item{predictor_label}{the label for the predictor variable, Default: 'X'}
 
-\item{criterion_label}{the label for the moderator variable, Default: 'Y'}
+\item{criterion_label}{the label for the criterion (outcome) variable,
+Default: 'Y'}
 
 \item{moderator_label}{the label for the moderator variable, Default: 'Moderator'}
 }

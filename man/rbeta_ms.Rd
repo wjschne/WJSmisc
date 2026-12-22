@@ -9,9 +9,10 @@ rbeta_ms(n = 1, mu = 0.5, sigma = 0.025)
 \arguments{
 \item{n}{Number of data points}
 
-\item{mu}{Mean of random beta distribution}
+\item{mu}{Mean of the beta distribution, between 0 and 1}
 
-\item{sigma}{SD of random beta distribution}
+\item{sigma}{Standard deviation of the beta distribution, no larger than
+\code{sqrt(mu * (1 - mu))}}
 }
 \value{
 a vector of numeric values

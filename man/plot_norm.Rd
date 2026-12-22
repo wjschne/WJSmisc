@@ -32,7 +32,7 @@ plotnorm(
 )
 }
 \arguments{
-\item{x}{number to divide normal distribution}
+\item{x}{Number at which to divide the normal distribution}
 
 \item{mu}{mean of normal distribution}
 
@@ -46,9 +46,9 @@ plotnorm(
 
 \item{show_param}{If TRUE, display mean and standard deviation}
 
-\item{text_size}{Base text size}
+\item{text_size}{Base text size in points}
 
-\item{font_family}{Name of font}
+\item{font_family}{Font family}
 
 \item{shade_fill}{Color of shaded region}
 }

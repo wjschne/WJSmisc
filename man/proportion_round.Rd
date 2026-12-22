@@ -7,9 +7,9 @@
 proportion_round(p, digits = 2)
 }
 \arguments{
-\item{p}{probabiity}
+\item{p}{Numeric vector of probabilities}
 
-\item{digits}{rounding digits}
+\item{digits}{Number of decimals to round to. Values near 0 or 1 keep more.}
 }
 \value{
 numeric vector

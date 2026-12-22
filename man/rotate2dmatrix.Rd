@@ -7,13 +7,14 @@
 rotate2dmatrix(x, theta, degrees = FALSE, origin = c(0, 0))
 }
 \arguments{
-\item{x}{a 2-column matrix}
+\item{x}{A 2-column matrix, or a length-2 vector for one point}
 
-\item{theta}{angle}
+\item{theta}{Angle in radians, or in degrees if \code{degrees = TRUE}}
 
-\item{degrees}{if TRUE, theta is in degrees instead of radians}
+\item{degrees}{Is \code{theta} in degrees instead of radians?}
 
-\item{origin}{point of rotation}
+\item{origin}{Point to rotate around: a length-2 vector, or a 2-column
+matrix with a row for each row of \code{x}}
 }
 \value{
 a rotated 2-column matrix, with the row and column names of \code{x}
